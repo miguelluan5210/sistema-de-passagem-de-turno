@@ -1,0 +1,190 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+App:
+  Properties:
+    ConfirmExit: =ttAlterado || ttSalvando
+    ConfirmExitMessage: ="Você tem alterações sem salvar. Quer sair do Relatório Troca de Turno?"
+    OnStart: |-
+      =Set(ttSessaoPronta, false);
+      Set(ttSessaoSincronizando, false);
+      Set(ttSessaoRevisao, 0);
+      Set(VarLinhaUsuario, Blank());
+      Set(VarMatricula, Blank());
+      Set(VarUsuario, Blank());
+      Set(VarCargo, Blank());
+      Set(VarArea, Blank());
+      Set(VarSala, Blank());
+      Set(VarTurno, Blank());
+      Set(VarEquipe, Blank());
+
+
+      ClearCollect(
+          Salas,
+          Table(
+              {VALUE: "S02/S04"},
+              {VALUE: "S03"},
+              {VALUE: "S05"},
+              {VALUE: "S06"},
+              {VALUE: "S07"}
+          )
+      );
+
+      ClearCollect(
+          colSalasForno,
+          Table(
+              {
+                  Ordem: 1,
+                  Sala_Forno: "Sala Forno 1",
+                  CodigoAcesso: "S01",
+                  CodigoSeparado: "S01",
+                  CodigoGestaoPessoal: "S01"
+              },
+              {
+                  Ordem: 2,
+                  Sala_Forno: "Sala Forno 2",
+                  CodigoAcesso: "S02/S04",
+                  CodigoSeparado: "S02",
+                  CodigoGestaoPessoal: "S02/S04"
+              },
+              {
+                  Ordem: 3,
+                  Sala_Forno: "Sala Forno 3",
+                  CodigoAcesso: "S03",
+                  CodigoSeparado: "S03",
+                  CodigoGestaoPessoal: "S03"
+              },
+              {
+                  Ordem: 4,
+                  Sala_Forno: "Sala Forno 4",
+                  CodigoAcesso: "S02/S04",
+                  CodigoSeparado: "S04",
+                  CodigoGestaoPessoal: "S02/S04"
+              },
+              {
+                  Ordem: 5,
+                  Sala_Forno: "Sala Forno 5",
+                  CodigoAcesso: "S05",
+                  CodigoSeparado: "S05",
+                  CodigoGestaoPessoal: "S05"
+              },
+              {
+                  Ordem: 6,
+                  Sala_Forno: "Sala Forno 6",
+                  CodigoAcesso: "S06",
+                  CodigoSeparado: "S06",
+                  CodigoGestaoPessoal: "S06"
+              },
+              {
+                  Ordem: 7,
+                  Sala_Forno: "Sala Forno 7",
+                  CodigoAcesso: "S07",
+                  CodigoSeparado: "S07",
+                  CodigoGestaoPessoal: "S07"
+              }
+          )
+      );
+
+      ClearCollect(
+          Turno,
+          Table(
+              {VALUE: "06x14"},
+              {VALUE: "14x22"},
+              {VALUE: "22x06"},
+              {VALUE: "ADM"}
+          )
+      );
+
+      ClearCollect(
+          Equipe,
+          Table(
+              {VALUE: "ADM"},
+              {VALUE: "A"},
+              {VALUE: "B"},
+              {VALUE: "C"},
+              {VALUE: "D"}
+          )
+      );
+
+      Set(
+          VarLinhaFuncionario,
+          LookUp(
+              BaseFuncionarios,
+              email_do_funcionario = User().Email
+          )
+      );
+
+      If(
+          IsBlank(VarLinhaFuncionario),
+
+          Notify(
+              "Funcionário não encontrado na base ativa (e-mail: " & User().Email & "). Contate o administrador.",
+              NotificationType.Error
+          ),
+
+          Set(
+              VarMatricula,
+              VarLinhaFuncionario.matricula_do_funcionario
+          );
+
+          Set(
+              VarLinhaUsuario,
+              LookUp(
+                  lstUsuarios,
+                  Matricula_Usuario = Trim(Text(VarMatricula)) &&
+                  Tipo_de_Registro = "Novo_Usuario"
+              )
+          );
+
+          If(
+              IsBlank(VarLinhaUsuario),
+
+              Notify(
+                  "Primeiro acesso: abra Usuários e clique em Criar usuário para concluir seu cadastro.",
+                  NotificationType.Information
+              ),
+
+              Set(VarUsuario, VarLinhaUsuario.Tipo_Usuario);
+              Set(VarCargo, With({cargoOficial: Upper(Trim(VarLinhaFuncionario.denominacao_do_cargo))}, Left(cargoOficial, Find(" ", cargoOficial & " ") - 1)));
+              Set(VarArea, VarLinhaUsuario.Area_Atuacao);
+              Set(VarSala, VarLinhaUsuario.Sala_Forno);
+              Set(VarTurno, VarLinhaUsuario.Turno_Usuario);
+              Set(VarEquipe, VarLinhaUsuario.Equipe)
+          )
+      );
+
+      Set(VarAtividade, "");
+      Set(VarSalaFornoSelecionada, "");
+      Set(VarCodigoSalaSelecionada, "");
+
+      Notify(
+          "Bem-vindo " & User().FullName & "!",
+          NotificationType.Information
+      );
+      Set(ttSalvando, false);
+      Set(ttAlterado, false);
+      Set(ttValidar, false);
+      Set(ttProducaoHabilitada, true);
+      Set(ttDataLancamento, Today());
+      Set(ttTurnoLancamento, VarTurno);
+      Set(ttSalaLancamento, If(VarSala = "S02/S04", "S02", VarSala));
+      Set(ttTema, {AzulEscuro: RGBA(8,4,92,1), Azul: RGBA(0,51,238,1), Ciano: RGBA(0,194,215,1), Fundo: RGBA(245,247,252,1), Texto: RGBA(21,32,59,1)});
+      Set(ttSessaoPronta, true);
+      Set(ttQPCarregando, false);
+      Set(ttQPGeracao, 0);
+      Set(ttQPCursor, 0);
+      Set(ttQPLimite, false);
+      Set(ttQPErroConsulta, false);
+      Set(ttQPRecarregarPendente, false);
+      Set(ttSilosGrupo, "");
+      Set(ttConfirmarExcluirAtividades, false);
+      Set(ttConfirmarExcluirEquipamentos, false);
+      Set(ttConfirmarExcluirGestaoPessoal, false);
+      Set(ttConfirmarExcluirRegistrar, false);
+    StartScreen: =TelaInicial
+    Theme: =PowerAppsTheme

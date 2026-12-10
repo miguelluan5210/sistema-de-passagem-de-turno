@@ -1,0 +1,223 @@
+{
+  "name": "13b514ad-0fe1-4f93-812a-9a7006c54f88",
+  "id": "/providers/Microsoft.Flow/flows/13b514ad-0fe1-4f93-812a-9a7006c54f88",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "flow_tbVeiculos_Atomatizado_SQL",
+    "definition": {
+      "metadata": {
+        "workflowEntityId": null,
+        "processAdvisorMetadata": null,
+        "flowChargedByPaygo": null,
+        "flowclientsuspensionreason": "None",
+        "flowclientsuspensiontime": null,
+        "flowclientsuspensionreasondetails": null,
+        "creator": {
+          "id": "f3ef5713-e80d-4be0-ae02-7b2b8a13af07",
+          "type": "User",
+          "tenantId": "3fa9b9b3-8f0c-4a54-b6ea-ec73673c77fa"
+        },
+        "provisioningMethod": "FromDefinition",
+        "failureAlertSubscription": true,
+        "clientLastModifiedTime": "2026-10-30T12:05:23.6450509Z",
+        "lastModifiedBy": "f3ef5713-e80d-4be0-ae02-7b2b8a13af07",
+        "connectionKeySavedTimeKey": "2026-10-30T12:04:37.0419503Z",
+        "creationSource": null,
+        "modifiedSources": "Portal"
+      },
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "Quando_um_item_é_criado_ou_modificado": {
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 1
+          },
+          "evaluatedRecurrence": {
+            "frequency": "Minute",
+            "interval": 1
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://empresa.sharepoint.com/sites/processos",
+              "table": "9152c1c4-4f44-4629-9a85-714eb9f6df25"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnUpdatedItems"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@and(equals(triggerBody()?['Tipo_Registro'],'Status'),not(empty(triggerBody()?['Send_SQL'])))"
+            }
+          ],
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Condição": {
+          "actions": {
+            "Atualizar_linha_(V2)": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "server": "default",
+                  "database": "default",
+                  "table": "[dbo].[tbVeiculos]",
+                  "id": "@first(body('Obter_linhas_(V2)')?['value'])?['ID']",
+                  "item/Id_Lista": "@body('Ler_veiculo')?['ID']",
+                  "item/Send_SQL": "@first(body('Obter_linhas_(V2)')?['value'])?['Send_SQL']",
+                  "item/N_Veiculo": "@body('Ler_veiculo')?['N_Veiculo']",
+                  "item/Tipo_Veiculo": "@body('Ler_veiculo')?['Tipo_Veiculo']",
+                  "item/Usuario": "@body('Ler_veiculo')?['Usuario']",
+                  "item/Data_Registro": "@if(\r\n    empty(body('Ler_veiculo')?['Data_Registro']),\r\n    null,\r\n    formatDateTime(\r\n        body('Ler_veiculo')?['Data_Registro'],\r\n        'yyyy-MM-ddTHH:mm:ss'\r\n    )\r\n)",
+                  "item/Tipo_Registro": "@body('Ler_veiculo')?['Tipo_Registro']",
+                  "item/Turno_Registro": "@body('Ler_veiculo')?['Turno_Registro']",
+                  "item/Local_Veiculo": "@body('Ler_veiculo')?['Local_Veiculo']",
+                  "item/Sala_Forno": "@body('Ler_veiculo')?['Sala_Forno']",
+                  "item/Observacao": "@body('Ler_veiculo')?['Observacao']",
+                  "item/Hora1": "@body('Ler_veiculo')?['Hora1']",
+                  "item/Hora2": "@body('Ler_veiculo')?['Hora2']",
+                  "item/Hora3": "@body('Ler_veiculo')?['Hora3']",
+                  "item/Hora4": "@body('Ler_veiculo')?['Hora4']",
+                  "item/Hora5": "@body('Ler_veiculo')?['Hora5']",
+                  "item/Hora6": "@body('Ler_veiculo')?['Hora6']",
+                  "item/Hora7": "@body('Ler_veiculo')?['Hora7']",
+                  "item/Hora8": "@body('Ler_veiculo')?['Hora8']",
+                  "item/Hora9": "@body('Ler_veiculo')?['Hora9']",
+                  "item/Hora10": "@body('Ler_veiculo')?['Hora10']",
+                  "item/Hora11": "@body('Ler_veiculo')?['Hora11']",
+                  "item/Hora12": "@body('Ler_veiculo')?['Hora12']",
+                  "item/Hora13": "@body('Ler_veiculo')?['Hora13']",
+                  "item/Hora14": "@body('Ler_veiculo')?['Hora14']",
+                  "item/Hora15": "@body('Ler_veiculo')?['Hora15']",
+                  "item/Hora16": "@body('Ler_veiculo')?['Hora16']",
+                  "item/Hora17": "@body('Ler_veiculo')?['Hora17']",
+                  "item/Dt_Insert": "@first(body('Obter_linhas_(V2)')?['value'])?['Dt_Insert']",
+                  "item/Cancelado": "@or(coalesce(body('Ler_veiculo')?['Cancelado'], false), coalesce(first(body('Obter_linhas_(V2)')?['value'])?['Cancelado'], false))"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                  "connectionName": "shared_sql",
+                  "operationId": "PatchItem_V2"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "Obter_linhas_(V2)": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Terminar": {
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Failed",
+                  "runError": {
+                    "code": "VEICULO_SQL_INCONSISTENTE",
+                    "message": "@concat(\r\n    'Esperada exatamente uma linha no SQL para Id_Lista ',\r\n    string(body('Ler_veiculo')?['ID']),\r\n    '. Encontradas: ',\r\n    string(length(body('Obter_linhas_(V2)')?['value']))\r\n)"
+                  }
+                }
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@length(body('Obter_linhas_(V2)')?['value'])",
+                  1
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        },
+        "Obter_linhas_(V2)": {
+          "runAfter": {
+            "Ler_veiculo": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "server": "default",
+              "database": "default",
+              "table": "[dbo].[tbVeiculos]",
+              "$filter": "Id_Lista eq @{body('Ler_veiculo')?['ID']}",
+              "$top": 2
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+              "connectionName": "shared_sql",
+              "operationId": "GetItems_V2"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Ler_veiculo": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://empresa.sharepoint.com/sites/processos",
+              "table": "9152c1c4-4f44-4629-9a85-714eb9f6df25",
+              "id": "@triggerBody()?['ID']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetItem"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "connectionName": "667984e8059f5bb69903c50cc283c247",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified",
+        "apiName": "sharepointonline",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      },
+      "shared_sql": {
+        "connectionName": "c56a23984c6095d1b6c1f8c142a8e181",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sql",
+        "tier": "NotSpecified",
+        "apiName": "sql",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      }
+    },
+    "flowFailureAlertSubscribed": false,
+    "isManaged": false
+  }
+}

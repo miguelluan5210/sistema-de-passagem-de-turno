@@ -1,0 +1,9 @@
+let
+    Fonte = Sql.Database(Servidor_SQL, Banco_SQL, [CreateNavigationProperties=false]),
+    Tabela_SQL = Fonte{[Schema="dbo", Item="tbAtividades"]}[Data],
+    Base = fxBaseTT(Tabela_SQL, "tbAtividades", {"Usuario", "Turno_Registro", "Sala_Forno", "Forno", "Status", "Observacao", "Tipo_Registro", "Ocorrencia", "Quantidade", "Data_Alteracao", "Data_Registro", "Banho", "Temperatura_C", "Hora_EA", "Potencia_kW", "Tempo_EA_Min", "Nota_QP", "Data_QP", "Responsavel_QP", "Alimentacao_Silos"}),
+    Tipos = Table.TransformColumns(Base, {{"Usuario",fxTexto,type nullable text},{"Turno_Registro",fxTexto,type nullable text},{"Forno",fxTexto,type nullable text},{"Status",fxStatus,type nullable text},{"Observacao",fxTexto,type nullable text},{"Tipo_Registro",fxTexto,type nullable text},{"Ocorrencia",fxTexto,type nullable text},{"Quantidade",fxNumero,type nullable number},{"Data_Alteracao",fxDataHora,type nullable datetime}}),
+    Agrupadas = fxTT3AtividadesAgrupadas(Tipos),
+    Final = Table.SelectColumns(Agrupadas, {"Usuario", "Turno_Registro", "Sala_Forno", "Forno", "Status", "Observacao", "Tipo_Registro", "Ocorrencia", "Quantidade", "Data_Alteracao", "Data_Registro", "ID", "ID_SQL", "Id_Lista", "Send_SQL", "Dt_Insert", "Modificado", "Modificado_por", "Data_Hora_Registro", "Copias_SQL", "Cancelado", "Banho", "Temperatura_C", "Hora_EA", "Potencia_kW", "Tempo_EA_Min", "Nota_QP", "Data_QP", "Responsavel_QP", "Motivo_QP", "QP_Status", "QP_Atualizado_Em", "QP_Atualizado_Por", "QP_Turno_Confirmacao", "Alimentacao_Silos"}),
+    Tipos_Finais=Table.TransformColumnTypes(Final,{{"Data_Registro",type date}, {"Data_Alteracao",type datetime}, {"Quantidade",type number}, {"ID",Int64.Type}, {"ID_SQL",Int64.Type}, {"Id_Lista",Int64.Type}, {"Copias_SQL",Int64.Type}, {"Send_SQL",type datetime}, {"Dt_Insert",type datetime}, {"Modificado",type datetime}, {"Data_Hora_Registro",type datetime}},"pt-BR")
+in Tipos_Finais

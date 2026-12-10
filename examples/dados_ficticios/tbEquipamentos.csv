@@ -1,0 +1,379 @@
+Id_Lista,Tipo_Equipamento,N_Equipamento,Local_Equipamento,Usuario,Tipo_Registro,Turno_Registro,Status_Equipamento,Observacao,Sala_Forno,Data_Registro,Cancelado
+3001,Empilhadeira,EQ-201,S02,Isabela Costa,Status,06x14,OK,,S02,2025-03-03,0
+3002,Empilhadeira,EQ-202,S02,Ana Souza,Status,06x14,OK,,S02,2025-03-03,0
+3003,Exaustor,EQ-203,S02,João Ribeiro,Status,06x14,OK,,S02,2025-03-03,0
+3004,Empilhadeira,EQ-301,S03,Diego Rocha,Status,06x14,OK,,S03,2025-03-03,0
+3005,Exaustor,EQ-302,S03,Isabela Costa,Status,06x14,OK,,S03,2025-03-03,0
+3006,Empilhadeira,EQ-303,S03,Fábio Teixeira,Status,06x14,OK,,S03,2025-03-03,0
+3007,Empilhadeira,EQ-401,S04,Diego Rocha,Status,06x14,OK,,S04,2025-03-03,0
+3008,Exaustor,EQ-402,S04,Bruno Lima,Status,06x14,OK,,S04,2025-03-03,0
+3009,Bomba,EQ-403,S04,Diego Rocha,Status,06x14,OK,,S04,2025-03-03,0
+3010,Exaustor,EQ-501,S05,Diego Rocha,Status,06x14,OK,,S05,2025-03-03,0
+3011,Empilhadeira,EQ-502,S05,Isabela Costa,Status,06x14,OK,,S05,2025-03-03,0
+3012,Bomba,EQ-503,S05,Gabriela Nunes,Status,06x14,OK,,S05,2025-03-03,0
+3013,Exaustor,EQ-601,S06,Fábio Teixeira,Status,06x14,OK,,S06,2025-03-03,0
+3014,Bomba,EQ-602,S06,Isabela Costa,Status,06x14,OK,,S06,2025-03-03,0
+3015,Bomba,EQ-603,S06,Bruno Lima,Status,06x14,OK,,S06,2025-03-03,0
+3016,Exaustor,EQ-701,S07,Henrique Alves,Status,06x14,OK,,S07,2025-03-03,0
+3017,Bomba,EQ-702,S07,Diego Rocha,Status,06x14,OK,,S07,2025-03-03,0
+3018,Bomba,EQ-703,S07,Ana Souza,Status,06x14,OK,,S07,2025-03-03,0
+3019,Empilhadeira,EQ-201,S02,Carla Mendes,Status,14x22,OK,,S02,2025-03-03,0
+3020,Exaustor,EQ-202,S02,João Ribeiro,Status,14x22,NOK,Aguardando peça,S02,2025-03-03,0
+3021,Bomba,EQ-203,S02,Elisa Prado,Status,14x22,OK,,S02,2025-03-03,0
+3022,Bomba,EQ-301,S03,Diego Rocha,Status,14x22,OK,,S03,2025-03-03,0
+3023,Empilhadeira,EQ-302,S03,Henrique Alves,Status,14x22,OK,,S03,2025-03-03,0
+3024,Exaustor,EQ-303,S03,Fábio Teixeira,Status,14x22,OK,,S03,2025-03-03,0
+3025,Bomba,EQ-401,S04,Henrique Alves,Status,14x22,OK,,S04,2025-03-03,0
+3026,Exaustor,EQ-402,S04,Fábio Teixeira,Status,14x22,OK,,S04,2025-03-03,0
+3027,Exaustor,EQ-403,S04,Isabela Costa,Status,14x22,OK,,S04,2025-03-03,0
+3028,Exaustor,EQ-501,S05,Ana Souza,Status,14x22,OK,,S05,2025-03-03,0
+3029,Empilhadeira,EQ-502,S05,Ana Souza,Status,14x22,OK,,S05,2025-03-03,0
+3030,Bomba,EQ-503,S05,Carla Mendes,Status,14x22,OK,,S05,2025-03-03,0
+3031,Empilhadeira,EQ-601,S06,Bruno Lima,Status,14x22,OK,,S06,2025-03-03,0
+3032,Empilhadeira,EQ-602,S06,Diego Rocha,Status,14x22,OK,,S06,2025-03-03,0
+3033,Bomba,EQ-603,S06,Ana Souza,Status,14x22,OK,,S06,2025-03-03,0
+3034,Exaustor,EQ-701,S07,João Ribeiro,Status,14x22,OK,,S07,2025-03-03,0
+3035,Exaustor,EQ-702,S07,Henrique Alves,Status,14x22,OK,,S07,2025-03-03,0
+3036,Exaustor,EQ-703,S07,Isabela Costa,Status,14x22,NOK,Aguardando peça,S07,2025-03-03,0
+3037,Empilhadeira,EQ-201,S02,Isabela Costa,Status,22x06,OK,,S02,2025-03-03,0
+3038,Exaustor,EQ-202,S02,Elisa Prado,Status,22x06,OK,,S02,2025-03-03,0
+3039,Exaustor,EQ-203,S02,Gabriela Nunes,Status,22x06,NOK,Aguardando peça,S02,2025-03-03,0
+3040,Empilhadeira,EQ-301,S03,Bruno Lima,Status,22x06,OK,,S03,2025-03-03,0
+3041,Exaustor,EQ-302,S03,Carla Mendes,Status,22x06,OK,,S03,2025-03-03,0
+3042,Exaustor,EQ-303,S03,Isabela Costa,Status,22x06,OK,,S03,2025-03-03,0
+3043,Bomba,EQ-401,S04,Elisa Prado,Status,22x06,OK,,S04,2025-03-03,0
+3044,Empilhadeira,EQ-402,S04,Fábio Teixeira,Status,22x06,OK,,S04,2025-03-03,0
+3045,Bomba,EQ-403,S04,João Ribeiro,Status,22x06,OK,,S04,2025-03-03,0
+3046,Exaustor,EQ-501,S05,Diego Rocha,Status,22x06,OK,,S05,2025-03-03,0
+3047,Empilhadeira,EQ-502,S05,Ana Souza,Status,22x06,OK,,S05,2025-03-03,0
+3048,Bomba,EQ-503,S05,Gabriela Nunes,Status,22x06,NOK,Aguardando peça,S05,2025-03-03,0
+3049,Empilhadeira,EQ-601,S06,Ana Souza,Status,22x06,OK,,S06,2025-03-03,0
+3050,Empilhadeira,EQ-602,S06,Henrique Alves,Status,22x06,OK,,S06,2025-03-03,0
+3051,Exaustor,EQ-603,S06,Fábio Teixeira,Status,22x06,OK,,S06,2025-03-03,0
+3052,Empilhadeira,EQ-701,S07,Isabela Costa,Status,22x06,OK,,S07,2025-03-03,0
+3053,Empilhadeira,EQ-702,S07,Diego Rocha,Status,22x06,OK,,S07,2025-03-03,0
+3054,Exaustor,EQ-703,S07,João Ribeiro,Status,22x06,OK,,S07,2025-03-03,0
+3055,Empilhadeira,EQ-201,S02,Bruno Lima,Status,06x14,OK,,S02,2025-03-04,0
+3056,Bomba,EQ-202,S02,Isabela Costa,Status,06x14,OK,,S02,2025-03-04,0
+3057,Empilhadeira,EQ-203,S02,Carla Mendes,Status,06x14,OK,,S02,2025-03-04,0
+3058,Bomba,EQ-301,S03,Ana Souza,Status,06x14,OK,,S03,2025-03-04,0
+3059,Exaustor,EQ-302,S03,Carla Mendes,Status,06x14,OK,,S03,2025-03-04,0
+3060,Exaustor,EQ-303,S03,Gabriela Nunes,Status,06x14,OK,,S03,2025-03-04,0
+3061,Bomba,EQ-401,S04,Carla Mendes,Status,06x14,OK,,S04,2025-03-04,0
+3062,Exaustor,EQ-402,S04,Gabriela Nunes,Status,06x14,OK,,S04,2025-03-04,0
+3063,Exaustor,EQ-403,S04,Fábio Teixeira,Status,06x14,OK,,S04,2025-03-04,0
+3064,Exaustor,EQ-501,S05,Carla Mendes,Status,06x14,OK,,S05,2025-03-04,0
+3065,Exaustor,EQ-502,S05,Bruno Lima,Status,06x14,OK,,S05,2025-03-04,0
+3066,Bomba,EQ-503,S05,Ana Souza,Status,06x14,OK,,S05,2025-03-04,0
+3067,Empilhadeira,EQ-601,S06,Bruno Lima,Status,06x14,NOK,Aguardando peça,S06,2025-03-04,0
+3068,Exaustor,EQ-602,S06,João Ribeiro,Status,06x14,OK,,S06,2025-03-04,0
+3069,Bomba,EQ-603,S06,Ana Souza,Status,06x14,OK,,S06,2025-03-04,0
+3070,Bomba,EQ-701,S07,Henrique Alves,Status,06x14,OK,,S07,2025-03-04,0
+3071,Exaustor,EQ-702,S07,Gabriela Nunes,Status,06x14,OK,,S07,2025-03-04,0
+3072,Exaustor,EQ-703,S07,João Ribeiro,Status,06x14,OK,,S07,2025-03-04,0
+3073,Empilhadeira,EQ-201,S02,João Ribeiro,Status,14x22,OK,,S02,2025-03-04,0
+3074,Empilhadeira,EQ-202,S02,Bruno Lima,Status,14x22,OK,,S02,2025-03-04,0
+3075,Empilhadeira,EQ-203,S02,Gabriela Nunes,Status,14x22,NOK,Aguardando peça,S02,2025-03-04,0
+3076,Exaustor,EQ-301,S03,Carla Mendes,Status,14x22,OK,,S03,2025-03-04,0
+3077,Bomba,EQ-302,S03,Fábio Teixeira,Status,14x22,OK,,S03,2025-03-04,0
+3078,Empilhadeira,EQ-303,S03,Elisa Prado,Status,14x22,OK,,S03,2025-03-04,0
+3079,Bomba,EQ-401,S04,Bruno Lima,Status,14x22,OK,,S04,2025-03-04,0
+3080,Empilhadeira,EQ-402,S04,Gabriela Nunes,Status,14x22,OK,,S04,2025-03-04,0
+3081,Exaustor,EQ-403,S04,Isabela Costa,Status,14x22,OK,,S04,2025-03-04,0
+3082,Empilhadeira,EQ-501,S05,Bruno Lima,Status,14x22,OK,,S05,2025-03-04,0
+3083,Empilhadeira,EQ-502,S05,João Ribeiro,Status,14x22,OK,,S05,2025-03-04,0
+3084,Bomba,EQ-503,S05,Gabriela Nunes,Status,14x22,OK,,S05,2025-03-04,0
+3085,Bomba,EQ-601,S06,Gabriela Nunes,Status,14x22,NOK,Aguardando peça,S06,2025-03-04,0
+3086,Exaustor,EQ-602,S06,Isabela Costa,Status,14x22,OK,,S06,2025-03-04,0
+3087,Empilhadeira,EQ-603,S06,João Ribeiro,Status,14x22,OK,,S06,2025-03-04,0
+3088,Exaustor,EQ-701,S07,Gabriela Nunes,Status,14x22,OK,,S07,2025-03-04,0
+3089,Bomba,EQ-702,S07,Elisa Prado,Status,14x22,OK,,S07,2025-03-04,0
+3090,Empilhadeira,EQ-703,S07,Bruno Lima,Status,14x22,OK,,S07,2025-03-04,0
+3091,Bomba,EQ-201,S02,Gabriela Nunes,Status,22x06,OK,,S02,2025-03-04,0
+3092,Empilhadeira,EQ-202,S02,Fábio Teixeira,Status,22x06,OK,,S02,2025-03-04,0
+3093,Empilhadeira,EQ-203,S02,Henrique Alves,Status,22x06,OK,,S02,2025-03-04,0
+3094,Empilhadeira,EQ-301,S03,Henrique Alves,Status,22x06,OK,,S03,2025-03-04,0
+3095,Bomba,EQ-302,S03,Ana Souza,Status,22x06,OK,,S03,2025-03-04,0
+3096,Bomba,EQ-303,S03,João Ribeiro,Status,22x06,OK,,S03,2025-03-04,0
+3097,Bomba,EQ-401,S04,Henrique Alves,Status,22x06,OK,,S04,2025-03-04,0
+3098,Exaustor,EQ-402,S04,João Ribeiro,Status,22x06,OK,,S04,2025-03-04,0
+3099,Bomba,EQ-403,S04,João Ribeiro,Status,22x06,OK,,S04,2025-03-04,0
+3100,Empilhadeira,EQ-501,S05,Henrique Alves,Status,22x06,OK,,S05,2025-03-04,0
+3101,Bomba,EQ-502,S05,Fábio Teixeira,Status,22x06,OK,,S05,2025-03-04,0
+3102,Exaustor,EQ-503,S05,Henrique Alves,Status,22x06,OK,,S05,2025-03-04,0
+3103,Empilhadeira,EQ-601,S06,Fábio Teixeira,Status,22x06,OK,,S06,2025-03-04,0
+3104,Bomba,EQ-602,S06,Fábio Teixeira,Status,22x06,OK,,S06,2025-03-04,0
+3105,Exaustor,EQ-603,S06,Diego Rocha,Status,22x06,OK,,S06,2025-03-04,0
+3106,Exaustor,EQ-701,S07,Carla Mendes,Status,22x06,OK,,S07,2025-03-04,0
+3107,Exaustor,EQ-702,S07,Ana Souza,Status,22x06,OK,,S07,2025-03-04,0
+3108,Bomba,EQ-703,S07,Diego Rocha,Status,22x06,OK,,S07,2025-03-04,0
+3109,Bomba,EQ-201,S02,Bruno Lima,Status,06x14,OK,,S02,2025-03-05,0
+3110,Bomba,EQ-202,S02,Henrique Alves,Status,06x14,OK,,S02,2025-03-05,0
+3111,Bomba,EQ-203,S02,Diego Rocha,Status,06x14,OK,,S02,2025-03-05,0
+3112,Empilhadeira,EQ-301,S03,Gabriela Nunes,Status,06x14,OK,,S03,2025-03-05,0
+3113,Empilhadeira,EQ-302,S03,Henrique Alves,Status,06x14,OK,,S03,2025-03-05,0
+3114,Bomba,EQ-303,S03,João Ribeiro,Status,06x14,OK,,S03,2025-03-05,0
+3115,Exaustor,EQ-401,S04,Gabriela Nunes,Status,06x14,OK,,S04,2025-03-05,0
+3116,Bomba,EQ-402,S04,Isabela Costa,Status,06x14,OK,,S04,2025-03-05,0
+3117,Empilhadeira,EQ-403,S04,Bruno Lima,Status,06x14,OK,,S04,2025-03-05,0
+3118,Exaustor,EQ-501,S05,Fábio Teixeira,Status,06x14,OK,,S05,2025-03-05,0
+3119,Exaustor,EQ-502,S05,Ana Souza,Status,06x14,OK,,S05,2025-03-05,0
+3120,Exaustor,EQ-503,S05,Gabriela Nunes,Status,06x14,OK,,S05,2025-03-05,0
+3121,Bomba,EQ-601,S06,Gabriela Nunes,Status,06x14,OK,,S06,2025-03-05,0
+3122,Empilhadeira,EQ-602,S06,Elisa Prado,Status,06x14,OK,,S06,2025-03-05,0
+3123,Exaustor,EQ-603,S06,Isabela Costa,Status,06x14,OK,,S06,2025-03-05,0
+3124,Exaustor,EQ-701,S07,João Ribeiro,Status,06x14,OK,,S07,2025-03-05,0
+3125,Bomba,EQ-702,S07,Gabriela Nunes,Status,06x14,OK,,S07,2025-03-05,0
+3126,Exaustor,EQ-703,S07,João Ribeiro,Status,06x14,OK,,S07,2025-03-05,0
+3127,Empilhadeira,EQ-201,S02,Fábio Teixeira,Status,14x22,OK,,S02,2025-03-05,0
+3128,Bomba,EQ-202,S02,Bruno Lima,Status,14x22,OK,,S02,2025-03-05,0
+3129,Empilhadeira,EQ-203,S02,Bruno Lima,Status,14x22,OK,,S02,2025-03-05,0
+3130,Exaustor,EQ-301,S03,Carla Mendes,Status,14x22,OK,,S03,2025-03-05,0
+3131,Bomba,EQ-302,S03,Henrique Alves,Status,14x22,OK,,S03,2025-03-05,0
+3132,Exaustor,EQ-303,S03,Henrique Alves,Status,14x22,OK,,S03,2025-03-05,0
+3133,Empilhadeira,EQ-401,S04,Henrique Alves,Status,14x22,OK,,S04,2025-03-05,0
+3134,Bomba,EQ-402,S04,Fábio Teixeira,Status,14x22,OK,,S04,2025-03-05,0
+3135,Empilhadeira,EQ-403,S04,Bruno Lima,Status,14x22,NOK,Aguardando peça,S04,2025-03-05,0
+3136,Bomba,EQ-501,S05,Bruno Lima,Status,14x22,NOK,Aguardando peça,S05,2025-03-05,0
+3137,Empilhadeira,EQ-502,S05,Diego Rocha,Status,14x22,OK,,S05,2025-03-05,0
+3138,Exaustor,EQ-503,S05,Carla Mendes,Status,14x22,OK,,S05,2025-03-05,0
+3139,Bomba,EQ-601,S06,Henrique Alves,Status,14x22,OK,,S06,2025-03-05,0
+3140,Bomba,EQ-602,S06,Carla Mendes,Status,14x22,OK,,S06,2025-03-05,0
+3141,Exaustor,EQ-603,S06,Gabriela Nunes,Status,14x22,OK,,S06,2025-03-05,0
+3142,Exaustor,EQ-701,S07,João Ribeiro,Status,14x22,OK,,S07,2025-03-05,0
+3143,Bomba,EQ-702,S07,João Ribeiro,Status,14x22,OK,,S07,2025-03-05,0
+3144,Empilhadeira,EQ-703,S07,Diego Rocha,Status,14x22,OK,,S07,2025-03-05,0
+3145,Exaustor,EQ-201,S02,Bruno Lima,Status,22x06,OK,,S02,2025-03-05,0
+3146,Exaustor,EQ-202,S02,Carla Mendes,Status,22x06,OK,,S02,2025-03-05,0
+3147,Empilhadeira,EQ-203,S02,Henrique Alves,Status,22x06,OK,,S02,2025-03-05,0
+3148,Exaustor,EQ-301,S03,Henrique Alves,Status,22x06,OK,,S03,2025-03-05,0
+3149,Exaustor,EQ-302,S03,Fábio Teixeira,Status,22x06,OK,,S03,2025-03-05,0
+3150,Exaustor,EQ-303,S03,Gabriela Nunes,Status,22x06,OK,,S03,2025-03-05,0
+3151,Bomba,EQ-401,S04,Fábio Teixeira,Status,22x06,OK,,S04,2025-03-05,0
+3152,Exaustor,EQ-402,S04,Carla Mendes,Status,22x06,OK,,S04,2025-03-05,0
+3153,Exaustor,EQ-403,S04,Elisa Prado,Status,22x06,OK,,S04,2025-03-05,0
+3154,Exaustor,EQ-501,S05,Bruno Lima,Status,22x06,OK,,S05,2025-03-05,0
+3155,Bomba,EQ-502,S05,Bruno Lima,Status,22x06,OK,,S05,2025-03-05,0
+3156,Empilhadeira,EQ-503,S05,Carla Mendes,Status,22x06,OK,,S05,2025-03-05,0
+3157,Empilhadeira,EQ-601,S06,Isabela Costa,Status,22x06,OK,,S06,2025-03-05,0
+3158,Exaustor,EQ-602,S06,Carla Mendes,Status,22x06,OK,,S06,2025-03-05,0
+3159,Bomba,EQ-603,S06,Carla Mendes,Status,22x06,OK,,S06,2025-03-05,0
+3160,Exaustor,EQ-701,S07,Carla Mendes,Status,22x06,OK,,S07,2025-03-05,0
+3161,Bomba,EQ-702,S07,Elisa Prado,Status,22x06,OK,,S07,2025-03-05,0
+3162,Bomba,EQ-703,S07,Henrique Alves,Status,22x06,OK,,S07,2025-03-05,0
+3163,Bomba,EQ-201,S02,Ana Souza,Status,06x14,OK,,S02,2025-03-06,0
+3164,Empilhadeira,EQ-202,S02,Gabriela Nunes,Status,06x14,OK,,S02,2025-03-06,0
+3165,Exaustor,EQ-203,S02,Henrique Alves,Status,06x14,OK,,S02,2025-03-06,0
+3166,Bomba,EQ-301,S03,Gabriela Nunes,Status,06x14,OK,,S03,2025-03-06,0
+3167,Bomba,EQ-302,S03,Henrique Alves,Status,06x14,OK,,S03,2025-03-06,0
+3168,Exaustor,EQ-303,S03,Ana Souza,Status,06x14,OK,,S03,2025-03-06,0
+3169,Empilhadeira,EQ-401,S04,Elisa Prado,Status,06x14,OK,,S04,2025-03-06,0
+3170,Empilhadeira,EQ-402,S04,Isabela Costa,Status,06x14,NOK,Aguardando peça,S04,2025-03-06,0
+3171,Bomba,EQ-403,S04,João Ribeiro,Status,06x14,OK,,S04,2025-03-06,0
+3172,Bomba,EQ-501,S05,Isabela Costa,Status,06x14,OK,,S05,2025-03-06,0
+3173,Exaustor,EQ-502,S05,Bruno Lima,Status,06x14,OK,,S05,2025-03-06,0
+3174,Exaustor,EQ-503,S05,Fábio Teixeira,Status,06x14,OK,,S05,2025-03-06,0
+3175,Empilhadeira,EQ-601,S06,Henrique Alves,Status,06x14,OK,,S06,2025-03-06,0
+3176,Bomba,EQ-602,S06,Bruno Lima,Status,06x14,OK,,S06,2025-03-06,0
+3177,Exaustor,EQ-603,S06,Diego Rocha,Status,06x14,OK,,S06,2025-03-06,0
+3178,Empilhadeira,EQ-701,S07,Henrique Alves,Status,06x14,OK,,S07,2025-03-06,0
+3179,Empilhadeira,EQ-702,S07,Henrique Alves,Status,06x14,OK,,S07,2025-03-06,0
+3180,Empilhadeira,EQ-703,S07,Diego Rocha,Status,06x14,OK,,S07,2025-03-06,0
+3181,Exaustor,EQ-201,S02,João Ribeiro,Status,14x22,OK,,S02,2025-03-06,0
+3182,Exaustor,EQ-202,S02,João Ribeiro,Status,14x22,OK,,S02,2025-03-06,0
+3183,Empilhadeira,EQ-203,S02,João Ribeiro,Status,14x22,OK,,S02,2025-03-06,0
+3184,Empilhadeira,EQ-301,S03,Diego Rocha,Status,14x22,OK,,S03,2025-03-06,0
+3185,Exaustor,EQ-302,S03,Fábio Teixeira,Status,14x22,OK,,S03,2025-03-06,0
+3186,Exaustor,EQ-303,S03,Isabela Costa,Status,14x22,OK,,S03,2025-03-06,0
+3187,Exaustor,EQ-401,S04,Elisa Prado,Status,14x22,OK,,S04,2025-03-06,0
+3188,Bomba,EQ-402,S04,Isabela Costa,Status,14x22,OK,,S04,2025-03-06,0
+3189,Exaustor,EQ-403,S04,Bruno Lima,Status,14x22,OK,,S04,2025-03-06,0
+3190,Bomba,EQ-501,S05,Ana Souza,Status,14x22,OK,,S05,2025-03-06,0
+3191,Exaustor,EQ-502,S05,Carla Mendes,Status,14x22,OK,,S05,2025-03-06,0
+3192,Empilhadeira,EQ-503,S05,Diego Rocha,Status,14x22,OK,,S05,2025-03-06,0
+3193,Bomba,EQ-601,S06,Diego Rocha,Status,14x22,OK,,S06,2025-03-06,0
+3194,Exaustor,EQ-602,S06,Gabriela Nunes,Status,14x22,OK,,S06,2025-03-06,0
+3195,Exaustor,EQ-603,S06,Elisa Prado,Status,14x22,OK,,S06,2025-03-06,0
+3196,Bomba,EQ-701,S07,Henrique Alves,Status,14x22,OK,,S07,2025-03-06,0
+3197,Empilhadeira,EQ-702,S07,Gabriela Nunes,Status,14x22,NOK,Aguardando peça,S07,2025-03-06,0
+3198,Bomba,EQ-703,S07,Fábio Teixeira,Status,14x22,OK,,S07,2025-03-06,0
+3199,Bomba,EQ-201,S02,Fábio Teixeira,Status,22x06,OK,,S02,2025-03-06,0
+3200,Exaustor,EQ-202,S02,Bruno Lima,Status,22x06,OK,,S02,2025-03-06,0
+3201,Bomba,EQ-203,S02,Fábio Teixeira,Status,22x06,OK,,S02,2025-03-06,0
+3202,Exaustor,EQ-301,S03,Gabriela Nunes,Status,22x06,OK,,S03,2025-03-06,0
+3203,Bomba,EQ-302,S03,Diego Rocha,Status,22x06,OK,,S03,2025-03-06,0
+3204,Bomba,EQ-303,S03,Elisa Prado,Status,22x06,OK,,S03,2025-03-06,0
+3205,Exaustor,EQ-401,S04,Carla Mendes,Status,22x06,OK,,S04,2025-03-06,0
+3206,Bomba,EQ-402,S04,Fábio Teixeira,Status,22x06,OK,,S04,2025-03-06,0
+3207,Empilhadeira,EQ-403,S04,Ana Souza,Status,22x06,OK,,S04,2025-03-06,0
+3208,Bomba,EQ-501,S05,Ana Souza,Status,22x06,NOK,Aguardando peça,S05,2025-03-06,0
+3209,Empilhadeira,EQ-502,S05,Henrique Alves,Status,22x06,OK,,S05,2025-03-06,0
+3210,Bomba,EQ-503,S05,Diego Rocha,Status,22x06,OK,,S05,2025-03-06,0
+3211,Empilhadeira,EQ-601,S06,Elisa Prado,Status,22x06,OK,,S06,2025-03-06,0
+3212,Bomba,EQ-602,S06,Bruno Lima,Status,22x06,OK,,S06,2025-03-06,0
+3213,Bomba,EQ-603,S06,Bruno Lima,Status,22x06,OK,,S06,2025-03-06,0
+3214,Exaustor,EQ-701,S07,Carla Mendes,Status,22x06,OK,,S07,2025-03-06,0
+3215,Exaustor,EQ-702,S07,Elisa Prado,Status,22x06,NOK,Aguardando peça,S07,2025-03-06,0
+3216,Empilhadeira,EQ-703,S07,Gabriela Nunes,Status,22x06,OK,,S07,2025-03-06,0
+3217,Exaustor,EQ-201,S02,Bruno Lima,Status,06x14,OK,,S02,2025-03-07,0
+3218,Bomba,EQ-202,S02,Bruno Lima,Status,06x14,NOK,Aguardando peça,S02,2025-03-07,0
+3219,Empilhadeira,EQ-203,S02,Isabela Costa,Status,06x14,OK,,S02,2025-03-07,0
+3220,Empilhadeira,EQ-301,S03,Ana Souza,Status,06x14,OK,,S03,2025-03-07,0
+3221,Empilhadeira,EQ-302,S03,Gabriela Nunes,Status,06x14,OK,,S03,2025-03-07,0
+3222,Bomba,EQ-303,S03,Bruno Lima,Status,06x14,OK,,S03,2025-03-07,0
+3223,Empilhadeira,EQ-401,S04,Bruno Lima,Status,06x14,OK,,S04,2025-03-07,0
+3224,Bomba,EQ-402,S04,Elisa Prado,Status,06x14,OK,,S04,2025-03-07,0
+3225,Empilhadeira,EQ-403,S04,Carla Mendes,Status,06x14,OK,,S04,2025-03-07,0
+3226,Exaustor,EQ-501,S05,Ana Souza,Status,06x14,NOK,Aguardando peça,S05,2025-03-07,0
+3227,Empilhadeira,EQ-502,S05,Henrique Alves,Status,06x14,OK,,S05,2025-03-07,0
+3228,Empilhadeira,EQ-503,S05,Carla Mendes,Status,06x14,OK,,S05,2025-03-07,0
+3229,Exaustor,EQ-601,S06,Henrique Alves,Status,06x14,OK,,S06,2025-03-07,0
+3230,Empilhadeira,EQ-602,S06,Bruno Lima,Status,06x14,OK,,S06,2025-03-07,0
+3231,Empilhadeira,EQ-603,S06,João Ribeiro,Status,06x14,OK,,S06,2025-03-07,0
+3232,Bomba,EQ-701,S07,Gabriela Nunes,Status,06x14,OK,,S07,2025-03-07,0
+3233,Empilhadeira,EQ-702,S07,Diego Rocha,Status,06x14,OK,,S07,2025-03-07,0
+3234,Empilhadeira,EQ-703,S07,Diego Rocha,Status,06x14,OK,,S07,2025-03-07,0
+3235,Exaustor,EQ-201,S02,João Ribeiro,Status,14x22,OK,,S02,2025-03-07,0
+3236,Exaustor,EQ-202,S02,Ana Souza,Status,14x22,OK,,S02,2025-03-07,0
+3237,Exaustor,EQ-203,S02,Elisa Prado,Status,14x22,OK,,S02,2025-03-07,0
+3238,Exaustor,EQ-301,S03,Isabela Costa,Status,14x22,OK,,S03,2025-03-07,0
+3239,Bomba,EQ-302,S03,Elisa Prado,Status,14x22,OK,,S03,2025-03-07,0
+3240,Empilhadeira,EQ-303,S03,Henrique Alves,Status,14x22,OK,,S03,2025-03-07,0
+3241,Empilhadeira,EQ-401,S04,Henrique Alves,Status,14x22,OK,,S04,2025-03-07,0
+3242,Empilhadeira,EQ-402,S04,Isabela Costa,Status,14x22,OK,,S04,2025-03-07,0
+3243,Empilhadeira,EQ-403,S04,Fábio Teixeira,Status,14x22,OK,,S04,2025-03-07,0
+3244,Empilhadeira,EQ-501,S05,Gabriela Nunes,Status,14x22,OK,,S05,2025-03-07,0
+3245,Exaustor,EQ-502,S05,Gabriela Nunes,Status,14x22,OK,,S05,2025-03-07,0
+3246,Exaustor,EQ-503,S05,Carla Mendes,Status,14x22,OK,,S05,2025-03-07,0
+3247,Empilhadeira,EQ-601,S06,Ana Souza,Status,14x22,OK,,S06,2025-03-07,0
+3248,Empilhadeira,EQ-602,S06,Elisa Prado,Status,14x22,OK,,S06,2025-03-07,0
+3249,Empilhadeira,EQ-603,S06,Gabriela Nunes,Status,14x22,OK,,S06,2025-03-07,0
+3250,Exaustor,EQ-701,S07,Isabela Costa,Status,14x22,OK,,S07,2025-03-07,0
+3251,Bomba,EQ-702,S07,Gabriela Nunes,Status,14x22,OK,,S07,2025-03-07,0
+3252,Exaustor,EQ-703,S07,Isabela Costa,Status,14x22,NOK,Aguardando peça,S07,2025-03-07,0
+3253,Bomba,EQ-201,S02,Bruno Lima,Status,22x06,OK,,S02,2025-03-07,0
+3254,Exaustor,EQ-202,S02,Diego Rocha,Status,22x06,OK,,S02,2025-03-07,0
+3255,Empilhadeira,EQ-203,S02,Isabela Costa,Status,22x06,OK,,S02,2025-03-07,0
+3256,Exaustor,EQ-301,S03,Bruno Lima,Status,22x06,OK,,S03,2025-03-07,0
+3257,Bomba,EQ-302,S03,Diego Rocha,Status,22x06,OK,,S03,2025-03-07,0
+3258,Empilhadeira,EQ-303,S03,Gabriela Nunes,Status,22x06,NOK,Aguardando peça,S03,2025-03-07,0
+3259,Exaustor,EQ-401,S04,João Ribeiro,Status,22x06,OK,,S04,2025-03-07,0
+3260,Exaustor,EQ-402,S04,Carla Mendes,Status,22x06,NOK,Aguardando peça,S04,2025-03-07,0
+3261,Exaustor,EQ-403,S04,Carla Mendes,Status,22x06,OK,,S04,2025-03-07,0
+3262,Empilhadeira,EQ-501,S05,Henrique Alves,Status,22x06,OK,,S05,2025-03-07,0
+3263,Exaustor,EQ-502,S05,Isabela Costa,Status,22x06,OK,,S05,2025-03-07,0
+3264,Exaustor,EQ-503,S05,Elisa Prado,Status,22x06,OK,,S05,2025-03-07,0
+3265,Empilhadeira,EQ-601,S06,Elisa Prado,Status,22x06,OK,,S06,2025-03-07,0
+3266,Empilhadeira,EQ-602,S06,Ana Souza,Status,22x06,OK,,S06,2025-03-07,0
+3267,Bomba,EQ-603,S06,Elisa Prado,Status,22x06,OK,,S06,2025-03-07,0
+3268,Bomba,EQ-701,S07,João Ribeiro,Status,22x06,OK,,S07,2025-03-07,0
+3269,Bomba,EQ-702,S07,Henrique Alves,Status,22x06,OK,,S07,2025-03-07,0
+3270,Empilhadeira,EQ-703,S07,Henrique Alves,Status,22x06,OK,,S07,2025-03-07,0
+3271,Empilhadeira,EQ-201,S02,Fábio Teixeira,Status,06x14,OK,,S02,2025-03-08,0
+3272,Empilhadeira,EQ-202,S02,João Ribeiro,Status,06x14,OK,,S02,2025-03-08,0
+3273,Empilhadeira,EQ-203,S02,Diego Rocha,Status,06x14,OK,,S02,2025-03-08,0
+3274,Empilhadeira,EQ-301,S03,Ana Souza,Status,06x14,OK,,S03,2025-03-08,0
+3275,Empilhadeira,EQ-302,S03,Diego Rocha,Status,06x14,OK,,S03,2025-03-08,0
+3276,Bomba,EQ-303,S03,Gabriela Nunes,Status,06x14,NOK,Aguardando peça,S03,2025-03-08,0
+3277,Empilhadeira,EQ-401,S04,Ana Souza,Status,06x14,OK,,S04,2025-03-08,0
+3278,Exaustor,EQ-402,S04,Gabriela Nunes,Status,06x14,OK,,S04,2025-03-08,0
+3279,Empilhadeira,EQ-403,S04,Gabriela Nunes,Status,06x14,OK,,S04,2025-03-08,0
+3280,Bomba,EQ-501,S05,Elisa Prado,Status,06x14,OK,,S05,2025-03-08,0
+3281,Exaustor,EQ-502,S05,Fábio Teixeira,Status,06x14,OK,,S05,2025-03-08,0
+3282,Exaustor,EQ-503,S05,Ana Souza,Status,06x14,OK,,S05,2025-03-08,0
+3283,Exaustor,EQ-601,S06,Ana Souza,Status,06x14,OK,,S06,2025-03-08,0
+3284,Empilhadeira,EQ-602,S06,Henrique Alves,Status,06x14,OK,,S06,2025-03-08,0
+3285,Bomba,EQ-603,S06,Fábio Teixeira,Status,06x14,OK,,S06,2025-03-08,0
+3286,Bomba,EQ-701,S07,Ana Souza,Status,06x14,NOK,Aguardando peça,S07,2025-03-08,0
+3287,Bomba,EQ-702,S07,João Ribeiro,Status,06x14,OK,,S07,2025-03-08,0
+3288,Exaustor,EQ-703,S07,João Ribeiro,Status,06x14,OK,,S07,2025-03-08,0
+3289,Bomba,EQ-201,S02,João Ribeiro,Status,14x22,OK,,S02,2025-03-08,0
+3290,Empilhadeira,EQ-202,S02,Isabela Costa,Status,14x22,OK,,S02,2025-03-08,0
+3291,Empilhadeira,EQ-203,S02,Carla Mendes,Status,14x22,OK,,S02,2025-03-08,0
+3292,Bomba,EQ-301,S03,Ana Souza,Status,14x22,NOK,Aguardando peça,S03,2025-03-08,0
+3293,Bomba,EQ-302,S03,Ana Souza,Status,14x22,OK,,S03,2025-03-08,0
+3294,Empilhadeira,EQ-303,S03,Gabriela Nunes,Status,14x22,OK,,S03,2025-03-08,0
+3295,Exaustor,EQ-401,S04,Elisa Prado,Status,14x22,OK,,S04,2025-03-08,0
+3296,Exaustor,EQ-402,S04,Diego Rocha,Status,14x22,OK,,S04,2025-03-08,0
+3297,Empilhadeira,EQ-403,S04,Carla Mendes,Status,14x22,OK,,S04,2025-03-08,0
+3298,Empilhadeira,EQ-501,S05,Ana Souza,Status,14x22,OK,,S05,2025-03-08,0
+3299,Exaustor,EQ-502,S05,Gabriela Nunes,Status,14x22,OK,,S05,2025-03-08,0
+3300,Bomba,EQ-503,S05,Henrique Alves,Status,14x22,OK,,S05,2025-03-08,0
+3301,Empilhadeira,EQ-601,S06,João Ribeiro,Status,14x22,OK,,S06,2025-03-08,0
+3302,Empilhadeira,EQ-602,S06,Gabriela Nunes,Status,14x22,NOK,Aguardando peça,S06,2025-03-08,0
+3303,Exaustor,EQ-603,S06,Ana Souza,Status,14x22,NOK,Aguardando peça,S06,2025-03-08,0
+3304,Empilhadeira,EQ-701,S07,Diego Rocha,Status,14x22,OK,,S07,2025-03-08,0
+3305,Bomba,EQ-702,S07,Gabriela Nunes,Status,14x22,OK,,S07,2025-03-08,0
+3306,Exaustor,EQ-703,S07,Fábio Teixeira,Status,14x22,OK,,S07,2025-03-08,0
+3307,Bomba,EQ-201,S02,Diego Rocha,Status,22x06,OK,,S02,2025-03-08,0
+3308,Empilhadeira,EQ-202,S02,Carla Mendes,Status,22x06,NOK,Aguardando peça,S02,2025-03-08,0
+3309,Exaustor,EQ-203,S02,Bruno Lima,Status,22x06,OK,,S02,2025-03-08,0
+3310,Empilhadeira,EQ-301,S03,Henrique Alves,Status,22x06,OK,,S03,2025-03-08,0
+3311,Bomba,EQ-302,S03,Bruno Lima,Status,22x06,OK,,S03,2025-03-08,0
+3312,Empilhadeira,EQ-303,S03,Henrique Alves,Status,22x06,OK,,S03,2025-03-08,0
+3313,Bomba,EQ-401,S04,Bruno Lima,Status,22x06,OK,,S04,2025-03-08,0
+3314,Exaustor,EQ-402,S04,Elisa Prado,Status,22x06,NOK,Aguardando peça,S04,2025-03-08,0
+3315,Exaustor,EQ-403,S04,João Ribeiro,Status,22x06,OK,,S04,2025-03-08,0
+3316,Bomba,EQ-501,S05,Carla Mendes,Status,22x06,NOK,Aguardando peça,S05,2025-03-08,0
+3317,Empilhadeira,EQ-502,S05,Fábio Teixeira,Status,22x06,NOK,Aguardando peça,S05,2025-03-08,0
+3318,Empilhadeira,EQ-503,S05,Elisa Prado,Status,22x06,OK,,S05,2025-03-08,0
+3319,Empilhadeira,EQ-601,S06,Ana Souza,Status,22x06,OK,,S06,2025-03-08,0
+3320,Bomba,EQ-602,S06,Isabela Costa,Status,22x06,OK,,S06,2025-03-08,0
+3321,Empilhadeira,EQ-603,S06,Bruno Lima,Status,22x06,OK,,S06,2025-03-08,0
+3322,Empilhadeira,EQ-701,S07,Bruno Lima,Status,22x06,OK,,S07,2025-03-08,0
+3323,Empilhadeira,EQ-702,S07,Carla Mendes,Status,22x06,NOK,Aguardando peça,S07,2025-03-08,0
+3324,Bomba,EQ-703,S07,Fábio Teixeira,Status,22x06,OK,,S07,2025-03-08,0
+3325,Exaustor,EQ-201,S02,Bruno Lima,Status,06x14,OK,,S02,2025-03-09,0
+3326,Bomba,EQ-202,S02,Bruno Lima,Status,06x14,OK,,S02,2025-03-09,0
+3327,Empilhadeira,EQ-203,S02,Diego Rocha,Status,06x14,NOK,Aguardando peça,S02,2025-03-09,0
+3328,Bomba,EQ-301,S03,Carla Mendes,Status,06x14,OK,,S03,2025-03-09,0
+3329,Bomba,EQ-302,S03,Bruno Lima,Status,06x14,NOK,Aguardando peça,S03,2025-03-09,0
+3330,Bomba,EQ-303,S03,Ana Souza,Status,06x14,NOK,Aguardando peça,S03,2025-03-09,0
+3331,Exaustor,EQ-401,S04,Gabriela Nunes,Status,06x14,OK,,S04,2025-03-09,0
+3332,Bomba,EQ-402,S04,Henrique Alves,Status,06x14,OK,,S04,2025-03-09,0
+3333,Exaustor,EQ-403,S04,Gabriela Nunes,Status,06x14,NOK,Aguardando peça,S04,2025-03-09,0
+3334,Empilhadeira,EQ-501,S05,Carla Mendes,Status,06x14,OK,,S05,2025-03-09,0
+3335,Bomba,EQ-502,S05,Carla Mendes,Status,06x14,OK,,S05,2025-03-09,0
+3336,Exaustor,EQ-503,S05,João Ribeiro,Status,06x14,NOK,Aguardando peça,S05,2025-03-09,0
+3337,Bomba,EQ-601,S06,Henrique Alves,Status,06x14,OK,,S06,2025-03-09,0
+3338,Exaustor,EQ-602,S06,Henrique Alves,Status,06x14,OK,,S06,2025-03-09,0
+3339,Bomba,EQ-603,S06,Gabriela Nunes,Status,06x14,NOK,Aguardando peça,S06,2025-03-09,0
+3340,Empilhadeira,EQ-701,S07,Isabela Costa,Status,06x14,OK,,S07,2025-03-09,0
+3341,Exaustor,EQ-702,S07,Ana Souza,Status,06x14,OK,,S07,2025-03-09,0
+3342,Exaustor,EQ-703,S07,Fábio Teixeira,Status,06x14,OK,,S07,2025-03-09,0
+3343,Bomba,EQ-201,S02,Fábio Teixeira,Status,14x22,OK,,S02,2025-03-09,0
+3344,Exaustor,EQ-202,S02,Fábio Teixeira,Status,14x22,OK,,S02,2025-03-09,0
+3345,Empilhadeira,EQ-203,S02,Ana Souza,Status,14x22,OK,,S02,2025-03-09,0
+3346,Empilhadeira,EQ-301,S03,Ana Souza,Status,14x22,OK,,S03,2025-03-09,0
+3347,Bomba,EQ-302,S03,Ana Souza,Status,14x22,OK,,S03,2025-03-09,0
+3348,Bomba,EQ-303,S03,Isabela Costa,Status,14x22,OK,,S03,2025-03-09,0
+3349,Exaustor,EQ-401,S04,Diego Rocha,Status,14x22,OK,,S04,2025-03-09,0
+3350,Empilhadeira,EQ-402,S04,Diego Rocha,Status,14x22,OK,,S04,2025-03-09,0
+3351,Bomba,EQ-403,S04,Isabela Costa,Status,14x22,OK,,S04,2025-03-09,0
+3352,Exaustor,EQ-501,S05,Ana Souza,Status,14x22,OK,,S05,2025-03-09,0
+3353,Empilhadeira,EQ-502,S05,João Ribeiro,Status,14x22,OK,,S05,2025-03-09,0
+3354,Bomba,EQ-503,S05,Fábio Teixeira,Status,14x22,OK,,S05,2025-03-09,0
+3355,Empilhadeira,EQ-601,S06,Carla Mendes,Status,14x22,OK,,S06,2025-03-09,0
+3356,Bomba,EQ-602,S06,Fábio Teixeira,Status,14x22,OK,,S06,2025-03-09,0
+3357,Empilhadeira,EQ-603,S06,Fábio Teixeira,Status,14x22,OK,,S06,2025-03-09,0
+3358,Exaustor,EQ-701,S07,Carla Mendes,Status,14x22,OK,,S07,2025-03-09,0
+3359,Empilhadeira,EQ-702,S07,Henrique Alves,Status,14x22,OK,,S07,2025-03-09,0
+3360,Empilhadeira,EQ-703,S07,Henrique Alves,Status,14x22,OK,,S07,2025-03-09,0
+3361,Empilhadeira,EQ-201,S02,Diego Rocha,Status,22x06,NOK,Aguardando peça,S02,2025-03-09,0
+3362,Empilhadeira,EQ-202,S02,Isabela Costa,Status,22x06,OK,,S02,2025-03-09,0
+3363,Bomba,EQ-203,S02,João Ribeiro,Status,22x06,OK,,S02,2025-03-09,0
+3364,Empilhadeira,EQ-301,S03,Fábio Teixeira,Status,22x06,OK,,S03,2025-03-09,0
+3365,Bomba,EQ-302,S03,Ana Souza,Status,22x06,OK,,S03,2025-03-09,0
+3366,Exaustor,EQ-303,S03,Carla Mendes,Status,22x06,NOK,Aguardando peça,S03,2025-03-09,0
+3367,Exaustor,EQ-401,S04,Fábio Teixeira,Status,22x06,OK,,S04,2025-03-09,0
+3368,Bomba,EQ-402,S04,Gabriela Nunes,Status,22x06,OK,,S04,2025-03-09,0
+3369,Bomba,EQ-403,S04,Elisa Prado,Status,22x06,OK,,S04,2025-03-09,0
+3370,Empilhadeira,EQ-501,S05,Gabriela Nunes,Status,22x06,OK,,S05,2025-03-09,0
+3371,Bomba,EQ-502,S05,Fábio Teixeira,Status,22x06,OK,,S05,2025-03-09,0
+3372,Exaustor,EQ-503,S05,João Ribeiro,Status,22x06,OK,,S05,2025-03-09,0
+3373,Empilhadeira,EQ-601,S06,João Ribeiro,Status,22x06,OK,,S06,2025-03-09,0
+3374,Bomba,EQ-602,S06,Elisa Prado,Status,22x06,OK,,S06,2025-03-09,0
+3375,Bomba,EQ-603,S06,Carla Mendes,Status,22x06,OK,,S06,2025-03-09,0
+3376,Empilhadeira,EQ-701,S07,João Ribeiro,Status,22x06,OK,,S07,2025-03-09,0
+3377,Exaustor,EQ-702,S07,Ana Souza,Status,22x06,OK,,S07,2025-03-09,0
+3378,Bomba,EQ-703,S07,João Ribeiro,Status,22x06,OK,,S07,2025-03-09,0

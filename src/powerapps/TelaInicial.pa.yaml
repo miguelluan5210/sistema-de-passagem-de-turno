@@ -1,0 +1,1609 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  TelaInicial:
+    Properties:
+      BackgroundImage: =Blank()
+      Fill: =ttTema.Fundo
+      LoadingSpinnerColor: =ttTema.Azul
+      OnVisible: |-
+        =If(
+            ttSessaoPronta && !ttSessaoSincronizando &&
+            !IsBlank(VarMatricula) &&
+            !ttSalvando && !ttAlterado &&
+            (App.ActiveScreen <> TelaUsuarios ||
+                (!Cont_Usuario.Visible && !Container8.Visible)),
+
+            Set(ttSessaoSincronizando, true);
+            With(
+                {revisaoSessao: Coalesce(ttSessaoRevisao, 0)},
+                IfError(
+                    Refresh(lstUsuarios),
+                    false,
+                    With(
+                        {
+                            usuarioSessao: LookUp(
+                                lstUsuarios,
+                                Matricula_Usuario = Trim(Text(VarMatricula)) &&
+                                Tipo_de_Registro = "Novo_Usuario"
+                            )
+                        },
+                        If(
+                            revisaoSessao = Coalesce(ttSessaoRevisao, 0) &&
+                            !ttSalvando && !ttAlterado &&
+            (App.ActiveScreen <> TelaUsuarios ||
+                (!Cont_Usuario.Visible && !Container8.Visible)),
+
+                            If(
+                                VarTurno <> usuarioSessao.Turno_Usuario ||
+                                IsBlank(ttTurnoLancamento),
+                                Set(ttTurnoLancamento, usuarioSessao.Turno_Usuario)
+                            );
+                            If(
+                                VarSala <> usuarioSessao.Sala_Forno ||
+                                IsBlank(ttSalaLancamento),
+                                Set(
+                                    ttSalaLancamento,
+                                    If(
+                                        usuarioSessao.Sala_Forno = "S02/S04",
+                                        "S02",
+                                        usuarioSessao.Sala_Forno
+                                    )
+                                )
+                            );
+                            Set(VarLinhaUsuario, usuarioSessao);
+        Set(VarUsuario, usuarioSessao.Tipo_Usuario);
+        Set(VarCargo, With({cargoOficial: Upper(Trim(VarLinhaFuncionario.denominacao_do_cargo))}, Left(cargoOficial, Find(" ", cargoOficial & " ") - 1)));
+        Set(VarArea, usuarioSessao.Area_Atuacao);
+        Set(VarSala, usuarioSessao.Sala_Forno);
+        Set(VarTurno, usuarioSessao.Turno_Usuario);
+        Set(VarEquipe, usuarioSessao.Equipe)
+                        )
+                    ),
+                    false,
+                    true
+                )
+            );
+            Set(ttSessaoSincronizando, false)
+        )
+    Children:
+      - Rectangle9_1:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ttTema.AzulEscuro
+            Fill: =ttTema.AzulEscuro
+            Height: =768
+            Width: =300
+      - Image1:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =ttTema.Azul
+            Height: =88
+            Image: ='MARCA_RES_NEGATIVA_RGB (1)'
+            Width: =188
+            X: =36
+            Y: =636
+      - BotaoUsuário:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.AzulEscuro
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =82
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =RGBA(239, 244, 255, 1)
+            OnSelect: |-
+              =If(
+                  IsBlank(VarUsuario) ||
+                  VarUsuario = "0" ||
+                  VarUsuario = "1",
+
+                  Refresh(lstUsuarios);
+
+                  Navigate(
+                      TelaUsuarios,
+                      ScreenTransition.UnCoverRight
+                  ),
+
+                  Notify(
+                      "Hierarquia insuficiente!",
+                      NotificationType.Information
+                  )
+              )
+            PaddingBottom: =4
+            PaddingLeft: =24
+            PaddingRight: =16
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =RGBA(225, 234, 252, 1)
+            Size: =19
+            Text: ="Usuários"
+            Tooltip: ="Usuários"
+            Width: =306
+            X: =344
+            Y: =212
+      - BotaoGestaoPessoal:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.AzulEscuro
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =82
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =RGBA(239, 244, 255, 1)
+            OnSelect: |
+              =If(
+                  Value(VarUsuario) = 1,
+
+                  Refresh(lstGestaoPessoal);
+
+                  Navigate(
+                      GestaoPessoal,
+                      ScreenTransition.UnCoverRight
+                  ),
+
+                  Notify(
+                      "Hierarquia insuficiente!",
+                      NotificationType.Information
+                  )
+              )
+            PaddingBottom: =4
+            PaddingLeft: =24
+            PaddingRight: =16
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =RGBA(225, 234, 252, 1)
+            Size: =19
+            Text: ="Gestão de pessoal"
+            Tooltip: ="Gestão de pessoal"
+            Width: =306
+            X: =676
+            Y: =212
+      - BotaoEquipamentos:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.AzulEscuro
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =82
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =RGBA(239, 244, 255, 1)
+            OnSelect: |-
+              =Set(
+                  VarAtividade,
+                  "Equipamentos"
+              );
+
+              Set(
+                  VarSalaFornoSelecionada,
+                  ""
+              );
+
+              Set(
+                  VarCodigoSalaSelecionada,
+                  ""
+              );
+
+              Refresh(lstEquipamentos);
+
+              Set(VarCodigoSalaSelecionada, If(VarSala = "S02/S04", If(ttSalaLancamento in ["S02", "S04"], ttSalaLancamento, "S02"), VarSala));
+              Set(VarSalaFornoSelecionada, LookUp(colSalasForno, CodigoSeparado = VarCodigoSalaSelecionada, Sala_Forno));
+              Navigate(
+                  Equipamentos,
+                  ScreenTransition.UnCoverRight
+              )
+            PaddingBottom: =4
+            PaddingLeft: =24
+            PaddingRight: =16
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =RGBA(225, 234, 252, 1)
+            Size: =19
+            Text: ="Equipamentos"
+            Tooltip: ="Equipamentos"
+            Width: =306
+            X: =1008
+            Y: =212
+      - BotaoGestaoPessoal_2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.AzulEscuro
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =82
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =RGBA(239, 244, 255, 1)
+            OnSelect: |-
+              =Navigate(
+                  PontesRolantes,
+                  ScreenTransition.UnCoverRight
+              );
+              Refresh(lstPontes)
+            PaddingBottom: =4
+            PaddingLeft: =24
+            PaddingRight: =16
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =RGBA(225, 234, 252, 1)
+            Size: =19
+            Text: ="Pontes rolantes"
+            Tooltip: ="Pontes rolantes"
+            Width: =306
+            X: =344
+            Y: =334
+      - BotaoGestaoPessoal_3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.AzulEscuro
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =82
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =RGBA(239, 244, 255, 1)
+            OnSelect: |-
+              =Set(
+                  VarAtividade,
+                  "Veículos"
+              );
+
+              Set(
+                  VarSalaFornoSelecionada,
+                  VarSala
+              );
+
+              Set(
+                  VarCodigoSalaSelecionada,
+                  VarSala
+              );
+
+              Set(
+                  varTurnoVeiculo,
+                  ""
+              );
+
+              UpdateContext(
+                  {
+                      view_turno: false,
+                      view_veiculo: false,
+                      adc_status: false,
+                      adc_observacao: false,
+                      adc_equipamento: false
+                  }
+              );
+
+              Refresh(lstVeiculos);
+
+              Set(VarCodigoSalaSelecionada, If(VarSala = "S02/S04", If(ttSalaLancamento in ["S02", "S04"], ttSalaLancamento, "S02"), VarSala));
+              Set(VarSalaFornoSelecionada, LookUp(colSalasForno, CodigoSeparado = VarCodigoSalaSelecionada, Sala_Forno));
+              Navigate(
+                  Veiculos_1,
+                  ScreenTransition.UnCoverRight
+              )
+            PaddingBottom: =4
+            PaddingLeft: =24
+            PaddingRight: =16
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =RGBA(225, 234, 252, 1)
+            Size: =19
+            Text: ="Veículos"
+            Tooltip: ="Veículos"
+            Width: =306
+            X: =676
+            Y: =334
+      - BotaoGestaoPessoal_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.AzulEscuro
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =82
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =RGBA(239, 244, 255, 1)
+            OnSelect: |-
+              =Refresh(lstAtividades);
+
+              Set(
+                  VarAtividade,
+                  "Atividades"
+              );
+
+              Navigate(
+                  Atividades,
+                  ScreenTransition.UnCoverRight,
+                  {
+                      view_limpeza: false,
+                      view_producao: true,
+                      view_pontas: false,
+                      view_silos: false,
+                      view_pendencias: false
+                  }
+              )
+            PaddingBottom: =4
+            PaddingLeft: =24
+            PaddingRight: =16
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =RGBA(225, 234, 252, 1)
+            Size: =19
+            Text: ="Atividades"
+            Tooltip: ="Atividades"
+            Width: =306
+            X: =1008
+            Y: =334
+      - Label12:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =156
+            PaddingLeft: =0
+            Size: =29
+            Text: ="Relatório" & Char(10) & "Troca de Turno"
+            Width: =236
+            X: =36
+            Y: =124
+      - Botão_GS:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.Azul
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =52
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =RGBA(239, 244, 255, 1)
+            OnSelect: |-
+              =Navigate(
+                  GS,
+                  ScreenTransition.UnCoverRight
+              )
+            PaddingBottom: =4
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =RGBA(225, 234, 252, 1)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =13
+            Text: ="GS · Sala 3"
+            Tooltip: ="GS · Sala 3"
+            Visible: =If(Title4_16.Text = "S03", true, false)
+            Width: =306
+            X: =344
+            Y: =489
+      - TT_HomeArea:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(184, 208, 231, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =12
+            Text: ="SALAS FORNOS"
+            Width: =232
+            X: =36
+            Y: =76
+      - TT_HomeSala:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =48
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =15
+            Text: |-
+              ="Sala: " & Coalesce(VarSala, "Não cadastrada")
+            Width: =235
+            X: =36
+            Y: =318
+      - TT_HomeTurno:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(207, 224, 240, 1)
+            Font: =Font.'Segoe UI'
+            Height: =32
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =14
+            Text: |-
+              ="Turno: " & Coalesce(VarTurno, "Não cadastrado")
+            Width: =235
+            X: =36
+            Y: =370
+      - TT_HomeGreeting:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =ttTema.Texto
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =42
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =23
+            Text: ="Olá, " & User().FullName
+            Width: =954
+            X: =344
+            Y: =58
+      - TT_HomeInstruction:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(79, 94, 120, 1)
+            Font: =Font.'Segoe UI'
+            Height: =34
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =15
+            Text: ="Escolha a área para consultar ou registrar o turno."
+            Width: =954
+            X: =344
+            Y: =100
+      - TT_HomeLinha:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =ttTema.Texto
+            Fill: =ttTema.Ciano
+            Font: =Font.'Segoe UI'
+            Height: =4
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: =""
+            Width: =970
+            X: =344
+            Y: =165
+      - TT_AbrirResumo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(226, 232, 242, 1)
+            Fill: =ttTema.Azul
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =52
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: |-
+              =UpdateContext({ttMostrarResumo: true, ttModuloResumo: "Atividades"})
+            PressedBorderColor: =Self.Fill
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            Size: =14
+            Text: ="Resumo do turno"
+            Visible: =!IsBlank(VarUsuario)
+            Width: =306
+            X: =676
+            Y: =489
+      - TT_ResumoTela:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Fill: =ttTema.Fundo
+            Height: =768
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =ttMostrarResumo
+            Width: =1366
+          Children:
+            - TT_ResumoTitulo:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =26
+                  Text: ="Resumo do turno"
+                  Width: =880
+                  X: =32
+                  Y: =24
+            - TT_FecharResumo:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  BorderThickness: =1
+                  Color: =ttTema.Azul
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(226, 232, 242, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =Self.Color
+                  HoverFill: =RGBA(239, 244, 255, 1)
+                  OnSelect: |-
+                    =UpdateContext({ttMostrarResumo: false})
+                  PressedBorderColor: =Self.Fill
+                  PressedFill: =RGBA(225, 234, 252, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =14
+                  Text: ="Voltar ao início"
+                  Width: =204
+                  X: =1130
+                  Y: =24
+            - TT_ResumoAjuda:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =15
+                  Text: ="Consulte os lançamentos e as pendências antes de passar o turno."
+                  Width: =1300
+                  X: =32
+                  Y: =74
+            - TT_ResumoLabelSala:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: ="Sala"
+                  Width: =234
+                  X: =32
+                  Y: =111
+            - TT_ResumoLabelData:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: ="Data"
+                  Width: =244
+                  X: =294
+                  Y: =111
+            - TT_ResumoLabelTurno:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: ="Turno"
+                  Width: =240
+                  X: =566
+                  Y: =111
+            - TT_ResumoSala:
+                Control: Classic/DropDown@2.3.1
+                Properties:
+                  AccessibleLabel: ="Sala para consultar o resumo"
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  ChevronBackground: =RGBA(239, 244, 255, 1)
+                  ChevronFill: =ttTema.Azul
+                  ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+                  ChevronHoverFill: =ttTema.AzulEscuro
+                  Color: =ttTema.Texto
+                  Default: =If(VarSala = "S02/S04", If(ttSalaLancamento in ["S02", "S04"], ttSalaLancamento, "S02"), VarSala)
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(245, 247, 252, 1)
+                  FocusedBorderColor: =ttTema.Azul
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverFill: =RGBA(249, 251, 255, 1)
+                  Items: =If(VarSala = "S02/S04", ["S02", "S04"], [VarSala])
+                  Items.Value: =Value
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(0, 18, 107, 1)
+                  SelectionColor: =RGBA(255, 255, 255, 1)
+                  SelectionFill: =ttTema.Azul
+                  Size: =14
+                  Width: =234
+                  X: =32
+                  Y: =141
+            - TT_ResumoData:
+                Control: Classic/DatePicker@2.6.0
+                Properties:
+                  AccessibleLabel: ="Data para consultar o resumo"
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Color: =ttTema.Texto
+                  DefaultDate: =Coalesce(ttDataLancamento, Today())
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(245, 247, 252, 1)
+                  FocusedBorderColor: =ttTema.Azul
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Format: ="dd/mm/yyyy"
+                  Height: =44
+                  IconBackground: =RGBA(239, 244, 255, 1)
+                  IconFill: =ttTema.Azul
+                  Language: ="pt-BR"
+                  Width: =244
+                  X: =294
+                  Y: =141
+            - TT_ResumoTurno:
+                Control: Classic/DropDown@2.3.1
+                Properties:
+                  AccessibleLabel: ="Turno para consultar o resumo"
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  ChevronBackground: =RGBA(239, 244, 255, 1)
+                  ChevronFill: =ttTema.Azul
+                  ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+                  ChevronHoverFill: =ttTema.AzulEscuro
+                  Color: =ttTema.Texto
+                  Default: =Coalesce(ttTurnoLancamento, VarTurno)
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(245, 247, 252, 1)
+                  FocusedBorderColor: =ttTema.Azul
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverFill: =RGBA(249, 251, 255, 1)
+                  Items: =Turno
+                  Items.Value: =VALUE
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(0, 18, 107, 1)
+                  SelectionColor: =RGBA(255, 255, 255, 1)
+                  SelectionFill: =ttTema.Azul
+                  Size: =14
+                  Width: =240
+                  X: =566
+                  Y: =141
+            - TT_ResumoAtualizar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  BorderThickness: =1
+                  Color: =RGBA(255, 255, 255, 1)
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(226, 232, 242, 1)
+                  Fill: =ttTema.Azul
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -8%)
+                  OnSelect: =Refresh(lstAtividades); Refresh(lstEquipamentos); Refresh(lstPontes); Refresh(lstVeiculos)
+                  PressedBorderColor: =Self.Fill
+                  PressedFill: =ColorFade(Self.Fill, -14%)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =14
+                  Text: ="Atualizar"
+                  Width: =176
+                  X: =836
+                  Y: =141
+            - TT_ResumoAbrirPessoal:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  BorderThickness: =1
+                  Color: =ttTema.Azul
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(226, 232, 242, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =Self.Color
+                  HoverFill: =RGBA(239, 244, 255, 1)
+                  OnSelect: |-
+                    =UpdateContext({ttMostrarResumo: false}); Refresh(lstGestaoPessoal); Navigate(GestaoPessoal, ScreenTransition.None)
+                  PressedBorderColor: =Self.Fill
+                  PressedFill: =RGBA(225, 234, 252, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =14
+                  Text: ="Gestão de pessoal"
+                  Visible: =VarUsuario = "1"
+                  Width: =294
+                  X: =1040
+                  Y: =141
+            - TT_ResumoAba0:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  BorderThickness: =1
+                  Color: =If(ttModuloResumo = "Atividades", RGBA(255, 255, 255, 1), ttTema.Azul)
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(226, 232, 242, 1)
+                  Fill: =If(ttModuloResumo = "Atividades", ttTema.Azul, RGBA(255, 255, 255, 1))
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -8%)
+                  OnSelect: |-
+                    =UpdateContext({ttModuloResumo: "Atividades"})
+                  PressedBorderColor: =Self.Fill
+                  PressedFill: =ColorFade(Self.Fill, -14%)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =14
+                  Text: ="Atividades"
+                  Width: =204
+                  X: =32
+                  Y: =219
+            - TT_ResumoAba1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  BorderThickness: =1
+                  Color: =If(ttModuloResumo = "Equipamentos", RGBA(255, 255, 255, 1), ttTema.Azul)
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(226, 232, 242, 1)
+                  Fill: =If(ttModuloResumo = "Equipamentos", ttTema.Azul, RGBA(255, 255, 255, 1))
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -8%)
+                  OnSelect: |-
+                    =UpdateContext({ttModuloResumo: "Equipamentos"})
+                  PressedBorderColor: =Self.Fill
+                  PressedFill: =ColorFade(Self.Fill, -14%)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =14
+                  Text: ="Equipamentos"
+                  Width: =204
+                  X: =248
+                  Y: =219
+            - TT_ResumoAba2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  BorderThickness: =1
+                  Color: =If(ttModuloResumo = "Pontes", RGBA(255, 255, 255, 1), ttTema.Azul)
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(226, 232, 242, 1)
+                  Fill: =If(ttModuloResumo = "Pontes", ttTema.Azul, RGBA(255, 255, 255, 1))
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -8%)
+                  OnSelect: |-
+                    =UpdateContext({ttModuloResumo: "Pontes"})
+                  PressedBorderColor: =Self.Fill
+                  PressedFill: =ColorFade(Self.Fill, -14%)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =14
+                  Text: ="Pontes"
+                  Width: =204
+                  X: =464
+                  Y: =219
+            - TT_ResumoAba3:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  BorderThickness: =1
+                  Color: =If(ttModuloResumo = "Veículos", RGBA(255, 255, 255, 1), ttTema.Azul)
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  DisabledColor: =RGBA(79, 94, 120, 1)
+                  DisabledFill: =RGBA(226, 232, 242, 1)
+                  Fill: =If(ttModuloResumo = "Veículos", ttTema.Azul, RGBA(255, 255, 255, 1))
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -8%)
+                  OnSelect: |-
+                    =UpdateContext({ttModuloResumo: "Veículos"})
+                  PressedBorderColor: =Self.Fill
+                  PressedFill: =ColorFade(Self.Fill, -14%)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =14
+                  Text: ="Veículos"
+                  Width: =204
+                  X: =680
+                  Y: =219
+            - TT_ResumoListaAtividades:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Lançamentos de Atividades"
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Height: =449
+                  Items: |-
+                    =Ungroup(ForAll(
+                        SortByColumns(
+                        Filter(
+                            lstAtividades,
+                            Cancelado = false && (Tipo_Registro = "Alimentacao_Silos" || Tipo_Registro = "Anomalias de Anodo" || Tipo_Registro = "Atividades" || Tipo_Registro = "Consumo_Especifico" || Tipo_Registro = "Deslig_Linha" || Tipo_Registro = "EA_Consumo" || Tipo_Registro = "Fornos_QP" || Tipo_Registro = "Medicao_Excecao" || Tipo_Registro = "Limpeza_Sala" || Tipo_Registro = "Pendencia" || Tipo_Registro = "Pontes_Rolantes" || Tipo_Registro = "Seg_Pontas" || Tipo_Registro = "Seguranca" || Tipo_Registro = "Silos" || Tipo_Registro = "Topos_Assoprados" || Tipo_Registro = "Status" || Tipo_Registro = "Novo_Equipamento" || Tipo_Registro = "Novo_Veiculo") &&
+                            Sala_Forno = TT_ResumoSala.Selected.Value &&
+                            Data_Registro >= TT_ResumoData.SelectedDate &&
+                            Data_Registro < DateAdd(
+                                TT_ResumoData.SelectedDate,
+                                1,
+                                TimeUnit.Days
+                            ) &&
+                            Turno_Registro = TT_ResumoTurno.Selected.VALUE
+                        ),
+                        "ID",
+                        SortOrder.Descending
+                    ) As registro,
+                        {Faixas: If(registro.Tipo_Registro = "Alimentacao_Silos" && !IsBlank(registro.Alimentacao_Silos_JSON),
+                            IfError(ForAll(Table(ParseJSON(registro.Alimentacao_Silos_JSON)) As silo,
+                                Patch(registro, {Forno: Text(silo.Value.faixa), Status: Text(silo.Value.status),
+                                    Ocorrencia: Text(silo.Value.status), Observacao: Text(silo.Value.status)})),
+                                Table(Patch(registro, {Ocorrencia: "Não foi possível ler as faixas deste lançamento."}))),
+                            Table(registro))}), Faixas)
+                  TemplateFill: =RGBA(255, 255, 255, 1)
+                  TemplatePadding: =6
+                  TemplateSize: =106
+                  Visible: =ttModuloResumo = "Atividades"
+                  Width: =852
+                  X: =32
+                  Y: =287
+                Children:
+                  - TT_ResumoListaAtividadesTitulo:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =27
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: =Substitute(ThisItem.Tipo_Registro, "_", " ") & If(!IsBlank(ThisItem.Forno), " • Forno " & ThisItem.Forno, "")
+                        Width: =814
+                        X: =16
+                        Y: =8
+                  - TT_ResumoListaAtividadesDetalhe:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =29
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: |-
+                          =Coalesce(
+                              ThisItem.Descricao,
+                              ThisItem.Observa_x00e7__x00e3_o,
+                              ThisItem.Status,
+                              "Lançamento registrado"
+                          )
+                        Width: =814
+                        X: =16
+                        Y: =37
+                  - TT_ResumoListaAtividadesAutor:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: |-
+                          =ThisItem.Usuario & " • " & Text(
+                              ThisItem.Created,
+                              "dd/mm/yyyy hh:mm"
+                          )
+                        Width: =814
+                        X: =16
+                        Y: =71
+            - TT_ResumoListaAtividadesVazio:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =72
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  Text: ="Nenhum lançamento encontrado para esta sala, data e turno."
+                  Visible: =TT_ResumoListaAtividades.Visible && IsEmpty(TT_ResumoListaAtividades.AllItems)
+                  Width: =792
+                  X: =52
+                  Y: =318
+            - TT_ResumoListaEquipamentos:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Lançamentos de Equipamentos"
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Height: =449
+                  Items: |-
+                    =SortByColumns(
+                        Filter(
+                            lstEquipamentos,
+                            Cancelado = false &&
+                            Sala_Forno = TT_ResumoSala.Selected.Value &&
+                            Data_Registro >= TT_ResumoData.SelectedDate &&
+                            Data_Registro < DateAdd(TT_ResumoData.SelectedDate, 1, TimeUnit.Days) &&
+                            Turno_Registro = TT_ResumoTurno.Selected.VALUE &&
+                            Tipo_Registro = "Status"
+                        ),
+                        "ID",
+                        SortOrder.Descending
+                    )
+                  TemplateFill: =RGBA(255, 255, 255, 1)
+                  TemplatePadding: =6
+                  TemplateSize: =106
+                  Visible: =ttModuloResumo = "Equipamentos"
+                  Width: =852
+                  X: =32
+                  Y: =287
+                Children:
+                  - TT_ResumoListaEquipamentosTitulo:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =27
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: =ThisItem.Tipo_Equipamento & " " & ThisItem.N_Equipamento & " • " & ThisItem.Status_Equipamento
+                        Width: =814
+                        X: =16
+                        Y: =8
+                  - TT_ResumoListaEquipamentosDetalhe:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =29
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =Coalesce(ThisItem.Local_Equipamento, ThisItem.Local_Equipamento, "") & If(!IsBlank(ThisItem.Observacao), " • " & ThisItem.Observacao, "")
+                        Width: =814
+                        X: =16
+                        Y: =37
+                  - TT_ResumoListaEquipamentosAutor:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =ThisItem.Usuario & " • " & Text(ThisItem.Criado, "dd/mm/yyyy hh:mm")
+                        Width: =814
+                        X: =16
+                        Y: =71
+            - TT_ResumoListaEquipamentosVazio:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =72
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  Text: ="Nenhum lançamento encontrado para esta sala, data e turno."
+                  Visible: =TT_ResumoListaEquipamentos.Visible && IsEmpty(TT_ResumoListaEquipamentos.AllItems)
+                  Width: =792
+                  X: =52
+                  Y: =318
+            - TT_ResumoListaPontes:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Lançamentos de Pontes"
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Height: =449
+                  Items: |-
+                    =SortByColumns(
+                        Filter(
+                            lstPontes,
+                            Cancelado = false &&
+                            Sala_Forno = TT_ResumoSala.Selected.Value &&
+                            Data_Registro >= TT_ResumoData.SelectedDate &&
+                            Data_Registro < DateAdd(TT_ResumoData.SelectedDate, 1, TimeUnit.Days) &&
+                            Turno = TT_ResumoTurno.Selected.VALUE
+                        ),
+                        "ID",
+                        SortOrder.Descending
+                    )
+                  TemplateFill: =RGBA(255, 255, 255, 1)
+                  TemplatePadding: =6
+                  TemplateSize: =106
+                  Visible: =ttModuloResumo = "Pontes"
+                  Width: =852
+                  X: =32
+                  Y: =287
+                Children:
+                  - TT_ResumoListaPontesTitulo:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =27
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: ="Ponte " & ThisItem.Ponte
+                        Width: =814
+                        X: =16
+                        Y: =8
+                  - TT_ResumoListaPontesDetalhe:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =29
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =Coalesce(ThisItem.Observacao, "Status por horário registrado")
+                        Width: =814
+                        X: =16
+                        Y: =37
+                  - TT_ResumoListaPontesAutor:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =ThisItem.Usuario & " • " & Text(ThisItem.Criado, "dd/mm/yyyy hh:mm")
+                        Width: =814
+                        X: =16
+                        Y: =71
+            - TT_ResumoListaPontesVazio:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =72
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  Text: ="Nenhum lançamento encontrado para esta sala, data e turno."
+                  Visible: =TT_ResumoListaPontes.Visible && IsEmpty(TT_ResumoListaPontes.AllItems)
+                  Width: =792
+                  X: =52
+                  Y: =318
+            - TT_ResumoListaVeiculos:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Lançamentos de Veículos"
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Height: =449
+                  Items: |-
+                    =SortByColumns(
+                        Filter(
+                            lstVeiculos,
+                            Cancelado = false &&
+                            Sala_Forno = TT_ResumoSala.Selected.Value &&
+                            Data_Registro >= TT_ResumoData.SelectedDate &&
+                            Data_Registro < DateAdd(TT_ResumoData.SelectedDate, 1, TimeUnit.Days) &&
+                            Turno_Registro = TT_ResumoTurno.Selected.VALUE &&
+                            Tipo_Registro = "Status"
+                        ),
+                        "ID",
+                        SortOrder.Descending
+                    )
+                  TemplateFill: =RGBA(255, 255, 255, 1)
+                  TemplatePadding: =6
+                  TemplateSize: =106
+                  Visible: =ttModuloResumo = "Veículos"
+                  Width: =852
+                  X: =32
+                  Y: =287
+                Children:
+                  - TT_ResumoListaVeiculosTitulo:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =27
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: ="Veículo " & ThisItem.N_Veiculo & " • " & ThisItem.Tipo_Veiculo
+                        Width: =814
+                        X: =16
+                        Y: =8
+                  - TT_ResumoListaVeiculosDetalhe:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =29
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =Coalesce(ThisItem.Local_Veiculo, "") & If(!IsBlank(ThisItem.Observacao), " • " & ThisItem.Observacao, "")
+                        Width: =814
+                        X: =16
+                        Y: =37
+                  - TT_ResumoListaVeiculosAutor:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: =ThisItem.Usuario & " • " & Text(ThisItem.Criado, "dd/mm/yyyy hh:mm")
+                        Width: =814
+                        X: =16
+                        Y: =71
+            - TT_ResumoListaVeiculosVazio:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =72
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  Text: ="Nenhum lançamento encontrado para esta sala, data e turno."
+                  Visible: =TT_ResumoListaVeiculos.Visible && IsEmpty(TT_ResumoListaVeiculos.AllItems)
+                  Width: =792
+                  X: =52
+                  Y: =318
+            - TT_ResumoPendentesTitulo:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =34
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =19
+                  Text: ="Pendências em aberto"
+                  Width: =402
+                  X: =932
+                  Y: =219
+            - TT_ResumoPendentesAjuda:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =42
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: ="Da sala selecionada, incluindo outros turnos."
+                  Width: =402
+                  X: =932
+                  Y: =260
+            - TT_ResumoPendencias:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+                Properties:
+                  AccessibleLabel: ="Pendências em aberto da sala selecionada"
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Height: =426
+                  Items: |-
+                    =SortByColumns(
+                        Filter(
+                            lstAtividades,
+                            Cancelado = false &&
+                            Tipo_Registro = "Pendencia" &&
+                            Status = "PENDENTE" &&
+                            Sala_Forno = TT_ResumoSala.Selected.Value
+                        ),
+                        "ID",
+                        SortOrder.Descending
+                    )
+                  TemplateFill: =RGBA(255, 255, 255, 1)
+                  TemplatePadding: =6
+                  TemplateSize: =123
+                  Width: =410
+                  X: =924
+                  Y: =310
+                Children:
+                  - TT_ResumoPendenciaTexto:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =60
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =ThisItem.Ocorrencia
+                        Width: =370
+                        X: =14
+                        Y: =8
+                  - TT_ResumoPendenciaAutor:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =11
+                        Text: =ThisItem.Usuario & Char(10) & Text(ThisItem.Criado, "dd/mm/yyyy hh:mm") & " • " & ThisItem.Turno_Registro
+                        Width: =370
+                        X: =14
+                        Y: =73
+            - TT_ResumoSemPendencia:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(79, 94, 120, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =76
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =15
+                  Text: ="Nenhuma pendência em aberto nesta sala."
+                  Visible: =IsEmpty(TT_ResumoPendencias.AllItems)
+                  Width: =364
+                  X: =938
+                  Y: =328
+      - TT_AtualizaSessao:
+          Control: Timer@2.1.0
+          Properties:
+            Align: =%Align.RESERVED%.Center
+            AutoPause: =false
+            AutoStart: =true
+            BorderColor: =ColorFade(Self.Fill, -15%)
+            BorderStyle: =%BorderStyle.RESERVED%.Solid
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =ColorFade(Self.BorderColor, 70%)
+            DisabledColor: =ColorFade(Self.Fill, 90%)
+            DisabledFill: =ColorFade(Self.Fill, 70%)
+            Duration: =30000
+            Fill: =RGBA(35, 31, 32, 1)
+            Font: =%Font.RESERVED%.'Open Sans'
+            FontWeight: =%FontWeight.RESERVED%.Normal
+            Height: =1
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, 20%)
+            OnTimerEnd: |-
+              =If(
+                  ttSessaoPronta && !ttSessaoSincronizando &&
+                  !IsBlank(VarMatricula) &&
+                  !ttSalvando && !ttAlterado &&
+                  (App.ActiveScreen <> TelaUsuarios ||
+                      (!Cont_Usuario.Visible && !Container8.Visible)),
+
+                  Set(ttSessaoSincronizando, true);
+                  With(
+                      {revisaoSessao: Coalesce(ttSessaoRevisao, 0)},
+                      IfError(
+                          Refresh(lstUsuarios),
+                          false,
+                          With(
+                              {
+                                  usuarioSessao: LookUp(
+                                      lstUsuarios,
+                                      Matricula_Usuario = Trim(Text(VarMatricula)) &&
+                                      Tipo_de_Registro = "Novo_Usuario"
+                                  )
+                              },
+                              If(
+                                  revisaoSessao = Coalesce(ttSessaoRevisao, 0) &&
+                                  !ttSalvando && !ttAlterado &&
+                  (App.ActiveScreen <> TelaUsuarios ||
+                      (!Cont_Usuario.Visible && !Container8.Visible)),
+
+                                  If(
+                                      VarTurno <> usuarioSessao.Turno_Usuario ||
+                                      IsBlank(ttTurnoLancamento),
+                                      Set(ttTurnoLancamento, usuarioSessao.Turno_Usuario)
+                                  );
+                                  If(
+                                      VarSala <> usuarioSessao.Sala_Forno ||
+                                      IsBlank(ttSalaLancamento),
+                                      Set(
+                                          ttSalaLancamento,
+                                          If(
+                                              usuarioSessao.Sala_Forno = "S02/S04",
+                                              "S02",
+                                              usuarioSessao.Sala_Forno
+                                          )
+                                      )
+                                  );
+                                  Set(VarLinhaUsuario, usuarioSessao);
+              Set(VarUsuario, usuarioSessao.Tipo_Usuario);
+              Set(VarCargo, With({cargoOficial: Upper(Trim(VarLinhaFuncionario.denominacao_do_cargo))}, Left(cargoOficial, Find(" ", cargoOficial & " ") - 1)));
+              Set(VarArea, usuarioSessao.Area_Atuacao);
+              Set(VarSala, usuarioSessao.Sala_Forno);
+              Set(VarTurno, usuarioSessao.Turno_Usuario);
+              Set(VarEquipe, usuarioSessao.Equipe)
+                              )
+                          ),
+                          false,
+                          true
+                      )
+                  );
+                  Set(ttSessaoSincronizando, false)
+              )
+            PressedBorderColor: =Self.Fill
+            PressedColor: =Self.Fill
+            PressedFill: =Self.Color
+            Repeat: =true
+            Start: =ttSessaoPronta
+            TabIndex: =-1
+            Text: =""
+            VerticalAlign: =%VerticalAlign.RESERVED%.Middle
+            Visible: =false
+            Width: =1
+      - TT_AvisoPrimeiroAcesso:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 51, 180, 1)
+            BorderThickness: =2
+            Color: =RGBA(8, 4, 92, 1)
+            Fill: =RGBA(235, 241, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =88
+            Live: =Live.Polite
+            PaddingBottom: =12
+            PaddingLeft: =18
+            PaddingRight: =18
+            PaddingTop: =12
+            Size: =17
+            Text: |-
+              =If(
+                  IsBlank(VarMatricula),
+                  "Não localizamos seu vínculo na base de funcionários. Procure o administrador para liberar seu cadastro.",
+                  IsBlank(VarLinhaUsuario.ID),
+                  "Primeiro acesso: abra Usuários e clique em Criar usuário para concluir seu cadastro.",
+                  "Seu cadastro precisa de ajuste. Procure um coordenador para revisar seu acesso em Usuários."
+              )
+            Visible: |-
+              =ttSessaoPronta &&
+              VarUsuario <> "0" && VarUsuario <> "1" &&
+              !ttMostrarResumo
+            Width: =970
+            X: =344
+            Y: =568

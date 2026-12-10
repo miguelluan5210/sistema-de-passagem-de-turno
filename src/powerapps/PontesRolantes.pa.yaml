@@ -1,0 +1,3738 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  PontesRolantes:
+    Properties:
+      Fill: =ttTema.Fundo
+      LoadingSpinnerColor: =ttTema.Azul
+      OnVisible: |-
+        =Set(VarCodigoSalaSelecionada, If(VarSala = "S02/S04", If(ttSalaLancamento in ["S02", "S04"], ttSalaLancamento, "S02"), VarSala));
+        Set(VarSalaFornoSelecionada, LookUp(colSalasForno, CodigoSeparado = VarCodigoSalaSelecionada, Sala_Forno));
+        UpdateContext({sel_sala: true})
+    Children:
+      - Rectangle9_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ttTema.AzulEscuro
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =766
+            Width: =1364
+      - Rectangle4_5:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            Fill: =ttTema.AzulEscuro
+            Height: =768
+            Width: =440
+      - Label12_5:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =ttTema.Azul
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =97
+            Size: =22
+            Text: ="Salas Fornos:"
+            Visible: =false
+            Width: =203
+            X: =455
+            Y: =13
+      - Gallery3:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            Height: =658
+            Items: =Distinct(Filter(lstCadastroPontes,Switch(Sala_Forno, "Sala Forno 1","S01","Sala Forno 2","S02/S04","Sala Forno 3","S03","Sala Forno 4","S02/S04","Sala Forno 5","S05","Sala Forno 6","S06","Sala Forno 7","S07") = VarSala), Sala_Forno)
+            OnSelect: =UpdateContext({sel_sala:true})
+            TemplateFill: =If(ThisItem.IsSelected, RGBA(233, 240, 255, 1), RGBA(255, 255, 255, 1))
+            TemplateSize: =87
+            Visible: =false
+            Width: =911
+            X: =455
+            Y: =110
+          Children:
+            - Title4:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =ThisItem.Value
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 86
+                  X: =16
+                  Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            - Separator4:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: =RGBA(226, 232, 240, 1)
+                  Height: =1
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - Self.Height
+            - Rectangle6:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: =ttTema.Azul
+                  Height: =Parent.TemplateHeight - Separator4.Height
+                  OnSelect: =Select(Parent)
+                  Visible: =ThisItem.IsSelected
+                  Width: =4
+      - Container5:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =768
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =If(sel_sala = true, true, false)
+            Width: =1366
+          Children:
+            - Gallery3_1:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  BorderColor: =If(ttValidar && IsBlank(Gallery3_1.Selected.Value), RGBA(181, 43, 53, 1), RGBA(197, 207, 227, 1))
+                  Height: =658
+                  Items: |-
+                    =AddColumns(
+                        Distinct(Filter(lstCadastroPontes, Sala_Forno = VarSalaFornoSelecionada), Ponte) As ponte,
+                        TT_UltimoStatus,
+                        First(
+                                    SortByColumns(
+                                        Filter(
+                                            lstPontes, Cancelado = false,
+                                            Ponte = ponte.Value && Sala_Forno = VarCodigoSalaSelecionada
+                                        ),
+                                        "Data_Registro",
+                                        SortOrder.Descending,
+                                        "ID",
+                                        SortOrder.Descending
+                                    )
+                                )
+                    ,
+                        TT_UltimoLancamento,
+                        First(Filter(
+                                SortByColumns(
+                                    Filter(lstPontes, Cancelado = false),
+                                    "Data_Registro",
+                                    SortOrder.Descending
+                                ),Ponte = ponte.Value && Sala_Forno = VarCodigoSalaSelecionada)
+                            )
+                    )
+                  OnSelect: =UpdateContext({adc_registro:true})
+                  TemplateFill: =If(ThisItem.IsSelected, RGBA(233, 240, 255, 1), RGBA(255, 255, 255, 1))
+                  TemplateSize: =142
+                  Width: =910
+                  X: =455
+                  Y: =110
+                Children:
+                  - Title4_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =ttTema.Texto
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =26
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: |-
+                          ="Ponte: "&ThisItem.Value
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =132
+                        X: =14
+                        Y: =20
+                  - Separator4_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        Fill: =RGBA(226, 232, 240, 1)
+                        Height: =1
+                        OnSelect: =Select(Parent)
+                        Width: =Parent.TemplateWidth
+                        Y: =Parent.TemplateHeight - Self.Height
+                  - Rectangle6_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        Fill: =ttTema.Azul
+                        Height: =Parent.TemplateHeight - Separator4_1.Height
+                        OnSelect: =Select(Parent)
+                        Visible: =ThisItem.IsSelected
+                        Width: =4
+                  - Title4_11:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =ttTema.Texto
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =25
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: ="Último Status:"
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =274
+                        X: =14
+                        Y: =46
+                  - Title4_12:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =ttTema.Texto
+                        Color: |-
+                          =If(
+                              Title4_12.Text = "Sem dados",
+                              RGBA(
+                                  180,
+                                  180,
+                                  180,
+                                  1
+                              ),
+                              If(
+                                  Title4_12.Text = "NOK",
+                                  RGBA(181, 43, 53, 1),
+                                  RGBA(25, 112, 74, 1)
+                              )
+                          )
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =25
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: |-
+                          =With(
+                              {
+                                  rec: ThisItem.TT_UltimoStatus
+                              },
+
+                              If(
+                                  IsBlank(rec.ID),
+
+                                  "Sem dados",
+
+                                  Switch(
+                                      Coalesce(
+                                          rec.Hora17,
+                                          rec.Hora16,
+                                          rec.Hora15,
+                                          rec.Hora14,
+                                          rec.Hora13,
+                                          rec.Hora12,
+                                          rec.Hora11,
+                                          rec.Hora10,
+                                          rec.Hora9,
+                                          rec.Hora8,
+                                          rec.Hora7,
+                                          rec.Hora6,
+                                          rec.Hora5,
+                                          rec.Hora4,
+                                          rec.Hora3,
+                                          rec.Hora2,
+                                          rec.Hora1
+                                      ),
+
+                                      "OK", "OK",
+                                      "NOK", "NOK",
+                                      "Sem dados"
+                                  )
+                              )
+                          )
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =142
+                        X: =146
+                        Y: =46
+                  - Title4_13:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =ttTema.Texto
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =25
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: |-
+                          ="Data: " & DateValue(ThisItem.TT_UltimoLancamento.Data_Registro)
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =274
+                        X: =14
+                        Y: =71
+                  - Title4_14:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =ttTema.Texto
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =25
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: |-
+                          ="Turno: " & ThisItem.TT_UltimoLancamento.Turno
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =274
+                        X: =14
+                        Y: =96
+            - Title4_7:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Azul
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =48
+                  OnSelect: =
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =22
+                  Text: =VarCodigoSalaSelecionada
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =160
+                  X: =468
+                  Y: =26
+            - Container6:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =768
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Visible: =If(adc_registro = true, true, false)
+                  Width: =926
+                  X: =440
+                Children:
+                  - Gallery3_2:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        Height: =658
+                        Items: |-
+                          =With(
+                              {
+                                  src:
+                                      Filter(
+                                          lstPontes, Cancelado = false,
+                                          Ponte = Gallery3_1.Selected.Value, Sala_Forno = VarCodigoSalaSelecionada,
+
+                                          IsBlank(TT_DataConsultaPonte.SelectedDate)
+                                              || (Data_Registro >= TT_DataConsultaPonte.SelectedDate && Data_Registro < DateAdd(TT_DataConsultaPonte.SelectedDate, 1, TimeUnit.Days))
+                                      )
+                              },
+                              SortByColumns(
+
+                                  GroupBy(
+                                      AddColumns(
+                                          src,
+                                          Dia,
+                                          Date(
+                                              Year(Data_Registro),
+                                              Month(Data_Registro),
+                                              Day(Data_Registro)
+                                          )
+                                      ),
+                                      Usuario,
+                                      Dia,
+                                      Turno,
+                                      RegistrosDoGrupo
+                                  ),
+                                  "Dia",
+                                  SortOrder.Descending,
+                                  "Turno",
+                                  SortOrder.Descending
+                              )
+                          )
+                        TemplateFill: =If(ThisItem.IsSelected, RGBA(233, 240, 255, 1), RGBA(255, 255, 255, 1))
+                        TemplateSize: =142
+                        Width: =886
+                        X: =19
+                        Y: =110
+                      Children:
+                        - Separator4_2:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: =RGBA(226, 232, 240, 1)
+                              Height: =1
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - Self.Height
+                        - Rectangle6_2:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: =ttTema.Azul
+                              Height: =Parent.TemplateHeight - Separator4_2.Height
+                              OnSelect: =Select(Parent)
+                              Visible: =ThisItem.IsSelected
+                              Width: =4
+                        - Title4_3:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =ttTema.Texto
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =22
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                ="Data: " & ThisItem.Dia
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =216
+                              X: =622
+                              Y: =15
+                        - Title4_8:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =ttTema.Texto
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =22
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                ="Turno: " & ThisItem.Turno
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =216
+                              X: =622
+                              Y: =37
+                        - Title4_9:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =ttTema.Texto
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =20
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                ="Usuário: "&ThisItem.Usuario
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =541
+                              X: =23
+                              Y: =15
+                        - Label3_18:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "06:00", If(ThisItem.Turno = "14x22", "14:00",
+                                    "22:00"))
+                              Width: =45
+                              X: =74
+                              Y: =67
+                        - Label3_19:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "06:30", If(ThisItem.Turno = "14x22", "14:30",
+                                    "22:30"))
+                              Width: =45
+                              X: =117
+                              Y: =67
+                        - Label3_20:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "07:00", If(ThisItem.Turno = "14x22", "15:00",
+                                    "23:00"))
+                              Width: =45
+                              X: =160
+                              Y: =67
+                        - Label3_21:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "07:30", If(ThisItem.Turno = "14x22", "15:30",
+                                    "23:30"))
+                              Width: =45
+                              X: =203
+                              Y: =67
+                        - Label3_22:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "08:00", If(ThisItem.Turno = "14x22", "16:00",
+                                    "00:00"))
+                              Width: =45
+                              X: =246
+                              Y: =67
+                        - Label3_23:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "08:30", If(ThisItem.Turno = "14x22", "16:30",
+                                    "00:30"))
+                              Width: =45
+                              X: =289
+                              Y: =67
+                        - Label3_24:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "09:00", If(ThisItem.Turno = "14x22", "17:00",
+                                    "01:00"))
+                              Width: =45
+                              X: =332
+                              Y: =67
+                        - Label3_25:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "09:30", If(ThisItem.Turno = "14x22", "17:30",
+                                    "01:30"))
+                              Width: =45
+                              X: =375
+                              Y: =67
+                        - Label3_26:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "10:00", If(ThisItem.Turno = "14x22", "18:00",
+                                    "02:00"))
+                              Width: =45
+                              X: =418
+                              Y: =67
+                        - Label3_27:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "10:30", If(ThisItem.Turno = "14x22", "18:30",
+                                    "02:30"))
+                              Width: =45
+                              X: =461
+                              Y: =67
+                        - Label3_28:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "11:00", If(ThisItem.Turno = "14x22", "19:00",
+                                    "03:00"))
+                              Width: =45
+                              X: =504
+                              Y: =67
+                        - Label3_29:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "11:30", If(ThisItem.Turno = "14x22", "19:30",
+                                    "03:30"))
+                              Width: =45
+                              X: =547
+                              Y: =67
+                        - Label3_30:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "12:00", If(ThisItem.Turno = "14x22", "20:00",
+                                    "04:00"))
+                              Width: =45
+                              X: =590
+                              Y: =67
+                        - Label3_31:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "12:30", If(ThisItem.Turno = "14x22", "20:30",
+                                    "04:30"))
+                              Width: =45
+                              X: =633
+                              Y: =67
+                        - Label3_32:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "13:00", If(ThisItem.Turno = "14x22", "21:00",
+                                    "05:00"))
+                              Width: =45
+                              X: =676
+                              Y: =67
+                        - Label3_33:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "13:30", If(ThisItem.Turno = "14x22", "21:30",
+                                    "05:30"))
+                              Width: =45
+                              X: =719
+                              Y: =67
+                        - Label3_34:
+                            Control: Label@2.5.1
+                            Group: Horas_1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              Size: =10
+                              Text: |-
+                                =If(ThisItem.Turno = "06x14", "14:00", If(ThisItem.Turno = "14x22", "22:00",
+                                    "06:00"))
+                              Width: =45
+                              X: =763
+                              Y: =67
+                        - Rectangle8_18:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora2 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =118
+                              Y: =92
+                        - Rectangle8_19:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora3 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =161
+                              Y: =92
+                        - Rectangle8_20:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora4 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =204
+                              Y: =92
+                        - Rectangle8_21:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora5 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =247
+                              Y: =92
+                        - Rectangle8_22:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora6 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =290
+                              Y: =92
+                        - Rectangle8_23:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora7 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =333
+                              Y: =92
+                        - Rectangle8_24:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora8 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =376
+                              Y: =92
+                        - Rectangle8_25:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora9 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =419
+                              Y: =92
+                        - Rectangle8_26:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora10 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =462
+                              Y: =92
+                        - Rectangle8_27:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora11 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =505
+                              Y: =92
+                        - Rectangle8_28:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora12 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =548
+                              Y: =92
+                        - Rectangle8_29:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora13 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =591
+                              Y: =92
+                        - Rectangle8_30:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora14 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =634
+                              Y: =92
+                        - Rectangle8_31:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora15 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =677
+                              Y: =92
+                        - Rectangle8_32:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora16 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =720
+                              Y: =92
+                        - Rectangle8_33:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora17 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =763
+                              Y: =92
+                        - Rectangle8_34:
+                            Control: Rectangle@2.3.0
+                            Group: Botoeiras_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: |-
+                                =If(
+                                    First(ThisItem.RegistrosDoGrupo).Hora1 = "OK",
+                                    RGBA(25, 112, 74, 1),
+                                    RGBA(181, 43, 53, 1)
+                                )
+                              Height: =25
+                              Width: =40
+                              X: =74
+                              Y: =92
+                        - Title4_22:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =ttTema.Texto
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =20
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                ="Disponibilidade: " & With({intervalos: Table({Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora1 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora1 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora2 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora2 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora3 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora3 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora4 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora4 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora5 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora5 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora6 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora6 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora7 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora7 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora8 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora8 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora9 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora9 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora10 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora10 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora11 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora11 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora12 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora12 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora13 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora13 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora14 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora14 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora15 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora15 = "OK") > 0, "OK", Blank())},
+                                {Estado: If(CountIf(ThisItem.RegistrosDoGrupo, Hora16 = "NOK") > 0, "NOK", CountIf(ThisItem.RegistrosDoGrupo, Hora16 = "OK") > 0, "OK", Blank())})},
+                                        With({apontados: CountIf(intervalos, Estado in ["OK", "NOK"]), ok: CountIf(intervalos, Estado = "OK")},
+                                            Text(If(apontados = 0, 1, ok / apontados), "0.0%")))
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =541
+                              X: =23
+                              Y: =47
+                        - Icon30:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: ="Excluir registro"
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.AzulEscuro
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              FocusedBorderColor: =ttTema.Azul
+                              FocusedBorderThickness: =3
+                              Height: =52
+                              Icon: =Icon.Trash
+                              OnSelect: |-
+                                =Set(ttExcluirGrupoPonte, ThisItem); UpdateContext({del_registro: true})
+                              TabIndex: =0
+                              Tooltip: ="Excluir registro"
+                              Visible: =If( VarUsuario = "1" || User().FullName = ThisItem.Usuario, true, false)
+                              Width: =46
+                              X: =815
+                              Y: =7
+                  - Icon10:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =ttTema.Azul
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |
+                          =UpdateContext({adc_status: true});
+                          Reset(TextInput2_1);
+                          ClearCollect(
+                              ColStatus,
+                              AddColumns(
+                                  Sequence(17, 0),
+                                  Hora,Value,
+                                  Status, 1
+                              )
+                          )
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="Registrar status"
+                        Tooltip: ="Registrar status"
+                        Width: =178
+                        X: =716
+                        Y: =24
+                  - Title4_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =ttTema.Texto
+                        Color: =ttTema.Azul
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =51
+                        OnSelect: =
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =22
+                        Text: |-
+                          ="Ponte: " & Gallery3_1.Selected.Value
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =221
+                        X: =19
+                        Y: =44
+                  - Title4_10:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =ttTema.Texto
+                        Color: =RGBA(149, 149, 149, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =
+                        Height: =26
+                        OnSelect: =
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: ="Sem registros"
+                        VerticalAlign: =VerticalAlign.Top
+                        Visible: =If(IsBlank(Gallery3_2.Selected.Dia), true, false)
+                        Width: =132
+                        X: =396
+                        Y: =426
+                  - Container2_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Height: =768
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Visible: =If(adc_status = true, true, false)
+                        Width: =926
+                      Children:
+                        - TT_LayoutPonteDados:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =RGBA(218, 226, 241, 1)
+                              BorderThickness: =1
+                              Fill: =RGBA(255, 255, 255, 1)
+                              Height: =148
+                              Width: =862
+                              X: =32
+                              Y: =130
+                        - TT_LayoutPonteHorarios:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =RGBA(218, 226, 241, 1)
+                              BorderThickness: =1
+                              Fill: =RGBA(239, 244, 255, 1)
+                              Height: =282
+                              Width: =862
+                              X: =32
+                              Y: =304
+                        - TT_LayoutPonteConfirmacao:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =RGBA(218, 226, 241, 1)
+                              BorderThickness: =1
+                              Fill: =RGBA(247, 249, 253, 1)
+                              Height: =96
+                              Width: =862
+                              X: =32
+                              Y: =626
+                        - TT_LayoutPonteDestaque:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Fill: =ttTema.Azul
+                              Height: =282
+                              Width: =4
+                              X: =32
+                              Y: =304
+                        - TT_LayoutPonteTituloHorarios:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =16
+                              Text: ="Status por horário"
+                              Width: =814
+                              X: =56
+                              Y: =322
+                        - TT_LayoutPonteAjudaHorarios:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =RGBA(79, 94, 120, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =26
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: ="Clique em um horário para alternar entre OK e NOK."
+                              Width: =814
+                              X: =56
+                              Y: =354
+                        - Label4_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =42
+                              PaddingLeft: =0
+                              Size: =24
+                              Text: ="Status da ponte"
+                              Width: =640
+                              X: =32
+                              Y: =28
+                        - Rectangle4_1:
+                            Control: Rectangle@2.3.0
+                            Group: Group4_1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              Fill: =RGBA(150, 93, 0, 1)
+                              Height: =12
+                              Visible: =If(TextInput2_1.Text <> Blank(), true, false)
+                              Width: =12
+                              X: =878
+                              Y: =542
+                        - Icon12_1:
+                            Control: Classic/Icon@2.5.0
+                            Group: Group4_1
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Height: =10
+                              Icon: =Icon.FilterFlatFilled
+                              Rotation: =270
+                              Visible: =If(TextInput2_1.Text <> Blank(), true, false)
+                              Width: =10
+                              X: =879
+                              Y: =543
+                        - Icon9_3:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              BorderThickness: =1
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =ttTema.Azul
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =If(!ttSalvando,
+                                Set(ttSalvando, true); Set(ttValidar, true);
+                                IfError(If(IsBlank(Gallery3_1.Selected.Value),
+                                Notify("Selecione a ponte.", NotificationType.Warning),
+                                IsBlank(DatePicker2_1.SelectedDate),
+                                Notify("Preencha a data.", NotificationType.Warning),
+                                IsBlank(ComboBox3.Selected.VALUE),
+                                Notify("Selecione o turno.", NotificationType.Warning),
+                                If(
+                                    CountRows(
+                                        Filter(
+                                            lstPontes,
+                                            Cancelado = false && Sala_Forno = VarCodigoSalaSelecionada && Ponte = Gallery3_1.Selected.Value &&
+                                            Turno = ComboBox3.Selected.VALUE &&
+                                            Data_Registro >= DatePicker2_1.SelectedDate && Data_Registro < DateAdd(DatePicker2_1.SelectedDate, 1, TimeUnit.Days)
+                                        )
+                                    ) > 0,
+
+                                    Notify(
+                                        "Já existe um registro para esta ponte neste turno nesta data.",
+                                        NotificationType.Error
+                                    ),
+
+                                    IfError(Patch(
+                                        lstPontes,
+                                        Defaults(lstPontes),
+                                        {
+                                            Ponte: Gallery3_1.Selected.Value,
+
+                                            Sala_Forno: Switch(
+                                                VarSalaFornoSelecionada,
+                                                "Sala Forno 1", "S01",
+                                                "Sala Forno 2", "S02",
+                                                "Sala Forno 3", "S03",
+                                                "Sala Forno 4", "S04",
+                                                "Sala Forno 5", "S05",
+                                                "Sala Forno 6", "S06",
+                                                "Sala Forno 7", "S07"
+                                            ),
+
+                                            Data_Registro: DatePicker2_1.SelectedDate + Time(
+                                                Hour(Now()),
+                                                Minute(Now()),
+                                                Second(Now())
+                                            ),
+
+                                            Usuario: User().FullName,
+                                            Turno: ComboBox3.Selected.VALUE,
+                                            Observacao: TextInput2_1.Text,
+
+                                            Hora1: If(LookUp(ColStatus, Hora = 0).Status = 1, "OK", "NOK"),
+                                            Hora2: If(LookUp(ColStatus, Hora = 1).Status = 1, "OK", "NOK"),
+                                            Hora3: If(LookUp(ColStatus, Hora = 2).Status = 1, "OK", "NOK"),
+                                            Hora4: If(LookUp(ColStatus, Hora = 3).Status = 1, "OK", "NOK"),
+                                            Hora5: If(LookUp(ColStatus, Hora = 4).Status = 1, "OK", "NOK"),
+                                            Hora6: If(LookUp(ColStatus, Hora = 5).Status = 1, "OK", "NOK"),
+                                            Hora7: If(LookUp(ColStatus, Hora = 6).Status = 1, "OK", "NOK"),
+                                            Hora8: If(LookUp(ColStatus, Hora = 7).Status = 1, "OK", "NOK"),
+                                            Hora9: If(LookUp(ColStatus, Hora = 8).Status = 1, "OK", "NOK"),
+                                            Hora10: If(LookUp(ColStatus, Hora = 9).Status = 1, "OK", "NOK"),
+                                            Hora11: If(LookUp(ColStatus, Hora = 10).Status = 1, "OK", "NOK"),
+                                            Hora12: If(LookUp(ColStatus, Hora = 11).Status = 1, "OK", "NOK"),
+                                            Hora13: If(LookUp(ColStatus, Hora = 12).Status = 1, "OK", "NOK"),
+                                            Hora14: If(LookUp(ColStatus, Hora = 13).Status = 1, "OK", "NOK"),
+                                            Hora15: If(LookUp(ColStatus, Hora = 14).Status = 1, "OK", "NOK"),
+                                            Hora16: If(LookUp(ColStatus, Hora = 15).Status = 1, "OK", "NOK"),
+                                            Hora17: If(LookUp(ColStatus, Hora = 16).Status = 1, "OK", "NOK")
+                                        }
+                                    ), Notify("Não foi possível salvar o status: " & FirstError.Message, NotificationType.Error), UpdateContext(
+                                        {
+                                            adc_observacao: false,
+                                            adc_status: false
+                                        }
+                                    );
+
+                                    Set(ttAlterado, false); Set(ttValidar, false);
+                                Notify(
+                                        "Status enviado.",
+                                        NotificationType.Success
+                                    );
+
+                                    Reset(TextInput2_1);
+
+                                    Set(
+                                        varObs,
+                                        false
+                                    );
+
+                                    Set(
+                                        VarStatus,
+                                        Blank()
+                                    ))
+                                )); true,
+                                Notify("Não foi possível concluir. Seus dados continuam na tela. " & FirstError.Message, NotificationType.Error); false);
+                                Set(ttSalvando, false))
+                              PaddingBottom: =4
+                              PaddingLeft: =8
+                              PaddingRight: =8
+                              PaddingTop: =4
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =13
+                              Text: =If(ttSalvando, "Salvando…", "Salvar status")
+                              Tooltip: ="Salvar status"
+                              Width: =216
+                              X: =654
+                              Y: =650
+                        - Icon11_1:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(211, 220, 233, 1)
+                              BorderThickness: =1
+                              Color: =ttTema.Azul
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =44
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =RGBA(239, 244, 255, 1)
+                              OnSelect: |-
+                                =UpdateContext(
+                                    {
+                                        adc_status: false,
+                                        adc_observacao: false
+                                    }
+                                );
+                                Reset(TextInput2_1);
+                                Set(
+                                    varObs,
+                                    false
+                                )
+                              PaddingBottom: =4
+                              PaddingLeft: =8
+                              PaddingRight: =8
+                              PaddingTop: =4
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =RGBA(225, 234, 252, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =13
+                              Text: ="Voltar"
+                              Tooltip: ="Voltar"
+                              Width: =120
+                              X: =774
+                              Y: =30
+                        - Rectangle8_1:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 1, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 1)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 1, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_2.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =104
+                              Y: =414
+                        - Rectangle8_2:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 2, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 2)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 2, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_3.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =152
+                              Y: =414
+                        - Rectangle8_3:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 3, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 3)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 3, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_4.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =200
+                              Y: =414
+                        - Rectangle8_4:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 4, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 4)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 4, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_5.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =248
+                              Y: =414
+                        - Rectangle8_5:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 5, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 5)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 5, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_6.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =296
+                              Y: =414
+                        - Rectangle8_6:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 6, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 6)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 6, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_7.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =344
+                              Y: =414
+                        - Rectangle8_7:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 7, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 7)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 7, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_8.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =392
+                              Y: =414
+                        - Rectangle8_8:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 8, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 8)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 8, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_9.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =440
+                              Y: =414
+                        - Rectangle8_9:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 9, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 9)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 9, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_10.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =488
+                              Y: =414
+                        - Rectangle8_10:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 10, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 10)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 10, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_11.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =536
+                              Y: =414
+                        - Rectangle8_11:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 11, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 11)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 11, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_12.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =584
+                              Y: =414
+                        - Rectangle8_12:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 12, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 12)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 12, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_13.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =632
+                              Y: =414
+                        - Rectangle8_13:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 13, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 13)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 13, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_14.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =680
+                              Y: =414
+                        - Rectangle8_14:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 14, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 14)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 14, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_15.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =728
+                              Y: =414
+                        - Rectangle8_15:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 15, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 15)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 15, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_16.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =776
+                              Y: =414
+                        - Rectangle8_16:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 16, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 16)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 16, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_17.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =824
+                              Y: =414
+                        - Rectangle8_17:
+                            Control: Classic/Button@2.2.0
+                            Group: Botoeiras
+                            Properties:
+                              BorderColor: =Self.Fill
+                              BorderThickness: =0
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =If(LookUp(ColStatus, Hora = 0, Status) = 1, RGBA(25, 112, 74, 1), RGBA(181, 43, 53, 1))
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -8%)
+                              OnSelect: |-
+                                =With(
+                                    {
+                                        rec: LookUp(ColStatus, Hora = 0)      // obtém o registro
+                                    },
+                                    Patch(
+                                        ColStatus,
+                                        rec,
+                                        { Status: If( rec.Status = 1, 0, 1 ) } // alterna o Status
+                                    )
+                                );
+                                Set(ttAlterado, true)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =ColorFade(Self.Fill, -14%)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =11
+                              Text: =If(LookUp(ColStatus, Hora = 0, Status) = 1, "OK", "NOK")
+                              Tooltip: |-
+                                =Label3_1.Text & ": " & Self.Text & ". Toque para alterar."
+                              Width: =44
+                              X: =56
+                              Y: =414
+                        - Label3_1:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "06:00", If(ComboBox3.Selected.VALUE = "14x22", "14:00",
+                                    "22:00"))
+                              Width: =44
+                              X: =56
+                              Y: =386
+                        - Label3_2:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "06:30", If(ComboBox3.Selected.VALUE = "14x22", "14:30",
+                                    "22:30"))
+                              Width: =44
+                              X: =104
+                              Y: =386
+                        - Label3_3:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "07:00", If(ComboBox3.Selected.VALUE = "14x22", "15:00",
+                                    "23:00"))
+                              Width: =44
+                              X: =152
+                              Y: =386
+                        - Label3_4:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "07:30", If(ComboBox3.Selected.VALUE = "14x22", "15:30",
+                                    "23:30"))
+                              Width: =44
+                              X: =200
+                              Y: =386
+                        - Label3_5:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "08:00", If(ComboBox3.Selected.VALUE = "14x22", "16:00",
+                                    "00:00"))
+                              Width: =44
+                              X: =248
+                              Y: =386
+                        - Label3_6:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "08:30", If(ComboBox3.Selected.VALUE = "14x22", "16:30",
+                                    "00:30"))
+                              Width: =44
+                              X: =296
+                              Y: =386
+                        - Label3_7:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "09:00", If(ComboBox3.Selected.VALUE = "14x22", "17:00",
+                                    "01:00"))
+                              Width: =44
+                              X: =344
+                              Y: =386
+                        - Label3_8:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "09:30", If(ComboBox3.Selected.VALUE = "14x22", "17:30",
+                                    "01:30"))
+                              Width: =44
+                              X: =392
+                              Y: =386
+                        - Label3_9:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "10:00", If(ComboBox3.Selected.VALUE = "14x22", "18:00",
+                                    "02:00"))
+                              Width: =44
+                              X: =440
+                              Y: =386
+                        - Label3_10:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "10:30", If(ComboBox3.Selected.VALUE = "14x22", "18:30",
+                                    "02:30"))
+                              Width: =44
+                              X: =488
+                              Y: =386
+                        - Label3_11:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "11:00", If(ComboBox3.Selected.VALUE = "14x22", "19:00",
+                                    "03:00"))
+                              Width: =44
+                              X: =536
+                              Y: =386
+                        - Label3_12:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "11:30", If(ComboBox3.Selected.VALUE = "14x22", "19:30",
+                                    "03:30"))
+                              Width: =44
+                              X: =584
+                              Y: =386
+                        - Label3_13:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "12:00", If(ComboBox3.Selected.VALUE = "14x22", "20:00",
+                                    "04:00"))
+                              Width: =44
+                              X: =632
+                              Y: =386
+                        - Label3_14:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "12:30", If(ComboBox3.Selected.VALUE = "14x22", "20:30",
+                                    "04:30"))
+                              Width: =44
+                              X: =680
+                              Y: =386
+                        - Label3_15:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "13:00", If(ComboBox3.Selected.VALUE = "14x22", "21:00",
+                                    "05:00"))
+                              Width: =44
+                              X: =728
+                              Y: =386
+                        - Label3_16:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "13:30", If(ComboBox3.Selected.VALUE = "14x22", "21:30",
+                                    "05:30"))
+                              Width: =44
+                              X: =776
+                              Y: =386
+                        - Label3_17:
+                            Control: Label@2.5.1
+                            Group: Horas
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =ttTema.Azul
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =11
+                              Text: |-
+                                =If(ComboBox3.Selected.VALUE = "06x14", "14:00", If(ComboBox3.Selected.VALUE = "14x22", "22:00",
+                                    "06:00"))
+                              Width: =44
+                              X: =824
+                              Y: =386
+                        - ComboBox3:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              AccessibleLabel: ="Turno da ponte"
+                              BorderColor: =If(ttValidar && IsBlank(ComboBox3.Selected.VALUE), RGBA(181, 43, 53, 1), RGBA(211, 220, 233, 1))
+                              BorderThickness: =1
+                              ChevronBackground: =RGBA(239, 244, 255, 1)
+                              ChevronFill: =ttTema.Azul
+                              ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+                              ChevronHoverFill: =ttTema.AzulEscuro
+                              Color: =ttTema.Texto
+                              Default: =Coalesce(ttTurnoLancamento, VarTurno)
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(79, 94, 120, 1)
+                              DisabledFill: =RGBA(239, 243, 247, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              FocusedBorderColor: =ttTema.Azul
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =44
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =ttTema.Texto
+                              HoverFill: =RGBA(249, 251, 255, 1)
+                              Items: =Sort(Turno, VALUE, SortOrder.Ascending)
+                              Items.Value: =VALUE
+                              OnChange: |-
+                                =Set(ttTurnoLancamento, Self.Selected.VALUE); Set(ttAlterado, true);
+                                If(!ttSalvando, Set(ttAlterado, true))
+                              PressedColor: =RGBA(255, 255, 255, 1)
+                              PressedFill: =ttTema.Azul
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =ttTema.Azul
+                              Size: =14
+                              Width: =274
+                              X: =596
+                              Y: =212
+                        - Title4_4:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =ttTema.Texto
+                              Color: =ttTema.Azul
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =30
+                              OnSelect: =
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =16
+                              Text: |-
+                                ="Ponte: " & Gallery3_1.Selected.Value
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =540
+                              X: =32
+                              Y: =78
+                        - Title4_5:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =ttTema.Texto
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =
+                              Height: =26
+                              OnSelect: =
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: ="Turno:"
+                              VerticalAlign: =VerticalAlign.Top
+                              Visible: =false
+                              Width: =160
+                              X: =44
+                              Y: =114
+                        - Icon9_2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(211, 220, 233, 1)
+                              BorderThickness: =1
+                              Color: =ttTema.Azul
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(86, 100, 116, 1)
+                              DisabledFill: =RGBA(226, 232, 239, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FocusedBorderColor: =ttTema.Ciano
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =44
+                              HoverBorderColor: =ttTema.Azul
+                              HoverColor: =Self.Color
+                              HoverFill: =RGBA(239, 244, 255, 1)
+                              OnSelect: |-
+                                =UpdateContext({adc_observacao: true})
+                              PaddingBottom: =4
+                              PaddingLeft: =8
+                              PaddingRight: =18
+                              PaddingTop: =4
+                              PressedBorderColor: =RGBA(0, 34, 183, 1)
+                              PressedFill: =RGBA(225, 234, 252, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =13
+                              Text: ="Observação"
+                              Tooltip: ="Observação"
+                              Width: =176
+                              X: =694
+                              Y: =526
+                        - TT_ConferirPonte:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              Height: =52
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Text: |-
+                                ="Você vai salvar: " & VarCodigoSalaSelecionada & " • " & Text(DatePicker2_1.SelectedDate, "dd/mm/yyyy") & " • " & ComboBox3.Selected.VALUE
+                              Width: =570
+                              X: =56
+                              Y: =648
+                        - DatePicker2_1:
+                            Control: Classic/DatePicker@2.6.0
+                            Properties:
+                              AccessibleLabel: ="Data da ponte"
+                              BorderColor: =If(ttValidar && IsBlank(DatePicker2_1.SelectedDate), RGBA(181, 43, 53, 1), RGBA(211, 220, 233, 1))
+                              BorderThickness: =1
+                              Color: =ttTema.Texto
+                              DefaultDate: =Coalesce(ttDataLancamento, Today())
+                              DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                              DisabledColor: =RGBA(79, 94, 120, 1)
+                              DisabledFill: =RGBA(239, 243, 247, 1)
+                              DisplayMode: |-
+                                =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                ))
+                              FocusedBorderColor: =ttTema.Azul
+                              FocusedBorderThickness: =3
+                              Font: =Font.'Segoe UI'
+                              Height: =44
+                              IconBackground: =RGBA(239, 244, 255, 1)
+                              IconFill: =ttTema.Azul
+                              OnChange: |-
+                                =Set(ttDataLancamento, Self.SelectedDate); Set(ttAlterado, true);
+                                Set(ttDataLancamento, Self.SelectedDate);
+                                If(!ttSalvando, Set(ttAlterado, true))
+                              Width: =272
+                              X: =300
+                              Y: =212
+                        - TT_Dados_PontesRolantes:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =ttTema.Texto
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =28
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =16
+                              Text: ="Dados do lançamento"
+                              Width: =790
+                              X: =56
+                              Y: =146
+                        - TT_SalaLabel_PontesRolantes:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =RGBA(79, 94, 120, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: ="Sala"
+                              Width: =220
+                              X: =56
+                              Y: =186
+                        - TT_SalaValor_PontesRolantes:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(218, 226, 241, 1)
+                              BorderThickness: =1
+                              Color: =ttTema.Texto
+                              Fill: =RGBA(244, 247, 253, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =44
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: =VarCodigoSalaSelecionada
+                              Width: =220
+                              X: =56
+                              Y: =212
+                        - TT_DataLabel_PontesRolantes:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =RGBA(79, 94, 120, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: ="Data"
+                              Width: =272
+                              X: =300
+                              Y: =186
+                        - TT_TurnoLabel_PontesRolantes:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =RGBA(79, 94, 120, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: ="Turno"
+                              Width: =274
+                              X: =596
+                              Y: =186
+            - Rectangle4_8:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: =ttTema.AzulEscuro
+                  Height: =768
+                  Width: =440
+      - BotaoVoltar_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(87, 114, 197, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(25, 27, 123, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: |-
+              =If(ttAlterado, UpdateContext({ttConfirmarSaida: true, ttAcaoSaida: "BotaoVoltar_4"}), If(adc_observacao, UpdateContext({adc_observacao: false}),
+              adc_status, UpdateContext({adc_status: false}),
+              adc_registro, UpdateContext({adc_registro: false, del_registro: false}),
+              Navigate(TelaInicial, ScreenTransition.UnCover)))
+            PaddingBottom: =4
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =13
+            Text: ="Voltar"
+            Tooltip: ="Voltar"
+            Width: =124
+            X: =24
+            Y: =20
+      - TituloMatricula_3:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            PaddingLeft: =0
+            Size: =14
+            Text: ="Data da consulta"
+            Visible: =adc_registro && !adc_status
+            Width: =328
+            X: =56
+            Y: =276
+      - Icon15:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            AccessibleLabel: ="Limpar campos"
+            BorderColor: =ttTema.Azul
+            Color: =ttTema.Azul
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            FocusedBorderColor: =ttTema.Azul
+            FocusedBorderThickness: =3
+            Height: =32
+            Icon: =Icon.Erase
+            OnSelect: =Reset(TT_DataConsultaPonte)
+            TabIndex: =0
+            Tooltip: ="Limpar campos"
+            Visible: =adc_registro && !adc_status
+            Width: =33
+            X: =376
+            Y: =316
+      - Label12_4:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =86
+            PaddingLeft: =0
+            Size: =26
+            Text: ="Pontes Rolantes"
+            Width: =364
+            X: =36
+            Y: =100
+      - Image3_3:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =ttTema.Azul
+            Height: =55
+            Image: ='MARCA_RES_NEGATIVA_RGB (1)'
+            Width: =125
+            X: =32
+            Y: =692
+      - BotaoGestaoPessoal_11:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(224, 170, 177, 1)
+            BorderThickness: =1
+            Color: =RGBA(181, 43, 53, 1)
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(255, 246, 247, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: |-
+              =If(IsBlank(Gallery3_1.Selected.Value) || IsBlank(VarCodigoSalaSelecionada), Notify("Selecione a ponte e a sala antes de continuar.", NotificationType.Warning),
+              If(!ttSalvando,
+              Set(ttSalvando, true); Set(ttValidar, true);
+              IfError(If(
+                  IsBlank(ComboBox3.Selected.VALUE),
+
+                  Notify(
+                      "Selecione o turno antes de deixar a ponte indisponível.",
+                      NotificationType.Warning
+                  ),
+
+                  With(
+                      {
+                          salaAtual: Switch(
+                              VarSalaFornoSelecionada,
+                              "Sala Forno 1", "S01",
+                              "Sala Forno 2", "S02",
+                              "Sala Forno 3", "S03",
+                              "Sala Forno 4", "S04",
+                              "Sala Forno 5", "S05",
+                              "Sala Forno 6", "S06",
+                              "Sala Forno 7", "S07"
+                          ),
+
+                          dataAtual: If(
+                              IsBlank(DatePicker2_1.SelectedDate),
+                              Today(),
+                              DatePicker2_1.SelectedDate
+                          )
+                      },
+
+                      With(
+                          {
+                              registroExistente: LookUp(
+                                  lstPontes,
+                                  Cancelado = false && Ponte = Gallery3_1.Selected.Value &&
+                                  Sala_Forno = salaAtual &&
+                                  Turno = ComboBox3.Selected.VALUE &&
+                                  Data_Registro >= dataAtual && Data_Registro < DateAdd(dataAtual, 1, TimeUnit.Days)
+                              )
+                          },
+
+                          IfError(
+                              Patch(
+                                  lstPontes,
+                                  If(
+                                      IsBlank(registroExistente.ID),
+                                      Defaults(lstPontes),
+                                      registroExistente
+                                  ),
+                                  {
+                                      Ponte: Gallery3_1.Selected.Value,
+                                      Sala_Forno: salaAtual,
+                                      Turno: ComboBox3.Selected.VALUE,
+
+                                      Data_Registro: dataAtual +
+                                          Time(
+                                              Hour(Now()),
+                                              Minute(Now()),
+                                              Second(Now())
+                                          ),
+
+                                      Usuario: User().FullName,
+
+                                      Observacao: If(
+                                          IsBlank(TextInput2_1.Text),
+                                          "Ponte marcada como indisponível.",
+                                          TextInput2_1.Text
+                                      ),
+
+                                      Hora1: "NOK",
+                                      Hora2: "NOK",
+                                      Hora3: "NOK",
+                                      Hora4: "NOK",
+                                      Hora5: "NOK",
+                                      Hora6: "NOK",
+                                      Hora7: "NOK",
+                                      Hora8: "NOK",
+                                      Hora9: "NOK",
+                                      Hora10: "NOK",
+                                      Hora11: "NOK",
+                                      Hora12: "NOK",
+                                      Hora13: "NOK",
+                                      Hora14: "NOK",
+                                      Hora15: "NOK",
+                                      Hora16: "NOK",
+                                      Hora17: "NOK"
+                                  }
+                              ),
+
+                              Notify(
+                                  "Erro ao deixar a ponte indisponível: " & FirstError.Message,
+                                  NotificationType.Error
+                              ),
+
+                              UpdateIf(
+                                  ColStatus,
+                                  true,
+                                  {
+                                      Status: 0
+                                  }
+                              );
+
+                              Refresh(lstPontes);
+
+                              UpdateContext(
+                                  {
+                                      adc_status: false,
+                                      adc_observacao: false
+                                  }
+                              );
+
+                              Reset(TextInput2_1);
+
+                              Set(
+                                  varObs,
+                                  false
+                              );
+
+                              Set(
+                                  VarStatus,
+                                  Blank()
+                              );
+
+                              Set(ttAlterado, false); Set(ttValidar, false);
+              Notify(
+                                  "Ponte marcada como indisponível.",
+                                  NotificationType.Success
+                              )
+                          )
+                      )
+                  )
+              ); true,
+              Notify("Não foi possível concluir. Seus dados continuam na tela. " & FirstError.Message, NotificationType.Error); false);
+              Set(ttSalvando, false))
+              )
+            PaddingBottom: =4
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: =If(ttSalvando, "Salvando…", "Marcar turno indisponível")
+            Tooltip: ="Marcar turno indisponível"
+            Visible: |-
+              =adc_status &&
+              !IsBlank(Gallery3_1.Selected.Value)
+            Width: =308
+            X: =496
+            Y: =526
+      - TT_Sala_PontesRolantes_2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            BorderThickness: =1
+            Color: =If(VarCodigoSalaSelecionada = "S02", RGBA(255, 255, 255, 1), ttTema.Azul)
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(226, 232, 242, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =If(VarCodigoSalaSelecionada = "S02", ttTema.Azul, RGBA(255, 255, 255, 1))
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: =Set(VarCodigoSalaSelecionada, "S02"); Set(ttSalaLancamento, "S02"); Set(VarSalaFornoSelecionada, LookUp(colSalasForno, CodigoSeparado = "S02", Sala_Forno)); Reset(Gallery3_1)
+            PressedBorderColor: =Self.Fill
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: ="S02"
+            Visible: =VarSala = "S02/S04" && (!adc_registro)
+            Width: =116
+            X: =750
+            Y: =24
+      - TT_Sala_PontesRolantes_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            BorderThickness: =1
+            Color: =If(VarCodigoSalaSelecionada = "S04", RGBA(255, 255, 255, 1), ttTema.Azul)
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(226, 232, 242, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =If(VarCodigoSalaSelecionada = "S04", ttTema.Azul, RGBA(255, 255, 255, 1))
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: =Set(VarCodigoSalaSelecionada, "S04"); Set(ttSalaLancamento, "S04"); Set(VarSalaFornoSelecionada, LookUp(colSalasForno, CodigoSeparado = "S04", Sala_Forno)); Reset(Gallery3_1)
+            PressedBorderColor: =Self.Fill
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: ="S04"
+            Visible: =VarSala = "S02/S04" && (!adc_registro)
+            Width: =116
+            X: =878
+            Y: =24
+      - TT_SalaAtual_PontesRolantes:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(79, 94, 120, 1)
+            Font: =Font.'Segoe UI'
+            Height: =30
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: |-
+              ="Sala do lançamento: " & VarCodigoSalaSelecionada
+            Visible: =!adc_registro
+            Width: =760
+            X: =468
+            Y: =80
+      - TT_DataConsultaPonte:
+          Control: Classic/DatePicker@2.6.0
+          Properties:
+            AccessibleLabel: ="Data para consultar registros"
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.Texto
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(245, 247, 252, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            FocusedBorderColor: =ttTema.Azul
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Format: ="dd/mm/yyyy"
+            Height: =44
+            IconBackground: =RGBA(239, 244, 255, 1)
+            IconFill: =ttTema.Azul
+            Language: ="pt-BR"
+            Visible: =adc_registro && !adc_status
+            Width: =300
+            X: =56
+            Y: =310
+      - TT_Consultar_PontesRolantes:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =16
+            Text: ="Consultar registros"
+            Visible: =adc_registro && !adc_status
+            Width: =320
+            X: =56
+            Y: =234
+      - TT_Dialog_ExcluirPonte:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =Container9.Visible && Container6.Visible && Container5.Visible
+            Width: =Parent.Width
+          Children:
+            - TT_DialogShade_ExcluirPonte:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.AzulEscuro
+                  Fill: =If(TT_Dialog_ObservacaoPonte.Visible || TT_Saida_PontesRolantes.Visible, RGBA(0, 0, 0, 0), RGBA(8, 4, 92, 0.32))
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - Container9:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =208
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Visible: =If(del_registro = true, true)
+                  X: =Max(0, (Parent.Width - Self.Width) / 2)
+                  Y: =Max(0, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - Label11_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Justify
+                        BorderColor: =ttTema.Azul
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =80
+                        Size: =16
+                        Text: ="Deseja apagar este registro? Esta ação não pode ser desfeita"
+                        Width: =444
+                        X: =28
+                        Y: =20
+                  - Button3_2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: =UpdateContext({del_registro:false})
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Voltar"
+                        X: =70
+                        Y: =140
+                  - Button3_3:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(181, 43, 53, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(181, 43, 53, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |-
+                          =If(!ttSalvando,
+                              With({grupo: ttExcluirGrupoPonte.RegistrosDoGrupo},
+                                  If(IsEmpty(grupo), Notify("Selecione um registro.", NotificationType.Warning),
+                                      CountRows(grupo) >= 2000, Notify("Grupo incompleto. Refine o filtro de data antes de cancelar.", NotificationType.Warning),
+                                      VarUsuario <> "1" && ttExcluirGrupoPonte.Usuario <> User().FullName,
+                                      Notify("Você não tem autorização para cancelar este grupo.", NotificationType.Warning),
+                                      Set(ttSalvando, true);
+                                      ClearCollect(ttCancelamentosResultado, ForAll(grupo As registro,
+                                          IfError(Patch(lstPontes, LookUp(lstPontes, ID = registro.ID), {Cancelado: true, Send_Cancelamento_SQL: Blank(), Send_SQL: Blank()}),
+                                              {ID: registro.ID, Erro: FirstError.Message}, {ID: registro.ID, Erro: ""})));
+                                      If(CountIf(ttCancelamentosResultado, !IsBlank(Erro)) > 0,
+                                          Notify("Alguns registros não foram cancelados. Tente novamente. " & First(Filter(ttCancelamentosResultado, !IsBlank(Erro))).Erro, NotificationType.Error),
+                                          Refresh(lstPontes); UpdateContext({del_registro: false});
+                                          Notify("Registros cancelados. O histórico foi preservado.", NotificationType.Success));
+                                      Set(ttSalvando, false)
+                                  )
+                              )
+                          )
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Excluir"
+                        X: =270
+                        Y: =140
+      - TT_Dialog_ObservacaoPonte:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =Container3_1.Visible
+            Width: =Parent.Width
+          Children:
+            - TT_DialogShade_ObservacaoPonte:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.AzulEscuro
+                  Fill: =If(TT_Saida_PontesRolantes.Visible, RGBA(0, 0, 0, 0), RGBA(8, 4, 92, 0.32))
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - Container3_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =360
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Visible: =If(adc_observacao = true, true, false)
+                  Width: =700
+                  X: =Max(0, (Parent.Width - Self.Width) / 2)
+                  Y: =Max(0, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - Icon13_2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =UpdateContext({adc_observacao: false});
+                          Reset(TextInput2_1)
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="Voltar"
+                        Tooltip: ="Voltar"
+                        Width: =128
+                        X: =544
+                        Y: =20
+                  - Icon13_3:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =ttTema.Azul
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |-
+                          =If(
+                              IsBlank(TextInput2_1.Text),
+                              Notify(
+                                  "Observação em branco.",
+                                  NotificationType.Warning
+                              ),
+                              Set(
+                                  varObs,
+                                  true
+                              );
+                              UpdateContext({adc_observacao: false})
+                          )
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="Confirmar"
+                        Tooltip: ="Confirmar"
+                        Width: =172
+                        X: =500
+                        Y: =292
+                  - TextInput2_1:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Observação da ponte"
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Texto
+                        Default: =Blank()
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(79, 94, 120, 1)
+                        DisabledFill: =RGBA(239, 243, 247, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        FocusedBorderColor: =ttTema.Azul
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =184
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =ttTema.Texto
+                        HoverFill: =RGBA(249, 251, 255, 1)
+                        Mode: =TextMode.MultiLine
+                        OnChange: =If(!ttSalvando, Set(ttAlterado, true))
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =15
+                        Width: =644
+                        X: =28
+                        Y: =84
+                  - Label4_3:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =18
+                        Text: ="Observações:"
+                        Width: =460
+                        X: =28
+                        Y: =20
+                  - Icon14_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =Reset(TextInput2_1);
+                          Set(
+                              varObs,
+                              false
+                          )
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="Limpar"
+                        Tooltip: ="Limpar"
+                        Width: =128
+                        X: =356
+                        Y: =292
+      - TT_Saida_PontesRolantes:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =ttConfirmarSaida
+            Width: =Parent.Width
+          Children:
+            - TT_DialogShade_Saida_PontesRolantes:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.AzulEscuro
+                  Fill: =RGBA(8, 4, 92, 0.32)
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - TT_SaidaCaixa_PontesRolantes:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =284
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Width: =580
+                  X: =Max(0, (Parent.Width - Self.Width) / 2)
+                  Y: =Max(0, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - TT_SaidaTitulo_PontesRolantes:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =22
+                        Text: ="Tem alterações sem salvar"
+                        Width: =524
+                        X: =28
+                        Y: =24
+                  - TT_SaidaTexto_PontesRolantes:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =72
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =16
+                        Text: ="Quer continuar o lançamento ou descartar as alterações desta tela?"
+                        Width: =524
+                        X: =28
+                        Y: =84
+                  - TT_Continuar_PontesRolantes:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisabledColor: =RGBA(79, 94, 120, 1)
+                        DisabledFill: =RGBA(226, 232, 242, 1)
+                        Fill: =ttTema.Azul
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |-
+                          =UpdateContext({ttConfirmarSaida: false})
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Continuar lançando"
+                        Width: =266
+                        X: =28
+                        Y: =198
+                  - TT_Descartar_PontesRolantes:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisabledColor: =RGBA(79, 94, 120, 1)
+                        DisabledFill: =RGBA(226, 232, 242, 1)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =UpdateContext({ttConfirmarSaida: false}); Reset(TextInput2_1); Set(ttAlterado, false); Set(ttValidar, false); Switch(ttAcaoSaida, "BotaoVoltar_4", If(adc_observacao, UpdateContext({adc_observacao: false}),
+                          adc_status, UpdateContext({adc_status: false}),
+                          adc_registro, UpdateContext({adc_registro: false, del_registro: false}),
+                          Navigate(TelaInicial, ScreenTransition.UnCover)); true, false)
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Descartar e sair"
+                        Width: =238
+                        X: =314
+                        Y: =198

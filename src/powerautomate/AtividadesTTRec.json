@@ -1,0 +1,2058 @@
+{
+  "name": "0ceed47c-17eb-4d78-b3bd-6c2df0d89a72",
+  "id": "/providers/Microsoft.Flow/flows/0ceed47c-17eb-4d78-b3bd-6c2df0d89a72",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "flow_tbAtividades_Recurrence_SQL",
+    "definition": {
+      "metadata": {
+        "workflowEntityId": null,
+        "processAdvisorMetadata": null,
+        "flowChargedByPaygo": null,
+        "flowclientsuspensionreason": "None",
+        "flowclientsuspensiontime": null,
+        "flowclientsuspensionreasondetails": null,
+        "creator": {
+          "id": "f3ef5713-e80d-4be0-ae02-7b2b8a13af07",
+          "type": "User",
+          "tenantId": "3fa9b9b3-8f0c-4a54-b6ea-ec73673c77fa"
+        },
+        "provisioningMethod": "FromDefinition",
+        "failureAlertSubscription": true,
+        "clientLastModifiedTime": "2026-11-27T11:59:52.7557653Z",
+        "lastModifiedBy": "f3ef5713-e80d-4be0-ae02-7b2b8a13af07",
+        "connectionKeySavedTimeKey": "2026-11-27T11:59:34.3431736Z",
+        "creationSource": null,
+        "modifiedSources": "Portal"
+      },
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "undefined",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "recurrence": {
+            "frequency": "Day",
+            "interval": "1",
+            "startTime": "2026-09-25T13:00:00.000Z",
+            "schedule": {
+              "hours": [
+                "6",
+                "14",
+                "22"
+              ],
+              "minutes": [
+                0
+              ]
+            },
+            "timeZone": "E. South America Standard Time"
+          },
+          "evaluatedRecurrence": {
+            "frequency": "Day",
+            "interval": "1",
+            "startTime": "2026-09-25T13:00:00.000Z",
+            "schedule": {
+              "hours": [
+                "6",
+                "14",
+                "22"
+              ],
+              "minutes": [
+                0
+              ]
+            },
+            "timeZone": "E. South America Standard Time"
+          },
+          "type": "Recurrence",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "TT3_Inicializar_pendencias": {
+          "runAfter": {
+            "TT5_Conferir_colunas_SQL": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "TT3_Pendencias",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "TT3_Inicializar_limpeza_segura": {
+          "runAfter": {
+            "TT3_Inicializar_pendencias": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "TT3_Limpeza_segura",
+                "type": "boolean",
+                "value": true
+              }
+            ]
+          }
+        },
+        "TT3_Inicializar_cabecalho_SQL": {
+          "runAfter": {
+            "TT3_Inicializar_limpeza_segura": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "TT3_Cabecalho_SQL",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "TT3_Propagar_cancelamentos": {
+          "actions": {
+            "TT3_Obter_cabecalhos_cancelados": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://empresa.sharepoint.com/sites/processos",
+                  "table": "5c4bd156-bfdc-43a8-90c0-a65980a3630c",
+                  "$filter": "Cancelado eq 1 and (Tipo_Registro eq 'Fornos_QP' or Tipo_Registro eq 'EA_Consumo' or Tipo_Registro eq 'Medicao_Excecao')"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline-1",
+                  "operationId": "GetItems"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 10000
+                }
+              }
+            },
+            "TT3_Percorrer_cancelados": {
+              "foreach": "@outputs('TT3_Obter_cabecalhos_cancelados')?['body/value']",
+              "actions": {
+                "TT3_Confirmar_identificador": {
+                  "actions": {
+                    "TT3_Ler_partes_canceladas": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "dataset": "https://empresa.sharepoint.com/sites/processos",
+                          "table": "5c4bd156-bfdc-43a8-90c0-a65980a3630c",
+                          "$filter": "@concat('Descricao eq ''', replace(string(items('TT3_Percorrer_cancelados')?['Descricao']), '''', ''''''), '''')"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline-1",
+                          "operationId": "GetItems"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runtimeConfiguration": {
+                        "paginationPolicy": {
+                          "minimumItemCount": 10000
+                        }
+                      }
+                    },
+                    "TT3_Cancelar_partes": {
+                      "foreach": "@outputs('TT3_Ler_partes_canceladas')?['body/value']",
+                      "actions": {
+                        "TT3_Parte_pertence_ao_grupo": {
+                          "actions": {
+                            "TT3_Cancelar_parte_atual": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "parameters": {
+                                  "dataset": "https://empresa.sharepoint.com/sites/processos",
+                                  "parameters/method": "POST",
+                                  "parameters/uri": "@concat('_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(', string(items('TT3_Cancelar_partes')?['ID']), ')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=nometadata",
+                                    "Content-Type": "application/json;odata=nometadata",
+                                    "X-HTTP-Method": "MERGE",
+                                    "IF-MATCH": "@items('TT3_Cancelar_partes')?['@odata.etag']"
+                                  },
+                                  "parameters/body": "{\"Cancelado\":true,\"Send_SQL\":null,\"Send_Cancelamento_SQL\":null}"
+                                },
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline-1",
+                                  "operationId": "HttpRequest"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          },
+                          "expression": "@and(or(startsWith(coalesce(items('TT3_Cancelar_partes')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('TT3_Cancelar_partes')?['Tipo_Registro'], 'Fornos_QP'),equals(items('TT3_Cancelar_partes')?['Tipo_Registro'], 'EA_Consumo'),equals(items('TT3_Cancelar_partes')?['Tipo_Registro'], 'Medicao_Excecao'))), not(equals(items('TT3_Cancelar_partes')?['Cancelado'], true)))",
+                          "type": "If"
+                        }
+                      },
+                      "runAfter": {
+                        "TT3_Ler_partes_canceladas": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Foreach",
+                      "runtimeConfiguration": {
+                        "concurrency": {
+                          "repetitions": 1
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "expression": "@equals(length(coalesce(items('TT3_Percorrer_cancelados')?['Descricao'], '')), 36)",
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "TT3_Obter_cabecalhos_cancelados": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "TT3_Inicializar_cabecalho_SQL": [
+              "Succeeded"
+            ]
+          },
+          "type": "Scope"
+        },
+        "TT3_Registrar_falha_propagacao": {
+          "runAfter": {
+            "TT3_Propagar_cancelamentos": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "AppendToArrayVariable",
+          "inputs": {
+            "name": "TT3_Pendencias",
+            "value": "Não foi possível concluir a propagação do cancelamento de um lançamento agrupado. Confira TT3_Propagar_cancelamentos."
+          }
+        },
+        "Obter_itens_enviar_sql": {
+          "runAfter": {
+            "TT3_Propagar_cancelamentos": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://empresa.sharepoint.com/sites/processos",
+              "table": "5c4bd156-bfdc-43a8-90c0-a65980a3630c",
+              "$filter": "Send_SQL eq null",
+              "$orderby": "ID asc"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline-1",
+              "operationId": "GetItems"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 10000
+            }
+          }
+        },
+        "Aplicar_a_cada": {
+          "foreach": "@outputs('Obter_itens_enviar_sql')?['body/value']",
+          "actions": {
+            "Buscar_Atividade_SQL": {
+              "runAfter": {
+                "TT4_Validar_silos": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "server": "default",
+                  "database": "default",
+                  "table": "[dbo].[tbAtividades]",
+                  "$filter": "@concat('Id_Lista eq ', string(item()?['ID']))",
+                  "$top": 2
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                  "connectionName": "shared_sql",
+                  "operationId": "GetItems_V2"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Condição": {
+              "actions": {
+                "Inserir_linha_(V2)": {
+                  "runAfter": {
+                    "TT5_Dados_insercao_SQL": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "server": "default",
+                      "database": "default",
+                      "table": "[dbo].[tbAtividades]",
+                      "item": "@outputs('TT5_Dados_insercao_SQL')"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                      "connectionName": "shared_sql",
+                      "operationId": "PostItem_V2"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Atualizar_item": {
+                  "actions": {
+                    "TT3_Marcar_grupo_inserido": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "dataset": "https://empresa.sharepoint.com/sites/processos",
+                          "parameters/method": "POST",
+                          "parameters/uri": "@concat('_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(', string(body('TT3_Ler_atual')?['ID']), ')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=nometadata",
+                            "Content-Type": "application/json;odata=nometadata",
+                            "X-HTTP-Method": "MERGE",
+                            "IF-MATCH": "@body('TT3_Ler_atual')?['@odata.etag']"
+                          },
+                          "parameters/body": "@string(setProperty(json('{}'), 'Send_SQL', utcNow()))"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline-1",
+                          "operationId": "HttpRequest"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Inserir_linha_(V2)": [
+                      "Succeeded"
+                    ]
+                  },
+                  "else": {
+                    "actions": {
+                      "TT3_Marcar_legado_inserido": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "dataset": "https://empresa.sharepoint.com/sites/processos",
+                            "parameters/method": "POST",
+                            "parameters/uri": "@concat('_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(', string(items('Aplicar_a_cada')?['ID']), ')')",
+                            "parameters/headers": {
+                              "Accept": "application/json;odata=nometadata",
+                              "Content-Type": "application/json;odata=nometadata",
+                              "X-HTTP-Method": "MERGE",
+                              "IF-MATCH": "@items('Aplicar_a_cada')?['@odata.etag']"
+                            },
+                            "parameters/body": "@string(setProperty(json('{}'), 'Send_SQL', utcNow()))"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                            "connectionName": "shared_sharepointonline-1",
+                            "operationId": "HttpRequest"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        }
+                      }
+                    }
+                  },
+                  "expression": "@or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia'))))",
+                  "type": "If"
+                },
+                "TT5_Dados_insercao_SQL": {
+                  "type": "Compose",
+                  "inputs": {
+                    "Dt_Insert": "@utcNow()",
+                    "Id_Lista": "@items('Aplicar_a_cada')?['ID']",
+                    "Send_SQL": "@convertFromUtc(utcNow(), 'E. South America Standard Time', 'yyyy-MM-ddTHH:mm:ss')",
+                    "Usuario": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Usuario'], items('Aplicar_a_cada')?['Usuario'])",
+                    "Data_Registro": "@if(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia'), if(empty(body('TT3_Ler_atual')?['Data_Registro']), null, formatDateTime(body('TT3_Ler_atual')?['Data_Registro'], 'yyyy-MM-ddTHH:mm:ss')), if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), if(empty(body('TT3_Ler_atual')?['Data_Registro']), null, formatDateTime(body('TT3_Ler_atual')?['Data_Registro'], 'yyyy-MM-dd')), if(\r\n    empty(item()?['Data_Registro']),\r\n    null,\r\n    formatDateTime(\r\n        item()?['Data_Registro'],\r\n        'yyyy-MM-ddTHH:mm:ss'\r\n    )\r\n)))",
+                    "Turno_Registro": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Turno_Registro'], items('Aplicar_a_cada')?['Turno_Registro'])",
+                    "Sala_Forno": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Sala_Forno'], items('Aplicar_a_cada')?['Sala_Forno'])",
+                    "Forno": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Forno'], items('Aplicar_a_cada')?['Forno'])",
+                    "Status": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Status'], items('Aplicar_a_cada')?['Status'])",
+                    "Observacao": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Observa_x00e7__x00e3_o'], items('Aplicar_a_cada')?['Observa_x00e7__x00e3_o'])",
+                    "Tipo_Registro": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Tipo_Registro'], items('Aplicar_a_cada')?['Tipo_Registro'])",
+                    "Ocorrencia": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Descricao'], items('Aplicar_a_cada')?['Descricao'])",
+                    "Quantidade": "@if(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia'), body('TT3_Ler_atual')?['Quantidade'], if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), null, items('Aplicar_a_cada')?['Quantidade']))",
+                    "Data_Alteracao": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), if(empty(body('TT3_Ler_atual')?['Data_Alteracao']), null, formatDateTime(body('TT3_Ler_atual')?['Data_Alteracao'], 'yyyy-MM-ddTHH:mm:ss')), if(\r\n    empty(items('Aplicar_a_cada')?['Data_Alteracao']),\r\n    null,\r\n    formatDateTime(\r\n        items('Aplicar_a_cada')?['Data_Alteracao'],\r\n        'yyyy-MM-ddTHH:mm:ss'\r\n    )\r\n))",
+                    "Cancelado": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), coalesce(body('TT3_Ler_atual')?['Cancelado'], false), coalesce(items('Aplicar_a_cada')?['Cancelado'], false))",
+                    "Banho": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Banho'], items('Aplicar_a_cada')?['Banho'])",
+                    "Temperatura_C": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Temperatura_C'], items('Aplicar_a_cada')?['Temperatura_C'])",
+                    "Hora_EA": "@if(empty(if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Hora_EA'], items('Aplicar_a_cada')?['Hora_EA'])), null, concat(substring(concat(if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Hora_EA'], items('Aplicar_a_cada')?['Hora_EA']), '00:00'), 0, 5), ':00-03:00'))",
+                    "Potencia_kW": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Potencia_kW'], items('Aplicar_a_cada')?['Potencia_kW'])",
+                    "Tempo_EA_Min": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Tempo_EA_Min'], items('Aplicar_a_cada')?['Tempo_EA_Min'])",
+                    "Nota_QP": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Nota_QP'], items('Aplicar_a_cada')?['Nota_QP'])",
+                    "Data_QP": "@if(empty(if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Data_QP'], items('Aplicar_a_cada')?['Data_QP'])), null, formatDateTime(if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Data_QP'], items('Aplicar_a_cada')?['Data_QP']), 'yyyy-MM-dd'))",
+                    "Responsavel_QP": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Responsavel_QP'], items('Aplicar_a_cada')?['Responsavel_QP'])",
+                    "Alimentacao_Silos": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Alimentacao_Silos_JSON'], items('Aplicar_a_cada')?['Alimentacao_Silos_JSON'])"
+                  }
+                }
+              },
+              "runAfter": {
+                "Buscar_Atividade_SQL": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Condição_1": {
+                    "actions": {
+                      "Atualizar_item_1": {
+                        "actions": {
+                          "TT3_Marcar_grupo_existente": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "parameters": {
+                                "dataset": "https://empresa.sharepoint.com/sites/processos",
+                                "parameters/method": "POST",
+                                "parameters/uri": "@concat('_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(', string(body('TT3_Ler_atual')?['ID']), ')')",
+                                "parameters/headers": {
+                                  "Accept": "application/json;odata=nometadata",
+                                  "Content-Type": "application/json;odata=nometadata",
+                                  "X-HTTP-Method": "MERGE",
+                                  "IF-MATCH": "@body('TT3_Ler_atual')?['@odata.etag']"
+                                },
+                                "parameters/body": "@string(setProperty(json('{}'), 'Send_SQL', utcNow()))"
+                              },
+                              "host": {
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                "connectionName": "shared_sharepointonline-1",
+                                "operationId": "HttpRequest"
+                              },
+                              "authentication": "@parameters('$authentication')"
+                            }
+                          }
+                        },
+                        "runAfter": {
+                          "TT3_Atualizar_grupo_no_SQL": [
+                            "Succeeded"
+                          ]
+                        },
+                        "else": {
+                          "actions": {
+                            "TT3_Marcar_legado_existente": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "parameters": {
+                                  "dataset": "https://empresa.sharepoint.com/sites/processos",
+                                  "parameters/method": "POST",
+                                  "parameters/uri": "@concat('_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(', string(items('Aplicar_a_cada')?['ID']), ')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=nometadata",
+                                    "Content-Type": "application/json;odata=nometadata",
+                                    "X-HTTP-Method": "MERGE",
+                                    "IF-MATCH": "@items('Aplicar_a_cada')?['@odata.etag']"
+                                  },
+                                  "parameters/body": "@string(setProperty(json('{}'), 'Send_SQL', utcNow()))"
+                                },
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "HttpRequest"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            }
+                          }
+                        },
+                        "expression": "@or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia'))))",
+                        "type": "If"
+                      },
+                      "TT3_Atualizar_grupo_no_SQL": {
+                        "actions": {
+                          "TT3_Atualizar_linha_existente": {
+                            "runAfter": {
+                              "TT5_Dados_atualizacao_SQL": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "parameters": {
+                                "server": "default",
+                                "database": "default",
+                                "table": "[dbo].[tbAtividades]",
+                                "id": "@first(body('Buscar_Atividade_SQL')?['value'])?['ID']",
+                                "item": "@outputs('TT5_Dados_atualizacao_SQL')"
+                              },
+                              "host": {
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                                "connectionName": "shared_sql",
+                                "operationId": "PatchItem_V2"
+                              },
+                              "authentication": "@parameters('$authentication')"
+                            }
+                          },
+                          "TT5_Dados_atualizacao_SQL": {
+                            "type": "Compose",
+                            "inputs": {
+                              "Id_Lista": "@items('Aplicar_a_cada')?['ID']",
+                              "Send_SQL": "@convertFromUtc(utcNow(), 'E. South America Standard Time', 'yyyy-MM-ddTHH:mm:ss')",
+                              "Usuario": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Usuario'], items('Aplicar_a_cada')?['Usuario'])",
+                              "Data_Registro": "@if(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia'), if(empty(body('TT3_Ler_atual')?['Data_Registro']), null, formatDateTime(body('TT3_Ler_atual')?['Data_Registro'], 'yyyy-MM-ddTHH:mm:ss')), if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), if(empty(body('TT3_Ler_atual')?['Data_Registro']), null, formatDateTime(body('TT3_Ler_atual')?['Data_Registro'], 'yyyy-MM-dd')), if(\r\n    empty(item()?['Data_Registro']),\r\n    null,\r\n    formatDateTime(\r\n        item()?['Data_Registro'],\r\n        'yyyy-MM-ddTHH:mm:ss'\r\n    )\r\n)))",
+                              "Turno_Registro": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Turno_Registro'], items('Aplicar_a_cada')?['Turno_Registro'])",
+                              "Sala_Forno": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Sala_Forno'], items('Aplicar_a_cada')?['Sala_Forno'])",
+                              "Forno": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Forno'], items('Aplicar_a_cada')?['Forno'])",
+                              "Status": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Status'], items('Aplicar_a_cada')?['Status'])",
+                              "Observacao": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Observa_x00e7__x00e3_o'], items('Aplicar_a_cada')?['Observa_x00e7__x00e3_o'])",
+                              "Tipo_Registro": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Tipo_Registro'], items('Aplicar_a_cada')?['Tipo_Registro'])",
+                              "Ocorrencia": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Descricao'], items('Aplicar_a_cada')?['Descricao'])",
+                              "Quantidade": "@if(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia'), body('TT3_Ler_atual')?['Quantidade'], if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), null, items('Aplicar_a_cada')?['Quantidade']))",
+                              "Data_Alteracao": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), if(empty(body('TT3_Ler_atual')?['Data_Alteracao']), null, formatDateTime(body('TT3_Ler_atual')?['Data_Alteracao'], 'yyyy-MM-ddTHH:mm:ss')), if(\r\n    empty(items('Aplicar_a_cada')?['Data_Alteracao']),\r\n    null,\r\n    formatDateTime(\r\n        items('Aplicar_a_cada')?['Data_Alteracao'],\r\n        'yyyy-MM-ddTHH:mm:ss'\r\n    )\r\n))",
+                              "Cancelado": "@or(coalesce(body('TT3_Ler_atual')?['Cancelado'], false), coalesce(first(body('Buscar_Atividade_SQL')?['value'])?['Cancelado'], false))",
+                              "Banho": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Banho'], items('Aplicar_a_cada')?['Banho'])",
+                              "Temperatura_C": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Temperatura_C'], items('Aplicar_a_cada')?['Temperatura_C'])",
+                              "Hora_EA": "@if(empty(if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Hora_EA'], items('Aplicar_a_cada')?['Hora_EA'])), null, concat(substring(concat(if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Hora_EA'], items('Aplicar_a_cada')?['Hora_EA']), '00:00'), 0, 5), ':00-03:00'))",
+                              "Potencia_kW": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Potencia_kW'], items('Aplicar_a_cada')?['Potencia_kW'])",
+                              "Tempo_EA_Min": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Tempo_EA_Min'], items('Aplicar_a_cada')?['Tempo_EA_Min'])",
+                              "Nota_QP": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Nota_QP'], items('Aplicar_a_cada')?['Nota_QP'])",
+                              "Data_QP": "@if(empty(if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Data_QP'], items('Aplicar_a_cada')?['Data_QP'])), null, formatDateTime(if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Data_QP'], items('Aplicar_a_cada')?['Data_QP']), 'yyyy-MM-dd'))",
+                              "Responsavel_QP": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Responsavel_QP'], items('Aplicar_a_cada')?['Responsavel_QP'])",
+                              "Alimentacao_Silos": "@if(or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia')))), body('TT3_Ler_atual')?['Alimentacao_Silos_JSON'], items('Aplicar_a_cada')?['Alimentacao_Silos_JSON'])"
+                            }
+                          }
+                        },
+                        "else": {
+                          "actions": {}
+                        },
+                        "expression": "@or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia'))))",
+                        "type": "If"
+                      }
+                    },
+                    "else": {
+                      "actions": {
+                        "Acrescentar_à_variável_de_matriz": {
+                          "type": "AppendToArrayVariable",
+                          "inputs": {
+                            "name": "Atividades_Duplicadas_SQL",
+                            "value": "@string(item()?['ID'])"
+                          }
+                        }
+                      }
+                    },
+                    "expression": {
+                      "and": [
+                        {
+                          "equals": [
+                            "@length(body('Buscar_Atividade_SQL')?['value'])",
+                            1
+                          ]
+                        }
+                      ]
+                    },
+                    "type": "If"
+                  }
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@length(body('Buscar_Atividade_SQL')?['value'])",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "type": "If"
+            },
+            "TT3_Recarregar_registro": {
+              "actions": {
+                "TT3_Ler_atual": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "dataset": "https://empresa.sharepoint.com/sites/processos",
+                      "table": "5c4bd156-bfdc-43a8-90c0-a65980a3630c",
+                      "id": "@items('Aplicar_a_cada')?['ID']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline-1",
+                      "operationId": "GetItem"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "expression": "@or(startsWith(coalesce(items('Aplicar_a_cada')?['Tipo_Registro'], ''), 'TT3_'), or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Fornos_QP'),equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'EA_Consumo'),or(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G')), equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Pendencia'))))",
+              "type": "If"
+            },
+            "TT4_Validar_silos": {
+              "actions": {
+                "TT4_Validar_tamanho_JSON": {
+                  "type": "ParseJson",
+                  "inputs": {
+                    "content": {
+                      "texto": "@body('TT3_Ler_atual')?['Alimentacao_Silos_JSON']"
+                    },
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "texto"
+                      ],
+                      "properties": {
+                        "texto": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 1000
+                        }
+                      }
+                    }
+                  }
+                },
+                "TT4_Validar_faixas_JSON": {
+                  "runAfter": {
+                    "TT4_Validar_tamanho_JSON": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "ParseJson",
+                  "inputs": {
+                    "content": "@body('TT3_Ler_atual')?['Alimentacao_Silos_JSON']",
+                    "schema": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 48,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "faixa",
+                          "status"
+                        ],
+                        "properties": {
+                          "faixa": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "OK",
+                              "NÃO OK"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "TT3_Recarregar_registro": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {}
+              },
+              "expression": "@and(equals(items('Aplicar_a_cada')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(items('Aplicar_a_cada')?['Status'], ''), 'G'))",
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Inicializar_variável_1": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Obter_itens_para_exclusao": {
+          "runAfter": {
+            "Condição_3": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://empresa.sharepoint.com/sites/processos",
+              "table": "5c4bd156-bfdc-43a8-90c0-a65980a3630c",
+              "$filter": "Data_Registro lt '@{formatDateTime(addDays(utcNow(),-7),'yyyy-MM-ddTHH:mm:ssZ')}' and Send_SQL ne null and Tipo_Registro ne 'Pendencia'\nand (Cancelado eq 0 or Send_Cancelamento_SQL ne null)"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline-1",
+              "operationId": "GetItems"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 10000
+            }
+          }
+        },
+        "For_each": {
+          "foreach": "@body('TT3_Separar_limpeza_legada')",
+          "actions": {
+            "Excluir_Item_Com_Protecao": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://empresa.sharepoint.com/sites/processos",
+                  "parameters/method": "DELETE",
+                  "parameters/uri": "@concat(\r\n    '_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(',\r\n    string(items('For_each')?['ID']),\r\n    ')'\r\n)",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "IF-MATCH": "@{items('For_each')['@odata.etag']}"
+                  }
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "TT3_Separar_limpeza_legada": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Inicializar_variável": {
+          "runAfter": {
+            "Obter_itens_enviar_sql": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Atividades_Duplicadas_SQL",
+                "type": "array",
+                "value": "@json('[]')"
+              }
+            ]
+          }
+        },
+        "Condição_2": {
+          "actions": {
+            "Avisar_duplicadas": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "emailMessage/To": "usuario4@empresa.com.br",
+                  "emailMessage/Subject": "TT Atividades: linhas duplicadas no SQL (limpeza não executada)",
+                  "emailMessage/Body": "<p>Mais de uma linha no SQL para os Id_Lista abaixo. O fluxo parou antes dos cancelamentos e da limpeza, como já fazia.</p><p>@{join(variables('Atividades_Duplicadas_SQL'), ', ')}</p><p><a href=\"@{concat('https://make.powerautomate.com workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Abrir esta execução</a></p>",
+                  "emailMessage/Importance": "High"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Terminar": {
+              "runAfter": {
+                "Avisar_duplicadas": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              }
+            },
+            "Terminar_sem_aviso": {
+              "runAfter": {
+                "Avisar_duplicadas": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "ATIVIDADES_SQL_DUPLICADAS",
+                  "message": "@concat(\r\n    'Mais de uma linha no SQL para os Id_Lista: ',\r\n    join(variables('Atividades_Duplicadas_SQL'), ', ')\r\n)"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Aplicar_a_cada": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {}
+          },
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@length(variables('Atividades_Duplicadas_SQL'))",
+                  0
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        },
+        "Inicializar_variável_1": {
+          "runAfter": {
+            "Inicializar_variável": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Cancelamentos_Pendentes_SQL",
+                "type": "array",
+                "value": "@json('[]')"
+              }
+            ]
+          }
+        },
+        "Obter_Atividades_Canceladas": {
+          "runAfter": {
+            "Condição_2": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://empresa.sharepoint.com/sites/processos",
+              "table": "5c4bd156-bfdc-43a8-90c0-a65980a3630c",
+              "$filter": "Cancelado eq 1 and Send_Cancelamento_SQL eq null",
+              "$orderby": "ID asc",
+              "$top": 250
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline-1",
+              "operationId": "GetItems"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 10000
+            }
+          }
+        },
+        "Aplicar_Cancelamentos": {
+          "foreach": "@outputs('Obter_Atividades_Canceladas')?['body/value']",
+          "actions": {
+            "TT_Tentar_cancelamento": {
+              "actions": {
+                "Buscar_Atividade_Cancelada_SQL": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "server": "default",
+                      "database": "default",
+                      "table": "[dbo].[tbAtividades]",
+                      "$filter": "@concat('Id_Lista eq ', string(items('Aplicar_Cancelamentos')?['ID']))",
+                      "$top": 2
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                      "connectionName": "shared_sql",
+                      "operationId": "GetItems_V2"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Validar_Registro_SQL_Cancelamento": {
+                  "actions": {
+                    "Atualizar_linha_(V2)": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "server": "default",
+                          "database": "default",
+                          "table": "[dbo].[tbAtividades]",
+                          "id": "@first(body('Buscar_Atividade_Cancelada_SQL')?['value'])?['ID']",
+                          "item/Cancelado": true
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                          "connectionName": "shared_sql",
+                          "operationId": "PatchItem_V2"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    },
+                    "Atualizar_item_2": {
+                      "runAfter": {
+                        "Atualizar_linha_(V2)": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "dataset": "https://empresa.sharepoint.com/sites/processos",
+                          "parameters/method": "POST",
+                          "parameters/uri": "@concat('_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(', string(items('Aplicar_Cancelamentos')?['ID']), ')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=nometadata",
+                            "Content-Type": "application/json;odata=nometadata",
+                            "X-HTTP-Method": "MERGE",
+                            "IF-MATCH": "@items('Aplicar_Cancelamentos')?['@odata.etag']"
+                          },
+                          "parameters/body": "@string(setProperty(setProperty(json('{}'), 'Cancelado', true), 'Send_Cancelamento_SQL', utcNow()))"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline-1",
+                          "operationId": "HttpRequest"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Buscar_Atividade_Cancelada_SQL": [
+                      "Succeeded"
+                    ]
+                  },
+                  "else": {
+                    "actions": {
+                      "Acrescentar_à_variável_de_matriz_1": {
+                        "type": "AppendToArrayVariable",
+                        "inputs": {
+                          "name": "Cancelamentos_Pendentes_SQL",
+                          "value": "@concat(\r\n    'Id_Lista=',\r\n    string(items('Aplicar_Cancelamentos')?['ID']),\r\n    '; linhas encontradas no SQL=',\r\n    string(length(body('Buscar_Atividade_Cancelada_SQL')?['value']))\r\n)"
+                        }
+                      }
+                    }
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@length(body('Buscar_Atividade_Cancelada_SQL')?['value'])",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  "type": "If"
+                }
+              },
+              "type": "Scope"
+            },
+            "TT_Registrar_falha_cancelamento": {
+              "runAfter": {
+                "TT_Tentar_cancelamento": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "Cancelamentos_Pendentes_SQL",
+                "value": "@concat('Id_Lista=', string(items('Aplicar_Cancelamentos')?['ID']), '; falha ao cancelar: ', string(result('TT_Tentar_cancelamento')))"
+              }
+            },
+            "TT_Finalizar_item_cancelamento": {
+              "runAfter": {
+                "TT_Registrar_falha_cancelamento": [
+                  "Succeeded",
+                  "Skipped"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@items('Aplicar_Cancelamentos')?['ID']"
+            }
+          },
+          "runAfter": {
+            "Obter_Atividades_Canceladas": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Condição_3": {
+          "actions": {
+            "Avisar_cancelamentos": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "emailMessage/To": "usuario4@empresa.com.br",
+                  "emailMessage/Subject": "TT Atividades: cancelamentos pendentes no SQL (limpeza não executada)",
+                  "emailMessage/Body": "<p>Cancelamentos não confirmados no SQL. O fluxo parou antes da limpeza, como já fazia.</p><p>@{join(variables('Cancelamentos_Pendentes_SQL'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Abrir esta execução</a></p>",
+                  "emailMessage/Importance": "High"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Terminar_1": {
+              "runAfter": {
+                "Avisar_cancelamentos": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              }
+            },
+            "Terminar_1_sem_aviso": {
+              "runAfter": {
+                "Avisar_cancelamentos": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "Cancelamentos_Pendentes_SQL",
+                  "message": "@join(variables('Cancelamentos_Pendentes_SQL'), ' | ')"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Aplicar_Cancelamentos": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {}
+          },
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@length(variables('Cancelamentos_Pendentes_SQL'))",
+                  0
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        },
+        "TT3_Separar_limpeza_legada": {
+          "runAfter": {
+            "Obter_itens_para_exclusao": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Obter_itens_para_exclusao')?['body/value']",
+            "where": "@not(or(startsWith(coalesce(item()?['Tipo_Registro'], ''), 'TT3_'), or(equals(item()?['Tipo_Registro'], 'Fornos_QP'),equals(item()?['Tipo_Registro'], 'EA_Consumo'),or(equals(item()?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(item()?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(item()?['Status'], ''), 'G'))))))"
+          }
+        },
+        "TT3_Separar_limpeza_agrupada": {
+          "runAfter": {
+            "For_each": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Obter_itens_para_exclusao')?['body/value']",
+            "where": "@or(startsWith(coalesce(item()?['Tipo_Registro'], ''), 'TT3_'), or(equals(item()?['Tipo_Registro'], 'Fornos_QP'),equals(item()?['Tipo_Registro'], 'EA_Consumo'),or(equals(item()?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(item()?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(item()?['Status'], ''), 'G')))))"
+          }
+        },
+        "TT3_Selecionar_grupos_limpeza": {
+          "runAfter": {
+            "TT3_Separar_limpeza_agrupada": [
+              "Succeeded"
+            ]
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@body('TT3_Separar_limpeza_agrupada')",
+            "select": {
+              "Grupo": "@item()?['Descricao']"
+            }
+          }
+        },
+        "TT3_Grupos_unicos_limpeza": {
+          "runAfter": {
+            "TT3_Selecionar_grupos_limpeza": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@union(body('TT3_Selecionar_grupos_limpeza'), body('TT3_Selecionar_grupos_limpeza'))"
+        },
+        "TT3_Limpar_grupos": {
+          "foreach": "@outputs('TT3_Grupos_unicos_limpeza')",
+          "actions": {
+            "TT3_Identificador_de_limpeza_valido": {
+              "actions": {
+                "TT3_Tentar_limpeza": {
+                  "actions": {
+                    "TT3_Zerar_controle_limpeza": {
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "TT3_Limpeza_segura",
+                        "value": true
+                      }
+                    },
+                    "TT3_Ler_grupo_SharePoint": {
+                      "runAfter": {
+                        "TT3_Zerar_controle_limpeza": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "dataset": "https://empresa.sharepoint.com/sites/processos",
+                          "table": "5c4bd156-bfdc-43a8-90c0-a65980a3630c",
+                          "$filter": "@concat('Descricao eq ''', replace(string(items('TT3_Limpar_grupos')?['Grupo']), '''', ''''''), '''')"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline-1",
+                          "operationId": "GetItems"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runtimeConfiguration": {
+                        "paginationPolicy": {
+                          "minimumItemCount": 10000
+                        }
+                      }
+                    },
+                    "TT3_Ler_grupo_SQL": {
+                      "runAfter": {
+                        "TT3_Ler_grupo_SharePoint": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "server": "default",
+                          "database": "default",
+                          "table": "[dbo].[tbAtividades]",
+                          "$filter": "@concat('Ocorrencia eq ''', replace(string(items('TT3_Limpar_grupos')?['Grupo']), '''', ''''''), '''')"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                          "connectionName": "shared_sql",
+                          "operationId": "GetItems_V2"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runtimeConfiguration": {
+                        "paginationPolicy": {
+                          "minimumItemCount": 10000
+                        }
+                      }
+                    },
+                    "TT3_Localizar_cabecalho_SQL": {
+                      "runAfter": {
+                        "TT3_Ler_grupo_SQL": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Query",
+                      "inputs": {
+                        "from": "@outputs('TT3_Ler_grupo_SQL')?['body/value']",
+                        "where": "@or(equals(item()?['Tipo_Registro'], 'Fornos_QP'),equals(item()?['Tipo_Registro'], 'EA_Consumo'),or(equals(item()?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(item()?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(item()?['Status'], ''), 'G'))))"
+                      }
+                    },
+                    "TT3_Guardar_cabecalho_SQL": {
+                      "runAfter": {
+                        "TT3_Localizar_cabecalho_SQL": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "TT3_Cabecalho_SQL",
+                        "value": "@body('TT3_Localizar_cabecalho_SQL')"
+                      }
+                    },
+                    "TT3_Cabecalho_SQL_unico": {
+                      "actions": {
+                        "TT3_SQL_cancelado_ou_confirmado": {
+                          "actions": {
+                            "TT3_Conferir_campos_SQL": {
+                              "foreach": "@if(or(and(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'Medicao_Excecao'), and(not(equals(first(variables('TT3_Cabecalho_SQL'))?['Banho'], null)),not(equals(first(variables('TT3_Cabecalho_SQL'))?['Temperatura_C'], null)))),and(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'EA_Consumo'), and(not(empty(first(variables('TT3_Cabecalho_SQL'))?['Hora_EA'])),not(equals(first(variables('TT3_Cabecalho_SQL'))?['Potencia_kW'], null)),not(equals(first(variables('TT3_Cabecalho_SQL'))?['Tempo_EA_Min'], null)))),and(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'Fornos_QP'), and(not(empty(first(variables('TT3_Cabecalho_SQL'))?['Nota_QP'])),not(empty(first(variables('TT3_Cabecalho_SQL'))?['Data_QP'])),not(empty(first(variables('TT3_Cabecalho_SQL'))?['Responsavel_QP'])))),and(and(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(first(variables('TT3_Cabecalho_SQL'))?['Status'], ''), 'G')), and(not(empty(first(variables('TT3_Cabecalho_SQL'))?['Alimentacao_Silos'])), lessOrEquals(length(coalesce(first(variables('TT3_Cabecalho_SQL'))?['Alimentacao_Silos'], '')), 1000)))), json('[]'), if(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'Medicao_Excecao'), createArray('TT3_MB_', 'TT3_MT_'), if(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'EA_Consumo'), createArray('TT3_EH_', 'TT3_EC_', 'TT3_ET_'), createArray('TT3_QN_', 'TT3_QD_', 'TT3_QR_'))))",
+                              "actions": {
+                                "TT3_SQL_campo_da_revisao": {
+                                  "type": "Query",
+                                  "inputs": {
+                                    "from": "@outputs('TT3_Ler_grupo_SQL')?['body/value']",
+                                    "where": "@and(equals(item()?['Tipo_Registro'], concat(items('TT3_Conferir_campos_SQL'), substring(concat(coalesce(first(variables('TT3_Cabecalho_SQL'))?['Status'], ''), '0000000'), 1, 6))), or(equals(first(variables('TT3_Cabecalho_SQL'))?['Cancelado'], true), not(equals(item()?['Cancelado'], true))))"
+                                  }
+                                },
+                                "TT3_Campo_SQL_unico": {
+                                  "actions": {},
+                                  "runAfter": {
+                                    "TT3_SQL_campo_da_revisao": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "else": {
+                                    "actions": {
+                                      "TT3_Bloquear_campo_SQL_incompleto": {
+                                        "type": "SetVariable",
+                                        "inputs": {
+                                          "name": "TT3_Limpeza_segura",
+                                          "value": false
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "expression": "@or(equals(first(variables('TT3_Cabecalho_SQL'))?['Cancelado'], true), equals(length(body('TT3_SQL_campo_da_revisao')), 1))",
+                                  "type": "If"
+                                }
+                              },
+                              "runAfter": {
+                                "TT4_Conferencia_colunas": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "Foreach",
+                              "runtimeConfiguration": {
+                                "concurrency": {
+                                  "repetitions": 1
+                                }
+                              }
+                            },
+                            "TT4_Conferencia_colunas": {
+                              "actions": {},
+                              "else": {
+                                "actions": {
+                                  "TT4_Bloquear_colunas_incompletas": {
+                                    "type": "SetVariable",
+                                    "inputs": {
+                                      "name": "TT3_Limpeza_segura",
+                                      "value": false
+                                    }
+                                  }
+                                }
+                              },
+                              "expression": "@or(not(or(not(equals(first(variables('TT3_Cabecalho_SQL'))?['Banho'], null)),not(equals(first(variables('TT3_Cabecalho_SQL'))?['Temperatura_C'], null)),not(empty(first(variables('TT3_Cabecalho_SQL'))?['Hora_EA'])),not(equals(first(variables('TT3_Cabecalho_SQL'))?['Potencia_kW'], null)),not(equals(first(variables('TT3_Cabecalho_SQL'))?['Tempo_EA_Min'], null)),not(empty(first(variables('TT3_Cabecalho_SQL'))?['Nota_QP'])),not(empty(first(variables('TT3_Cabecalho_SQL'))?['Data_QP'])),not(empty(first(variables('TT3_Cabecalho_SQL'))?['Responsavel_QP'])),not(empty(first(variables('TT3_Cabecalho_SQL'))?['Alimentacao_Silos'])))), or(and(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'Medicao_Excecao'), and(not(equals(first(variables('TT3_Cabecalho_SQL'))?['Banho'], null)),not(equals(first(variables('TT3_Cabecalho_SQL'))?['Temperatura_C'], null)))),and(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'EA_Consumo'), and(not(empty(first(variables('TT3_Cabecalho_SQL'))?['Hora_EA'])),not(equals(first(variables('TT3_Cabecalho_SQL'))?['Potencia_kW'], null)),not(equals(first(variables('TT3_Cabecalho_SQL'))?['Tempo_EA_Min'], null)))),and(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'Fornos_QP'), and(not(empty(first(variables('TT3_Cabecalho_SQL'))?['Nota_QP'])),not(empty(first(variables('TT3_Cabecalho_SQL'))?['Data_QP'])),not(empty(first(variables('TT3_Cabecalho_SQL'))?['Responsavel_QP'])))),and(and(equals(first(variables('TT3_Cabecalho_SQL'))?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(first(variables('TT3_Cabecalho_SQL'))?['Status'], ''), 'G')), and(not(empty(first(variables('TT3_Cabecalho_SQL'))?['Alimentacao_Silos'])), lessOrEquals(length(coalesce(first(variables('TT3_Cabecalho_SQL'))?['Alimentacao_Silos'], '')), 1000)))))",
+                              "type": "If"
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "TT3_Bloquear_SQL_pendente": {
+                                "type": "SetVariable",
+                                "inputs": {
+                                  "name": "TT3_Limpeza_segura",
+                                  "value": false
+                                }
+                              }
+                            }
+                          },
+                          "expression": "@and(or(equals(first(variables('TT3_Cabecalho_SQL'))?['Cancelado'], true), and(equals(length(coalesce(first(variables('TT3_Cabecalho_SQL'))?['Status'], '')), 7), startsWith(coalesce(first(variables('TT3_Cabecalho_SQL'))?['Status'], ''), 'G'), isInt(substring(concat(coalesce(first(variables('TT3_Cabecalho_SQL'))?['Status'], ''), '0000000'), 1, 6)))), or(not(equals(first(union(variables('TT3_Cabecalho_SQL'), array(json('{}'))))?['Tipo_Registro'], 'Fornos_QP')), equals(first(union(variables('TT3_Cabecalho_SQL'), array(json('{}'))))?['Cancelado'], true), and(greater(length(body('QP_Conclusoes_SQL')), 0), empty(body('QP_Conclusoes_recentes_SQL')))))",
+                          "type": "If"
+                        }
+                      },
+                      "runAfter": {
+                        "QP_Conclusoes_recentes_SQL": [
+                          "Succeeded"
+                        ]
+                      },
+                      "else": {
+                        "actions": {
+                          "TT3_Bloquear_SQL_duplicado": {
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "TT3_Limpeza_segura",
+                              "value": false
+                            }
+                          }
+                        }
+                      },
+                      "expression": "@equals(length(variables('TT3_Cabecalho_SQL')), 1)",
+                      "type": "If"
+                    },
+                    "TT3_Conferir_partes_arquivadas": {
+                      "foreach": "@outputs('TT3_Ler_grupo_SharePoint')?['body/value']",
+                      "actions": {
+                        "TT3_Localizar_copia_SQL": {
+                          "type": "Query",
+                          "inputs": {
+                            "from": "@outputs('TT3_Ler_grupo_SQL')?['body/value']",
+                            "where": "@equals(int(item()?['Id_Lista']), int(items('TT3_Conferir_partes_arquivadas')?['ID']))"
+                          }
+                        },
+                        "TT3_Copia_e_metadados_conferem": {
+                          "actions": {},
+                          "runAfter": {
+                            "TT3_Localizar_copia_SQL": [
+                              "Succeeded"
+                            ]
+                          },
+                          "else": {
+                            "actions": {
+                              "TT3_Bloquear_limpeza": {
+                                "type": "SetVariable",
+                                "inputs": {
+                                  "name": "TT3_Limpeza_segura",
+                                  "value": false
+                                }
+                              }
+                            }
+                          },
+                          "expression": "@and(and(equals(length(body('TT3_Localizar_copia_SQL')), 1),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Usuario'], ''), coalesce(items('TT3_Conferir_partes_arquivadas')?['Usuario'], '')),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Turno_Registro'], ''), coalesce(items('TT3_Conferir_partes_arquivadas')?['Turno_Registro'], '')),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Sala_Forno'], ''), coalesce(items('TT3_Conferir_partes_arquivadas')?['Sala_Forno'], '')),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Forno'], ''), coalesce(items('TT3_Conferir_partes_arquivadas')?['Forno'], '')),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Tipo_Registro'], ''), coalesce(items('TT3_Conferir_partes_arquivadas')?['Tipo_Registro'], '')),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Status'], ''), coalesce(items('TT3_Conferir_partes_arquivadas')?['Status'], '')),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Ocorrencia'], ''), coalesce(items('TT3_Conferir_partes_arquivadas')?['Descricao'], '')),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Observacao'], ''), coalesce(items('TT3_Conferir_partes_arquivadas')?['Observa_x00e7__x00e3_o'], '')),equals(if(empty(first(body('TT3_Localizar_copia_SQL'))?['Data_Registro']), '', formatDateTime(first(body('TT3_Localizar_copia_SQL'))?['Data_Registro'], 'yyyy-MM-dd')), if(empty(items('TT3_Conferir_partes_arquivadas')?['Data_Registro']), '', formatDateTime(items('TT3_Conferir_partes_arquivadas')?['Data_Registro'], 'yyyy-MM-dd'))),equals(if(empty(first(body('TT3_Localizar_copia_SQL'))?['Data_Alteracao']), '', formatDateTime(first(body('TT3_Localizar_copia_SQL'))?['Data_Alteracao'], 'yyyy-MM-ddTHH:mm:ss')), if(empty(items('TT3_Conferir_partes_arquivadas')?['Data_Alteracao']), '', formatDateTime(items('TT3_Conferir_partes_arquivadas')?['Data_Alteracao'], 'yyyy-MM-ddTHH:mm:ss'))),empty(first(body('TT3_Localizar_copia_SQL'))?['Quantidade']),empty(items('TT3_Conferir_partes_arquivadas')?['Quantidade']),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Cancelado'], false), coalesce(items('TT3_Conferir_partes_arquivadas')?['Cancelado'], false)),not(empty(items('TT3_Conferir_partes_arquivadas')?['Send_SQL'])),or(not(equals(items('TT3_Conferir_partes_arquivadas')?['Cancelado'], true)), not(empty(items('TT3_Conferir_partes_arquivadas')?['Send_Cancelamento_SQL']))),less(coalesce(items('TT3_Conferir_partes_arquivadas')?['Data_Registro'], '9999-12-31'), addDays(utcNow(), -7)),not(empty(items('TT3_Conferir_partes_arquivadas')?['@odata.etag'])),or(not(empty(variables('TT3_Cabecalho_SQL'))), false)),and(equals(equals(first(body('TT3_Localizar_copia_SQL'))?['Banho'],null),equals(items('TT3_Conferir_partes_arquivadas')?['Banho'],null)),equals(float(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Banho'],0)),float(coalesce(items('TT3_Conferir_partes_arquivadas')?['Banho'],0)))),and(equals(equals(first(body('TT3_Localizar_copia_SQL'))?['Temperatura_C'],null),equals(items('TT3_Conferir_partes_arquivadas')?['Temperatura_C'],null)),equals(float(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Temperatura_C'],0)),float(coalesce(items('TT3_Conferir_partes_arquivadas')?['Temperatura_C'],0)))),or(equals(if(empty(first(body('TT3_Localizar_copia_SQL'))?['Hora_EA']),'',substring(concat(first(body('TT3_Localizar_copia_SQL'))?['Hora_EA'],'00:00'),0,5)),if(empty(items('TT3_Conferir_partes_arquivadas')?['Hora_EA']),'',substring(concat(items('TT3_Conferir_partes_arquivadas')?['Hora_EA'],'00:00'),0,5))), and(not(empty(first(body('TT3_Localizar_copia_SQL'))?['Hora_EA'])), not(empty(items('TT3_Conferir_partes_arquivadas')?['Hora_EA'])), equals(string(first(body('TT3_Localizar_copia_SQL'))?['Hora_EA']), if(and(equals(int(trim(first(split(string(items('TT3_Conferir_partes_arquivadas')?['Hora_EA']), ':')))), 0), equals(int(trim(coalesce(first(skip(split(string(items('TT3_Conferir_partes_arquivadas')?['Hora_EA']), ':'), 1)), '0'))), 0)), 'PT0S', concat('PT', if(greater(int(trim(first(split(string(items('TT3_Conferir_partes_arquivadas')?['Hora_EA']), ':')))), 0), concat(string(int(trim(first(split(string(items('TT3_Conferir_partes_arquivadas')?['Hora_EA']), ':'))))), 'H'), ''), if(greater(int(trim(coalesce(first(skip(split(string(items('TT3_Conferir_partes_arquivadas')?['Hora_EA']), ':'), 1)), '0'))), 0), concat(string(int(trim(coalesce(first(skip(split(string(items('TT3_Conferir_partes_arquivadas')?['Hora_EA']), ':'), 1)), '0')))), 'M'), '')))))),and(equals(equals(first(body('TT3_Localizar_copia_SQL'))?['Potencia_kW'],null),equals(items('TT3_Conferir_partes_arquivadas')?['Potencia_kW'],null)),equals(float(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Potencia_kW'],0)),float(coalesce(items('TT3_Conferir_partes_arquivadas')?['Potencia_kW'],0)))),and(equals(equals(first(body('TT3_Localizar_copia_SQL'))?['Tempo_EA_Min'],null),equals(items('TT3_Conferir_partes_arquivadas')?['Tempo_EA_Min'],null)),equals(float(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Tempo_EA_Min'],0)),float(coalesce(items('TT3_Conferir_partes_arquivadas')?['Tempo_EA_Min'],0)))),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Nota_QP'],''),coalesce(items('TT3_Conferir_partes_arquivadas')?['Nota_QP'],'')),equals(if(empty(first(body('TT3_Localizar_copia_SQL'))?['Data_QP']),'',formatDateTime(first(body('TT3_Localizar_copia_SQL'))?['Data_QP'],'yyyy-MM-dd')),if(empty(items('TT3_Conferir_partes_arquivadas')?['Data_QP']),'',formatDateTime(items('TT3_Conferir_partes_arquivadas')?['Data_QP'],'yyyy-MM-dd'))),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Responsavel_QP'],''),coalesce(items('TT3_Conferir_partes_arquivadas')?['Responsavel_QP'],'')),equals(coalesce(first(body('TT3_Localizar_copia_SQL'))?['Alimentacao_Silos'],''),coalesce(items('TT3_Conferir_partes_arquivadas')?['Alimentacao_Silos_JSON'],'')))",
+                          "type": "If"
+                        }
+                      },
+                      "runAfter": {
+                        "TT3_Cabecalho_SQL_unico": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Foreach",
+                      "runtimeConfiguration": {
+                        "concurrency": {
+                          "repetitions": 1
+                        }
+                      }
+                    },
+                    "TT3_Limpeza_autorizada": {
+                      "actions": {
+                        "TT3_Separar_cabecalhos_SP": {
+                          "type": "Query",
+                          "inputs": {
+                            "from": "@outputs('TT3_Ler_grupo_SharePoint')?['body/value']",
+                            "where": "@or(equals(item()?['Tipo_Registro'], 'Fornos_QP'),equals(item()?['Tipo_Registro'], 'EA_Consumo'),or(equals(item()?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(item()?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(item()?['Status'], ''), 'G'))))"
+                          }
+                        },
+                        "TT3_Excluir_cabecalhos_SP": {
+                          "foreach": "@body('TT3_Separar_cabecalhos_SP')",
+                          "actions": {
+                            "TT3_Excluir_cabecalho_com_ETag": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "parameters": {
+                                  "dataset": "https://empresa.sharepoint.com/sites/processos",
+                                  "parameters/method": "DELETE",
+                                  "parameters/uri": "@concat('_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(', string(items('TT3_Excluir_cabecalhos_SP')?['ID']), ')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=nometadata",
+                                    "IF-MATCH": "@items('TT3_Excluir_cabecalhos_SP')?['@odata.etag']"
+                                  }
+                                },
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline-1",
+                                  "operationId": "HttpRequest"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "TT3_Separar_cabecalhos_SP": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "Foreach",
+                          "runtimeConfiguration": {
+                            "concurrency": {
+                              "repetitions": 1
+                            }
+                          }
+                        },
+                        "TT3_Separar_campos_SP": {
+                          "runAfter": {
+                            "TT3_Excluir_cabecalhos_SP": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "Query",
+                          "inputs": {
+                            "from": "@outputs('TT3_Ler_grupo_SharePoint')?['body/value']",
+                            "where": "@startsWith(coalesce(item()?['Tipo_Registro'], ''), 'TT3_')"
+                          }
+                        },
+                        "TT3_Excluir_campos_SP": {
+                          "foreach": "@body('TT3_Separar_campos_SP')",
+                          "actions": {
+                            "TT3_Excluir_campo_com_ETag": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "parameters": {
+                                  "dataset": "https://empresa.sharepoint.com/sites/processos",
+                                  "parameters/method": "DELETE",
+                                  "parameters/uri": "@concat('_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(', string(items('TT3_Excluir_campos_SP')?['ID']), ')')",
+                                  "parameters/headers": {
+                                    "Accept": "application/json;odata=nometadata",
+                                    "IF-MATCH": "@items('TT3_Excluir_campos_SP')?['@odata.etag']"
+                                  }
+                                },
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline-1",
+                                  "operationId": "HttpRequest"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "TT3_Separar_campos_SP": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "Foreach",
+                          "runtimeConfiguration": {
+                            "concurrency": {
+                              "repetitions": 1
+                            }
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "TT3_Conferir_partes_arquivadas": [
+                          "Succeeded"
+                        ]
+                      },
+                      "else": {
+                        "actions": {
+                          "TT3_Registrar_limpeza_retida": {
+                            "actions": {},
+                            "else": {
+                              "actions": {
+                                "TT3_Registrar_retencao_inconsistente": {
+                                  "type": "AppendToArrayVariable",
+                                  "inputs": {
+                                    "name": "TT3_Pendencias",
+                                    "value": "@concat('Grupo ', items('TT3_Limpar_grupos')?['Grupo'], ': limpeza retida porque a cópia SQL ou a sincronização não confere. Nenhuma linha desse grupo foi apagada.')"
+                                  }
+                                }
+                              }
+                            },
+                            "expression": "@if(equals(length(variables('TT3_Cabecalho_SQL')), 1), and(equals(first(union(variables('TT3_Cabecalho_SQL'), array(json('{}'))))?['Tipo_Registro'], 'Fornos_QP'), not(equals(first(union(variables('TT3_Cabecalho_SQL'), array(json('{}'))))?['Cancelado'], true)), startsWith(coalesce(first(union(variables('TT3_Cabecalho_SQL'), array(json('{}'))))?['Status'], ''), 'G'), or(empty(body('QP_Conclusoes_SQL')), not(empty(body('QP_Conclusoes_recentes_SQL'))))), false)",
+                            "type": "If"
+                          }
+                        }
+                      },
+                      "expression": "@and(variables('TT3_Limpeza_segura'), less(length(outputs('TT3_Ler_grupo_SQL')?['body/value']), 10000), less(length(outputs('TT3_Ler_grupo_SharePoint')?['body/value']), 10000))",
+                      "type": "If"
+                    },
+                    "QP_Conclusoes_SQL": {
+                      "runAfter": {
+                        "TT3_Guardar_cabecalho_SQL": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Query",
+                      "inputs": {
+                        "from": "@outputs('TT3_Ler_grupo_SQL')?['body/value']",
+                        "where": "@and(equals(item()?['Tipo_Registro'], concat('TT3_QS_', substring(concat(coalesce(first(union(variables('TT3_Cabecalho_SQL'), array(json('{}'))))?['Status'], ''), '0000000'), 1, 6))), equals(item()?['Status'], 'OK'), not(equals(item()?['Cancelado'], true)), equals(item()?['Ocorrencia'], first(union(variables('TT3_Cabecalho_SQL'), array(json('{}'))))?['Ocorrencia']), equals(item()?['Sala_Forno'], first(union(variables('TT3_Cabecalho_SQL'), array(json('{}'))))?['Sala_Forno']), equals(item()?['Forno'], first(union(variables('TT3_Cabecalho_SQL'), array(json('{}'))))?['Forno']), not(empty(item()?['Usuario'])), not(empty(item()?['Data_Alteracao'])), contains(createArray('22x06', '06x14', '14x22'), item()?['Turno_Registro']))"
+                      }
+                    },
+                    "QP_Conclusoes_recentes_SQL": {
+                      "runAfter": {
+                        "QP_Conclusoes_SQL": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Query",
+                      "inputs": {
+                        "from": "@body('QP_Conclusoes_SQL')",
+                        "where": "@greater(ticks(addToTime(item()?['Data_Alteracao'], 1, 'Month')), ticks(utcNow()))"
+                      }
+                    }
+                  },
+                  "type": "Scope"
+                },
+                "TT3_Registrar_falha_limpeza": {
+                  "runAfter": {
+                    "TT3_Tentar_limpeza": [
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "TT3_Pendencias",
+                    "value": "@concat('Grupo ', items('TT3_Limpar_grupos')?['Grupo'], ': limpeza não concluída; confira TT3_Tentar_limpeza. As cópias SQL foram preservadas.')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "expression": "@equals(length(coalesce(items('TT3_Limpar_grupos')?['Grupo'], '')), 36)",
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "TT3_Grupos_unicos_limpeza": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "TT3_RESUMO": {
+          "runAfter": {
+            "TT5_Pendencias_um_mes": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ],
+            "TT5_Falha_consulta_pendencias": [
+              "Succeeded",
+              "Skipped"
+            ]
+          },
+          "type": "Compose",
+          "inputs": {
+            "Pendencias": "@variables('TT3_Pendencias')",
+            "Escopo": "JSON de silos limitado a 1.000 caracteres. Pendências e QPs concluídas saem somente da lista após um mês de calendário da conclusão, com cópia SQL conferida. SQL preservado."
+          }
+        },
+        "TT3_Sinalizar_pendencias": {
+          "actions": {
+            "TT3_Avisar_pendencias": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "emailMessage/To": "usuario4@empresa.com.br",
+                  "emailMessage/Subject": "TT Atividades: limpeza retida em @{length(variables('TT3_Pendencias'))} grupo(s)",
+                  "emailMessage/Body": "<p>O fluxo terminou o envio e a limpeza normal, mas reteve grupos porque a cópia SQL não conferiu. Nada desses grupos foi apagado.</p><p>@{join(variables('TT3_Pendencias'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Abrir esta execução</a></p>",
+                  "emailMessage/Importance": "High"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "TT3_Encerrar_com_pendencias": {
+              "runAfter": {
+                "TT3_Avisar_pendencias": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              }
+            },
+            "TT3_Encerrar_com_pendencias_sem_aviso": {
+              "runAfter": {
+                "TT3_Avisar_pendencias": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "TT3_SINCRONIZACAO_PENDENTE",
+                  "message": "Confira TT3_RESUMO. Registros agrupados foram preservados para corrigir ou tentar novamente."
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "TT3_RESUMO": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {}
+          },
+          "expression": "@greater(length(variables('TT3_Pendencias')), 0)",
+          "type": "If"
+        },
+        "TT5_Conferir_colunas_SQL": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "server": "default",
+              "database": "default",
+              "table": "[dbo].[tbAtividades]",
+              "$top": 1,
+              "$select": "ID,Id_Lista,Banho,Temperatura_C,Hora_EA,Potencia_kW,Tempo_EA_Min,Nota_QP,Data_QP,Responsavel_QP,Alimentacao_Silos"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+              "connectionName": "shared_sql",
+              "operationId": "GetItems_V2"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "TT5_Falha_esquema_SQL": {
+          "runAfter": {
+            "TT5_Conferir_colunas_SQL": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "code": "SQL_SCHEMA_INCOMPATIVEL",
+              "message": "A conexão SQL não conseguiu ler as nove colunas de dbo.tbAtividades. Confira banco, nomes e atualização do esquema da conexão. Nenhuma gravação ou limpeza desta execução foi iniciada."
+            }
+          }
+        },
+        "TT5_Pendencias_um_mes": {
+          "actions": {
+            "TT5_Obter_pendencias_concluidas": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://empresa.sharepoint.com/sites/processos",
+                  "table": "5c4bd156-bfdc-43a8-90c0-a65980a3630c",
+                  "$filter": "Tipo_Registro eq 'Pendencia' and Status eq 'OK' and Cancelado eq 0 and Data_Alteracao ne null and Data_Alteracao le '@{formatDateTime(addDays(utcNow(),-28),'yyyy-MM-ddTHH:mm:ssZ')}'"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline-1",
+                  "operationId": "GetItems"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 10000
+                }
+              }
+            },
+            "TT5_Limpar_pendencias": {
+              "foreach": "@body('TT5_Obter_pendencias_concluidas')?['value']",
+              "actions": {
+                "TT5_Tentar_pendencia": {
+                  "actions": {
+                    "TT5_Pendencia_atual": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "dataset": "https://empresa.sharepoint.com/sites/processos",
+                          "table": "5c4bd156-bfdc-43a8-90c0-a65980a3630c",
+                          "id": "@items('TT5_Limpar_pendencias')?['ID']"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline-1",
+                          "operationId": "GetItem"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    },
+                    "TT5_Pendencia_com_um_mes": {
+                      "actions": {
+                        "TT5_SQL_localizar": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "parameters": {
+                              "server": "default",
+                              "database": "default",
+                              "table": "[dbo].[tbAtividades]",
+                              "$filter": "@concat('Id_Lista eq ', string(body('TT5_Pendencia_atual')?['ID']))",
+                              "$top": 2
+                            },
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                              "connectionName": "shared_sql",
+                              "operationId": "GetItems_V2"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          }
+                        },
+                        "TT5_SQL_sem_conflito": {
+                          "actions": {
+                            "TT5_Arquivar_ou_atualizar": {
+                              "actions": {
+                                "TT5_Dados_pendencia_nova": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "Dt_Insert": "@utcNow()",
+                                    "Id_Lista": "@body('TT5_Pendencia_atual')?['ID']",
+                                    "Send_SQL": "@convertFromUtc(utcNow(), 'E. South America Standard Time', 'yyyy-MM-ddTHH:mm:ss')",
+                                    "Usuario": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Usuario'], body('TT5_Pendencia_atual')?['Usuario'])",
+                                    "Data_Registro": "@if(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia'), if(empty(body('TT5_Pendencia_atual')?['Data_Registro']), null, formatDateTime(body('TT5_Pendencia_atual')?['Data_Registro'], 'yyyy-MM-ddTHH:mm:ss')), if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), if(empty(body('TT5_Pendencia_atual')?['Data_Registro']), null, formatDateTime(body('TT5_Pendencia_atual')?['Data_Registro'], 'yyyy-MM-dd')), if(\r\n    empty(body('TT5_Pendencia_atual')?['Data_Registro']),\r\n    null,\r\n    formatDateTime(\r\n        body('TT5_Pendencia_atual')?['Data_Registro'],\r\n        'yyyy-MM-ddTHH:mm:ss'\r\n    )\r\n)))",
+                                    "Turno_Registro": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Turno_Registro'], body('TT5_Pendencia_atual')?['Turno_Registro'])",
+                                    "Sala_Forno": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Sala_Forno'], body('TT5_Pendencia_atual')?['Sala_Forno'])",
+                                    "Forno": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Forno'], body('TT5_Pendencia_atual')?['Forno'])",
+                                    "Status": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Status'], body('TT5_Pendencia_atual')?['Status'])",
+                                    "Observacao": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Observa_x00e7__x00e3_o'], body('TT5_Pendencia_atual')?['Observa_x00e7__x00e3_o'])",
+                                    "Tipo_Registro": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Tipo_Registro'], body('TT5_Pendencia_atual')?['Tipo_Registro'])",
+                                    "Ocorrencia": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Descricao'], body('TT5_Pendencia_atual')?['Descricao'])",
+                                    "Quantidade": "@if(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia'), body('TT5_Pendencia_atual')?['Quantidade'], if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), null, body('TT5_Pendencia_atual')?['Quantidade']))",
+                                    "Data_Alteracao": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), if(empty(body('TT5_Pendencia_atual')?['Data_Alteracao']), null, formatDateTime(body('TT5_Pendencia_atual')?['Data_Alteracao'], 'yyyy-MM-ddTHH:mm:ss')), if(\r\n    empty(body('TT5_Pendencia_atual')?['Data_Alteracao']),\r\n    null,\r\n    formatDateTime(\r\n        body('TT5_Pendencia_atual')?['Data_Alteracao'],\r\n        'yyyy-MM-ddTHH:mm:ss'\r\n    )\r\n))",
+                                    "Cancelado": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), coalesce(body('TT5_Pendencia_atual')?['Cancelado'], false), coalesce(body('TT5_Pendencia_atual')?['Cancelado'], false))",
+                                    "Banho": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Banho'], body('TT5_Pendencia_atual')?['Banho'])",
+                                    "Temperatura_C": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Temperatura_C'], body('TT5_Pendencia_atual')?['Temperatura_C'])",
+                                    "Hora_EA": "@if(empty(if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Hora_EA'], body('TT5_Pendencia_atual')?['Hora_EA'])), null, concat(substring(concat(if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Hora_EA'], body('TT5_Pendencia_atual')?['Hora_EA']), '00:00'), 0, 5), ':00-03:00'))",
+                                    "Potencia_kW": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Potencia_kW'], body('TT5_Pendencia_atual')?['Potencia_kW'])",
+                                    "Tempo_EA_Min": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Tempo_EA_Min'], body('TT5_Pendencia_atual')?['Tempo_EA_Min'])",
+                                    "Nota_QP": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Nota_QP'], body('TT5_Pendencia_atual')?['Nota_QP'])",
+                                    "Data_QP": "@if(empty(if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Data_QP'], body('TT5_Pendencia_atual')?['Data_QP'])), null, formatDateTime(if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Data_QP'], body('TT5_Pendencia_atual')?['Data_QP']), 'yyyy-MM-dd'))",
+                                    "Responsavel_QP": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Responsavel_QP'], body('TT5_Pendencia_atual')?['Responsavel_QP'])",
+                                    "Alimentacao_Silos": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Alimentacao_Silos_JSON'], body('TT5_Pendencia_atual')?['Alimentacao_Silos_JSON'])"
+                                  }
+                                },
+                                "TT5_Arquivar_pendencia": {
+                                  "runAfter": {
+                                    "TT5_Dados_pendencia_nova": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "parameters": {
+                                      "server": "default",
+                                      "database": "default",
+                                      "table": "[dbo].[tbAtividades]",
+                                      "item": "@outputs('TT5_Dados_pendencia_nova')"
+                                    },
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                                      "connectionName": "shared_sql",
+                                      "operationId": "PostItem_V2"
+                                    },
+                                    "authentication": "@parameters('$authentication')"
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "TT5_Dados_pendencia_atualizada": {
+                                    "type": "Compose",
+                                    "inputs": {
+                                      "Id_Lista": "@body('TT5_Pendencia_atual')?['ID']",
+                                      "Send_SQL": "@convertFromUtc(utcNow(), 'E. South America Standard Time', 'yyyy-MM-ddTHH:mm:ss')",
+                                      "Usuario": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Usuario'], body('TT5_Pendencia_atual')?['Usuario'])",
+                                      "Data_Registro": "@if(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia'), if(empty(body('TT5_Pendencia_atual')?['Data_Registro']), null, formatDateTime(body('TT5_Pendencia_atual')?['Data_Registro'], 'yyyy-MM-ddTHH:mm:ss')), if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), if(empty(body('TT5_Pendencia_atual')?['Data_Registro']), null, formatDateTime(body('TT5_Pendencia_atual')?['Data_Registro'], 'yyyy-MM-dd')), if(\r\n    empty(body('TT5_Pendencia_atual')?['Data_Registro']),\r\n    null,\r\n    formatDateTime(\r\n        body('TT5_Pendencia_atual')?['Data_Registro'],\r\n        'yyyy-MM-ddTHH:mm:ss'\r\n    )\r\n)))",
+                                      "Turno_Registro": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Turno_Registro'], body('TT5_Pendencia_atual')?['Turno_Registro'])",
+                                      "Sala_Forno": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Sala_Forno'], body('TT5_Pendencia_atual')?['Sala_Forno'])",
+                                      "Forno": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Forno'], body('TT5_Pendencia_atual')?['Forno'])",
+                                      "Status": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Status'], body('TT5_Pendencia_atual')?['Status'])",
+                                      "Observacao": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Observa_x00e7__x00e3_o'], body('TT5_Pendencia_atual')?['Observa_x00e7__x00e3_o'])",
+                                      "Tipo_Registro": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Tipo_Registro'], body('TT5_Pendencia_atual')?['Tipo_Registro'])",
+                                      "Ocorrencia": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Descricao'], body('TT5_Pendencia_atual')?['Descricao'])",
+                                      "Quantidade": "@if(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia'), body('TT5_Pendencia_atual')?['Quantidade'], if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), null, body('TT5_Pendencia_atual')?['Quantidade']))",
+                                      "Data_Alteracao": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), if(empty(body('TT5_Pendencia_atual')?['Data_Alteracao']), null, formatDateTime(body('TT5_Pendencia_atual')?['Data_Alteracao'], 'yyyy-MM-ddTHH:mm:ss')), if(\r\n    empty(body('TT5_Pendencia_atual')?['Data_Alteracao']),\r\n    null,\r\n    formatDateTime(\r\n        body('TT5_Pendencia_atual')?['Data_Alteracao'],\r\n        'yyyy-MM-ddTHH:mm:ss'\r\n    )\r\n))",
+                                      "Cancelado": "@or(coalesce(body('TT5_Pendencia_atual')?['Cancelado'], false), coalesce(first(body('TT5_SQL_localizar')?['value'])?['Cancelado'], false))",
+                                      "Banho": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Banho'], body('TT5_Pendencia_atual')?['Banho'])",
+                                      "Temperatura_C": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Temperatura_C'], body('TT5_Pendencia_atual')?['Temperatura_C'])",
+                                      "Hora_EA": "@if(empty(if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Hora_EA'], body('TT5_Pendencia_atual')?['Hora_EA'])), null, concat(substring(concat(if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Hora_EA'], body('TT5_Pendencia_atual')?['Hora_EA']), '00:00'), 0, 5), ':00-03:00'))",
+                                      "Potencia_kW": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Potencia_kW'], body('TT5_Pendencia_atual')?['Potencia_kW'])",
+                                      "Tempo_EA_Min": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Tempo_EA_Min'], body('TT5_Pendencia_atual')?['Tempo_EA_Min'])",
+                                      "Nota_QP": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Nota_QP'], body('TT5_Pendencia_atual')?['Nota_QP'])",
+                                      "Data_QP": "@if(empty(if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Data_QP'], body('TT5_Pendencia_atual')?['Data_QP'])), null, formatDateTime(if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Data_QP'], body('TT5_Pendencia_atual')?['Data_QP']), 'yyyy-MM-dd'))",
+                                      "Responsavel_QP": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Responsavel_QP'], body('TT5_Pendencia_atual')?['Responsavel_QP'])",
+                                      "Alimentacao_Silos": "@if(or(startsWith(coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], ''), 'TT3_'), or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Fornos_QP'),equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'EA_Consumo'),or(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(body('TT5_Pendencia_atual')?['Status'], ''), 'G')), equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia')))), body('TT5_Pendencia_atual')?['Alimentacao_Silos_JSON'], body('TT5_Pendencia_atual')?['Alimentacao_Silos_JSON'])"
+                                    }
+                                  },
+                                  "TT5_Atualizar_pendencia_SQL": {
+                                    "runAfter": {
+                                      "TT5_Dados_pendencia_atualizada": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "type": "OpenApiConnection",
+                                    "inputs": {
+                                      "parameters": {
+                                        "server": "default",
+                                        "database": "default",
+                                        "table": "[dbo].[tbAtividades]",
+                                        "id": "@first(body('TT5_SQL_localizar')?['value'])?['ID']",
+                                        "item": "@outputs('TT5_Dados_pendencia_atualizada')"
+                                      },
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                                        "connectionName": "shared_sql",
+                                        "operationId": "PatchItem_V2"
+                                      },
+                                      "authentication": "@parameters('$authentication')"
+                                    }
+                                  }
+                                }
+                              },
+                              "expression": "@equals(length(body('TT5_SQL_localizar')?['value']), 0)",
+                              "type": "If"
+                            },
+                            "TT5_SQL_conferir": {
+                              "runAfter": {
+                                "TT5_Arquivar_ou_atualizar": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "parameters": {
+                                  "server": "default",
+                                  "database": "default",
+                                  "table": "[dbo].[tbAtividades]",
+                                  "$filter": "@concat('Id_Lista eq ', string(body('TT5_Pendencia_atual')?['ID']))",
+                                  "$top": 2
+                                },
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                                  "connectionName": "shared_sql",
+                                  "operationId": "GetItems_V2"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            },
+                            "TT5_Copia_pendencia_confere": {
+                              "actions": {
+                                "TT5_Excluir_pendencia_lista": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "parameters": {
+                                      "dataset": "https://empresa.sharepoint.com/sites/processos",
+                                      "parameters/method": "DELETE",
+                                      "parameters/uri": "@concat('_api/web/lists(guid''5c4bd156-bfdc-43a8-90c0-a65980a3630c'')/items(', string(body('TT5_Pendencia_atual')?['ID']), ')')",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=nometadata",
+                                        "IF-MATCH": "@body('TT5_Pendencia_atual')?['@odata.etag']"
+                                      }
+                                    },
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline-1",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "authentication": "@parameters('$authentication')"
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "TT5_SQL_conferir": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "else": {
+                                "actions": {
+                                  "TT5_Reter_copia_divergente": {
+                                    "type": "AppendToArrayVariable",
+                                    "inputs": {
+                                      "name": "TT3_Pendencias",
+                                      "value": "@concat('Pendência ', string(body('TT5_Pendencia_atual')?['ID']), ': mantida na lista porque a cópia SQL não confere.')"
+                                    }
+                                  }
+                                }
+                              },
+                              "expression": "@and(equals(length(body('TT5_SQL_conferir')?['value']), 1),equals(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Id_Lista'], body('TT5_Pendencia_atual')?['ID']),not(empty(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Send_SQL'])),and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia'), equals(body('TT5_Pendencia_atual')?['Status'], 'OK'), not(equals(body('TT5_Pendencia_atual')?['Cancelado'], true)), not(empty(body('TT5_Pendencia_atual')?['Data_Alteracao'])), not(empty(body('TT5_Pendencia_atual')?['@odata.etag'])), lessOrEquals(ticks(addToTime(if(empty(body('TT5_Pendencia_atual')?['Data_Alteracao']), utcNow(), body('TT5_Pendencia_atual')?['Data_Alteracao']), 1, 'Month')), ticks(utcNow()))),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Usuario'], ''), coalesce(body('TT5_Pendencia_atual')?['Usuario'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Turno_Registro'], ''), coalesce(body('TT5_Pendencia_atual')?['Turno_Registro'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Sala_Forno'], ''), coalesce(body('TT5_Pendencia_atual')?['Sala_Forno'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Forno'], ''), coalesce(body('TT5_Pendencia_atual')?['Forno'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Tipo_Registro'], ''), coalesce(body('TT5_Pendencia_atual')?['Tipo_Registro'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Status'], ''), coalesce(body('TT5_Pendencia_atual')?['Status'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Ocorrencia'], ''), coalesce(body('TT5_Pendencia_atual')?['Descricao'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Observacao'], ''), coalesce(body('TT5_Pendencia_atual')?['Observa_x00e7__x00e3_o'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Nota_QP'], ''), coalesce(body('TT5_Pendencia_atual')?['Nota_QP'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Responsavel_QP'], ''), coalesce(body('TT5_Pendencia_atual')?['Responsavel_QP'], '')),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Alimentacao_Silos'], ''), coalesce(body('TT5_Pendencia_atual')?['Alimentacao_Silos_JSON'], '')),and(equals(equals(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Quantidade'], null), equals(body('TT5_Pendencia_atual')?['Quantidade'], null)), equals(float(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Quantidade'], 0)), float(coalesce(body('TT5_Pendencia_atual')?['Quantidade'], 0)))),and(equals(equals(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Banho'], null), equals(body('TT5_Pendencia_atual')?['Banho'], null)), equals(float(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Banho'], 0)), float(coalesce(body('TT5_Pendencia_atual')?['Banho'], 0)))),and(equals(equals(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Temperatura_C'], null), equals(body('TT5_Pendencia_atual')?['Temperatura_C'], null)), equals(float(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Temperatura_C'], 0)), float(coalesce(body('TT5_Pendencia_atual')?['Temperatura_C'], 0)))),and(equals(equals(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Potencia_kW'], null), equals(body('TT5_Pendencia_atual')?['Potencia_kW'], null)), equals(float(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Potencia_kW'], 0)), float(coalesce(body('TT5_Pendencia_atual')?['Potencia_kW'], 0)))),and(equals(equals(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Tempo_EA_Min'], null), equals(body('TT5_Pendencia_atual')?['Tempo_EA_Min'], null)), equals(float(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Tempo_EA_Min'], 0)), float(coalesce(body('TT5_Pendencia_atual')?['Tempo_EA_Min'], 0)))),equals(if(empty(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Data_Registro']), '', formatDateTime(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Data_Registro'], 'yyyy-MM-ddTHH:mm:ss')), if(empty(body('TT5_Pendencia_atual')?['Data_Registro']), '', formatDateTime(body('TT5_Pendencia_atual')?['Data_Registro'], 'yyyy-MM-ddTHH:mm:ss'))),equals(if(empty(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Data_Alteracao']), '', formatDateTime(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Data_Alteracao'], 'yyyy-MM-ddTHH:mm:ss')), if(empty(body('TT5_Pendencia_atual')?['Data_Alteracao']), '', formatDateTime(body('TT5_Pendencia_atual')?['Data_Alteracao'], 'yyyy-MM-ddTHH:mm:ss'))),equals(if(empty(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Data_QP']), '', formatDateTime(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Data_QP'], 'yyyy-MM-dd')), if(empty(body('TT5_Pendencia_atual')?['Data_QP']), '', formatDateTime(body('TT5_Pendencia_atual')?['Data_QP'], 'yyyy-MM-dd'))),or(equals(if(empty(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Hora_EA']), '', substring(concat(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Hora_EA'], '00:00'), 0, 5)), if(empty(body('TT5_Pendencia_atual')?['Hora_EA']), '', substring(concat(body('TT5_Pendencia_atual')?['Hora_EA'], '00:00'), 0, 5))), and(not(empty(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Hora_EA'])), not(empty(body('TT5_Pendencia_atual')?['Hora_EA'])), equals(string(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Hora_EA']), if(and(equals(int(trim(first(split(string(body('TT5_Pendencia_atual')?['Hora_EA']), ':')))), 0), equals(int(trim(coalesce(first(skip(split(string(body('TT5_Pendencia_atual')?['Hora_EA']), ':'), 1)), '0'))), 0)), 'PT0S', concat('PT', if(greater(int(trim(first(split(string(body('TT5_Pendencia_atual')?['Hora_EA']), ':')))), 0), concat(string(int(trim(first(split(string(body('TT5_Pendencia_atual')?['Hora_EA']), ':'))))), 'H'), ''), if(greater(int(trim(coalesce(first(skip(split(string(body('TT5_Pendencia_atual')?['Hora_EA']), ':'), 1)), '0'))), 0), concat(string(int(trim(coalesce(first(skip(split(string(body('TT5_Pendencia_atual')?['Hora_EA']), ':'), 1)), '0')))), 'M'), '')))))),equals(coalesce(first(union(body('TT5_SQL_conferir')?['value'], array(json('{}'))))?['Cancelado'], false), coalesce(body('TT5_Pendencia_atual')?['Cancelado'], false)))",
+                              "type": "If"
+                            }
+                          },
+                          "runAfter": {
+                            "TT5_SQL_localizar": [
+                              "Succeeded"
+                            ]
+                          },
+                          "else": {
+                            "actions": {
+                              "TT5_Reter_conflito_SQL": {
+                                "type": "AppendToArrayVariable",
+                                "inputs": {
+                                  "name": "TT3_Pendencias",
+                                  "value": "@concat('Pendência ', string(body('TT5_Pendencia_atual')?['ID']), ': mantida por duplicidade ou cancelamento no SQL.')"
+                                }
+                              }
+                            }
+                          },
+                          "expression": "@and(less(length(body('TT5_SQL_localizar')?['value']), 2), not(equals(first(union(body('TT5_SQL_localizar')?['value'], array(json('{}'))))?['Cancelado'], true)))",
+                          "type": "If"
+                        }
+                      },
+                      "runAfter": {
+                        "TT5_Pendencia_atual": [
+                          "Succeeded"
+                        ]
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "expression": "@and(equals(body('TT5_Pendencia_atual')?['Tipo_Registro'], 'Pendencia'), equals(body('TT5_Pendencia_atual')?['Status'], 'OK'), not(equals(body('TT5_Pendencia_atual')?['Cancelado'], true)), not(empty(body('TT5_Pendencia_atual')?['Data_Alteracao'])), not(empty(body('TT5_Pendencia_atual')?['@odata.etag'])), lessOrEquals(ticks(addToTime(if(empty(body('TT5_Pendencia_atual')?['Data_Alteracao']), utcNow(), body('TT5_Pendencia_atual')?['Data_Alteracao']), 1, 'Month')), ticks(utcNow())))",
+                      "type": "If"
+                    }
+                  },
+                  "type": "Scope"
+                },
+                "TT5_Registrar_falha_pendencia": {
+                  "runAfter": {
+                    "TT5_Tentar_pendencia": [
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "TT3_Pendencias",
+                    "value": "@concat('Pendência ', string(items('TT5_Limpar_pendencias')?['ID']), ': limpeza não concluída. Confira TT5_Tentar_pendencia; nenhuma exclusão SQL foi executada.')"
+                  }
+                }
+              },
+              "runAfter": {
+                "TT5_Obter_pendencias_concluidas": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "TT3_Limpar_grupos": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "TT5_Falha_consulta_pendencias": {
+          "runAfter": {
+            "TT5_Pendencias_um_mes": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "AppendToArrayVariable",
+          "inputs": {
+            "name": "TT3_Pendencias",
+            "value": "A limpeza de pendências não terminou. Confira TT5_Pendencias_um_mes. O histórico SQL foi preservado."
+          }
+        }
+      }
+    },
+    "connectionReferences": {
+      "shared_sharepointonline-1": {
+        "connectionName": "667984e8059f5bb69903c50cc283c247",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified",
+        "apiName": "sharepointonline",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      },
+      "shared_sql": {
+        "connectionName": "c56a23984c6095d1b6c1f8c142a8e181",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sql",
+        "tier": "NotSpecified",
+        "apiName": "sql",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      },
+      "shared_sharepointonline": {
+        "connectionName": "667984e8059f5bb69903c50cc283c247",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified",
+        "apiName": "sharepointonline",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      },
+      "shared_office365": {
+        "connectionName": "9408e27a1a32b8e2fb740682c5bf6261",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+        "tier": "NotSpecified",
+        "apiName": "office365",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      }
+    },
+    "flowFailureAlertSubscribed": false,
+    "isManaged": false
+  }
+}

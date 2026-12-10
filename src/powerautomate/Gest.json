@@ -1,0 +1,717 @@
+{
+  "name": "a3f2e28b-a9ea-4158-af51-98f251548e3c",
+  "id": "/providers/Microsoft.Flow/flows/a3f2e28b-a9ea-4158-af51-98f251548e3c",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "flow_tbGestaoPessoal_Recurrence_SQL",
+    "definition": {
+      "metadata": {
+        "workflowEntityId": null,
+        "processAdvisorMetadata": null,
+        "flowChargedByPaygo": null,
+        "flowclientsuspensionreason": "None",
+        "flowclientsuspensiontime": null,
+        "flowclientsuspensionreasondetails": null,
+        "creator": {
+          "id": "f3ef5713-e80d-4be0-ae02-7b2b8a13af07",
+          "type": "User",
+          "tenantId": "3fa9b9b3-8f0c-4a54-b6ea-ec73673c77fa"
+        },
+        "provisioningMethod": "FromDefinition",
+        "failureAlertSubscription": true,
+        "clientLastModifiedTime": "2026-10-30T14:29:47.5676941Z",
+        "lastModifiedBy": "f3ef5713-e80d-4be0-ae02-7b2b8a13af07",
+        "connectionKeySavedTimeKey": "2026-10-30T14:29:47.5676941Z",
+        "creationSource": null,
+        "modifiedSources": "Portal"
+      },
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "undefined",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "startTime": "2026-09-25T13:00:00.000Z",
+            "schedule": {
+              "hours": [
+                "6",
+                "14",
+                "22"
+              ],
+              "minutes": [
+                0
+              ]
+            },
+            "timeZone": "E. South America Standard Time"
+          },
+          "evaluatedRecurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "startTime": "2026-09-25T13:00:00.000Z",
+            "schedule": {
+              "hours": [
+                "6",
+                "14",
+                "22"
+              ],
+              "minutes": [
+                0
+              ]
+            },
+            "timeZone": "E. South America Standard Time"
+          },
+          "type": "Recurrence",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Obter_itens_enviar_sql": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://empresa.sharepoint.com/sites/processos",
+              "table": "0a062d79-02f8-4882-abeb-cf91afecc35e",
+              "$filter": "Send_SQL eq null",
+              "$orderby": "ID asc"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline-1",
+              "operationId": "GetItems"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 10000
+            }
+          }
+        },
+        "Aplicar_a_cada": {
+          "foreach": "@outputs('Obter_itens_enviar_sql')?['body/value']",
+          "actions": {
+            "Buscar_Gestao_SQL": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "server": "default",
+                  "database": "default",
+                  "table": "[dbo].[tbGestaoPessoal]",
+                  "$filter": "@concat('Id_Lista eq ', string(item()?['ID']))",
+                  "$top": 2
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                  "connectionName": "shared_sql",
+                  "operationId": "GetItems_V2"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Condição": {
+              "actions": {
+                "Inserir_linha_(V2)": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "server": "default",
+                      "database": "default",
+                      "table": "[dbo].[tbGestaoPessoal]",
+                      "item/Dt_Insert": "@formatDateTime(\r\n    convertTimeZone(\r\n        utcNow(),\r\n        'UTC',\r\n        'E. South America Standard Time'\r\n    ),\r\n    'yyyy-MM-ddTHH:mm:ss'\r\n)",
+                      "item/Id_Lista": "@items('Aplicar_a_cada')?['ID']",
+                      "item/Send_SQL": "@formatDateTime(\r\n    convertTimeZone(\r\n        utcNow(),\r\n        'UTC',\r\n        'E. South America Standard Time'\r\n    ),\r\n    'yyyy-MM-ddTHH:mm:ss'\r\n)",
+                      "item/Nome_Usuario": "@items('Aplicar_a_cada')?['Nome_Usuario']",
+                      "item/Matricula_Usuario": "@items('Aplicar_a_cada')?['Matricula_Usuario']",
+                      "item/Data_Registro": "@formatDateTime(\r\n    parseDateTime(\r\n        items('Aplicar_a_cada')?['Data_Registro'],\r\n        'pt-BR',\r\n        'dd/MM/yyyy'\r\n    ),\r\n    'yyyy-MM-ddTHH:mm:ss'\r\n)",
+                      "item/Turno_Registro": "@items('Aplicar_a_cada')?['Turno_Registro']",
+                      "item/Sala_Forno": "@items('Aplicar_a_cada')?['Sala_Forno']",
+                      "item/Faltas": "@items('Aplicar_a_cada')?['Faltas']",
+                      "item/Ferias": "@items('Aplicar_a_cada')?['Ferias']",
+                      "item/Folgas": "@items('Aplicar_a_cada')?['Folgas']",
+                      "item/Afastados": "@items('Aplicar_a_cada')?['Afastados']",
+                      "item/QTD_Supervisor": "@items('Aplicar_a_cada')?['QTD_Supervisor']",
+                      "item/QTD_Tecnico": "@items('Aplicar_a_cada')?['QTD_Tecnico']",
+                      "item/QTD_Limpeza_sob_sala": "@items('Aplicar_a_cada')?['QTD_Limpeza_sob_sala']",
+                      "item/QTD_Ponte": "@items('Aplicar_a_cada')?['QTD_Ponte']",
+                      "item/QTD_Bobcat": "@items('Aplicar_a_cada')?['QTD_Bobcat']",
+                      "item/QTD_Op_anodo": "@items('Aplicar_a_cada')?['QTD_Op_anodo']",
+                      "item/QTD_Op_piso": "@items('Aplicar_a_cada')?['QTD_Op_piso']",
+                      "item/QTD_Rodao": "@items('Aplicar_a_cada')?['QTD_Rodao']",
+                      "item/QTD_Alimentador": "@items('Aplicar_a_cada')?['QTD_Alimentador']",
+                      "item/QTD_Encostamento": "@items('Aplicar_a_cada')?['QTD_Encostamento']",
+                      "item/QTD_cqc": "@items('Aplicar_a_cada')?['QTD_cqc']",
+                      "item/QTD_Empilhadeira": "@items('Aplicar_a_cada')?['QTD_Empilhadeira']",
+                      "item/QTD_Medicao": "@items('Aplicar_a_cada')?['QTD_Medicao']",
+                      "item/QTD_Assopracao": "@items('Aplicar_a_cada')?['QTD_assopracao']",
+                      "item/QTD_Treinamento": "@items('Aplicar_a_cada')?['QTD_Treinamento']",
+                      "item/QTD_Operador_Grupo_A": "@items('Aplicar_a_cada')?['QTD_Operador_Grupo_A']",
+                      "item/QTD_Operador_Grupo_B": "@items('Aplicar_a_cada')?['QTD_Operador_Grupo_B']",
+                      "item/QTD_Operador_Grupo_C": "@items('Aplicar_a_cada')?['QTD_Operador_Grupo_C']",
+                      "item/QTD_Operador_Grupo_DE": "@items('Aplicar_a_cada')?['QTD_Operador_Grupo_DE']",
+                      "item/QTD_Alimentador_Silo": "@items('Aplicar_a_cada')?['QTD_Alimentador_Silo']",
+                      "item/Cancelado": "@coalesce(items('Aplicar_a_cada')?['Cancelado'], false)"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                      "connectionName": "shared_sql",
+                      "operationId": "PostItem_V2"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Atualizar_item": {
+                  "runAfter": {
+                    "Inserir_linha_(V2)": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "dataset": "https://empresa.sharepoint.com/sites/processos",
+                      "parameters/method": "POST",
+                      "parameters/uri": "@concat('_api/web/lists(guid''0a062d79-02f8-4882-abeb-cf91afecc35e'')/items(', string(items('Aplicar_a_cada')?['ID']), ')')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=nometadata",
+                        "Content-Type": "application/json;odata=nometadata",
+                        "X-HTTP-Method": "MERGE",
+                        "IF-MATCH": "@items('Aplicar_a_cada')?['@odata.etag']"
+                      },
+                      "parameters/body": "@string(setProperty(json('{}'), 'Send_SQL', utcNow()))"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline-1",
+                      "operationId": "HttpRequest"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {
+                "Buscar_Gestao_SQL": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Condição_1": {
+                    "actions": {
+                      "Atualizar_item_1": {
+                        "runAfter": {
+                          "TT_Atualizar_linha_existente": [
+                            "Succeeded"
+                          ]
+                        },
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "dataset": "https://empresa.sharepoint.com/sites/processos",
+                            "parameters/method": "POST",
+                            "parameters/uri": "@concat('_api/web/lists(guid''0a062d79-02f8-4882-abeb-cf91afecc35e'')/items(', string(items('Aplicar_a_cada')?['ID']), ')')",
+                            "parameters/headers": {
+                              "Accept": "application/json;odata=nometadata",
+                              "Content-Type": "application/json;odata=nometadata",
+                              "X-HTTP-Method": "MERGE",
+                              "IF-MATCH": "@items('Aplicar_a_cada')?['@odata.etag']"
+                            },
+                            "parameters/body": "@string(setProperty(json('{}'), 'Send_SQL', utcNow()))"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                            "connectionName": "shared_sharepointonline",
+                            "operationId": "HttpRequest"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        }
+                      },
+                      "TT_Atualizar_linha_existente": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "server": "default",
+                            "database": "default",
+                            "table": "[dbo].[tbGestaoPessoal]",
+                            "id": "@first(body('Buscar_Gestao_SQL')?['value'])?['ID']",
+                            "item/Id_Lista": "@items('Aplicar_a_cada')?['ID']",
+                            "item/Send_SQL": "@formatDateTime(\r\n    convertTimeZone(\r\n        utcNow(),\r\n        'UTC',\r\n        'E. South America Standard Time'\r\n    ),\r\n    'yyyy-MM-ddTHH:mm:ss'\r\n)",
+                            "item/Nome_Usuario": "@items('Aplicar_a_cada')?['Nome_Usuario']",
+                            "item/Matricula_Usuario": "@items('Aplicar_a_cada')?['Matricula_Usuario']",
+                            "item/Data_Registro": "@formatDateTime(\r\n    parseDateTime(\r\n        items('Aplicar_a_cada')?['Data_Registro'],\r\n        'pt-BR',\r\n        'dd/MM/yyyy'\r\n    ),\r\n    'yyyy-MM-ddTHH:mm:ss'\r\n)",
+                            "item/Turno_Registro": "@items('Aplicar_a_cada')?['Turno_Registro']",
+                            "item/Sala_Forno": "@items('Aplicar_a_cada')?['Sala_Forno']",
+                            "item/Faltas": "@items('Aplicar_a_cada')?['Faltas']",
+                            "item/Ferias": "@items('Aplicar_a_cada')?['Ferias']",
+                            "item/Folgas": "@items('Aplicar_a_cada')?['Folgas']",
+                            "item/Afastados": "@items('Aplicar_a_cada')?['Afastados']",
+                            "item/QTD_Supervisor": "@items('Aplicar_a_cada')?['QTD_Supervisor']",
+                            "item/QTD_Tecnico": "@items('Aplicar_a_cada')?['QTD_Tecnico']",
+                            "item/QTD_Limpeza_sob_sala": "@items('Aplicar_a_cada')?['QTD_Limpeza_sob_sala']",
+                            "item/QTD_Ponte": "@items('Aplicar_a_cada')?['QTD_Ponte']",
+                            "item/QTD_Bobcat": "@items('Aplicar_a_cada')?['QTD_Bobcat']",
+                            "item/QTD_Op_anodo": "@items('Aplicar_a_cada')?['QTD_Op_anodo']",
+                            "item/QTD_Op_piso": "@items('Aplicar_a_cada')?['QTD_Op_piso']",
+                            "item/QTD_Rodao": "@items('Aplicar_a_cada')?['QTD_Rodao']",
+                            "item/QTD_Alimentador": "@items('Aplicar_a_cada')?['QTD_Alimentador']",
+                            "item/QTD_Encostamento": "@items('Aplicar_a_cada')?['QTD_Encostamento']",
+                            "item/QTD_cqc": "@items('Aplicar_a_cada')?['QTD_cqc']",
+                            "item/QTD_Empilhadeira": "@items('Aplicar_a_cada')?['QTD_Empilhadeira']",
+                            "item/QTD_Medicao": "@items('Aplicar_a_cada')?['QTD_Medicao']",
+                            "item/QTD_Assopracao": "@items('Aplicar_a_cada')?['QTD_assopracao']",
+                            "item/QTD_Treinamento": "@items('Aplicar_a_cada')?['QTD_Treinamento']",
+                            "item/QTD_Operador_Grupo_A": "@items('Aplicar_a_cada')?['QTD_Operador_Grupo_A']",
+                            "item/QTD_Operador_Grupo_B": "@items('Aplicar_a_cada')?['QTD_Operador_Grupo_B']",
+                            "item/QTD_Operador_Grupo_C": "@items('Aplicar_a_cada')?['QTD_Operador_Grupo_C']",
+                            "item/QTD_Operador_Grupo_DE": "@items('Aplicar_a_cada')?['QTD_Operador_Grupo_DE']",
+                            "item/QTD_Alimentador_Silo": "@items('Aplicar_a_cada')?['QTD_Alimentador_Silo']",
+                            "item/Cancelado": "@or(coalesce(items('Aplicar_a_cada')?['Cancelado'], false), coalesce(first(body('Buscar_Gestao_SQL')?['value'])?['Cancelado'], false))"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                            "connectionName": "shared_sql",
+                            "operationId": "PatchItem_V2"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {
+                        "Acrescentar_à_variável_de_matriz": {
+                          "type": "AppendToArrayVariable",
+                          "inputs": {
+                            "name": "Gestao_Duplicados_SQL",
+                            "value": "@string(item()?['ID'])"
+                          }
+                        }
+                      }
+                    },
+                    "expression": {
+                      "and": [
+                        {
+                          "equals": [
+                            "@length(body('Buscar_Gestao_SQL')?['value'])",
+                            1
+                          ]
+                        }
+                      ]
+                    },
+                    "type": "If"
+                  }
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@length(body('Buscar_Gestao_SQL')?['value'])",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Inicializar_variável_1": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Obter_itens_para_exclusao": {
+          "runAfter": {
+            "Condição_3": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://empresa.sharepoint.com/sites/processos",
+              "table": "0a062d79-02f8-4882-abeb-cf91afecc35e",
+              "$filter": "Send_SQL ne null\nand (Cancelado eq 0 or Send_Cancelamento_SQL ne null)"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline-1",
+              "operationId": "GetItems"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 10000
+            }
+          }
+        },
+        "Filtrar_Gestao_Antiga": {
+          "runAfter": {
+            "Obter_itens_para_exclusao": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Obter_itens_para_exclusao')?['value']",
+            "where": "@if(\r\n    empty(trim(coalesce(item()?['Data_Registro'], ''))),\r\n    false,\r\n    less(\r\n        ticks(\r\n            parseDateTime(\r\n                trim(item()?['Data_Registro']),\r\n                'pt-BR',\r\n                'dd/MM/yyyy'\r\n            )\r\n        ),\r\n        ticks(\r\n            startOfDay(\r\n                addDays(\r\n                    convertTimeZone(\r\n                        utcNow(),\r\n                        'UTC',\r\n                        'E. South America Standard Time'\r\n                    ),\r\n                    -7\r\n                )\r\n            )\r\n        )\r\n    )\r\n)"
+          }
+        },
+        "Excluir_Gestao_Antiga": {
+          "foreach": "@body('Filtrar_Gestao_Antiga')",
+          "actions": {
+            "Excluir_Item_Com_Protecao": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://empresa.sharepoint.com/sites/processos",
+                  "parameters/method": "DELETE",
+                  "parameters/uri": "@concat(\r\n    '_api/web/lists(guid''0a062d79-02f8-4882-abeb-cf91afecc35e'')/items(',\r\n    string(items('Excluir_Gestao_Antiga')?['ID']),\r\n    ')'\r\n)",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "IF-MATCH": "@{items('Excluir_Gestao_Antiga')['@odata.etag']}"
+                  }
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "Filtrar_Gestao_Antiga": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Inicializar_variável": {
+          "runAfter": {
+            "Obter_itens_enviar_sql": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Gestao_Duplicados_SQL",
+                "type": "array",
+                "value": "@json('[]')"
+              }
+            ]
+          }
+        },
+        "Condição_2": {
+          "actions": {
+            "Terminar": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "GESTAO_SQL_DUPLICADOS",
+                  "message": "@concat(\r\n    'Mais de uma linha no SQL para os Id_Lista: ',\r\n    join(variables('Gestao_Duplicados_SQL'), ', ')\r\n)"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Aplicar_a_cada": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {}
+          },
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@length(variables('Gestao_Duplicados_SQL'))",
+                  0
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        },
+        "Inicializar_variável_1": {
+          "runAfter": {
+            "Inicializar_variável": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Cancelamentos_Pendentes_SQL",
+                "type": "array",
+                "value": "@json('[]')"
+              }
+            ]
+          }
+        },
+        "Obter_Registros_Gestao_Cancelados": {
+          "runAfter": {
+            "Condição_2": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://empresa.sharepoint.com/sites/processos",
+              "table": "0a062d79-02f8-4882-abeb-cf91afecc35e",
+              "$filter": "Cancelado eq 1 and Send_Cancelamento_SQL eq null",
+              "$orderby": "ID asc",
+              "$top": 250
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline-1",
+              "operationId": "GetItems"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 10000
+            }
+          }
+        },
+        "Aplicar_Cancelamentos": {
+          "foreach": "@outputs('Obter_Registros_Gestao_Cancelados')?['body/value']",
+          "actions": {
+            "TT_Tentar_cancelamento": {
+              "actions": {
+                "Buscar_Registro_Gestao_Cancelado_SQL": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "server": "default",
+                      "database": "default",
+                      "table": "[dbo].[tbGestaoPessoal]",
+                      "$filter": "@concat('Id_Lista eq ', string(items('Aplicar_Cancelamentos')?['ID']))",
+                      "$top": 2
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                      "connectionName": "shared_sql",
+                      "operationId": "GetItems_V2"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Validar_Registro_SQL_Cancelamento": {
+                  "actions": {
+                    "Atualizar_linha_(V2)": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "server": "default",
+                          "database": "default",
+                          "table": "[dbo].[tbGestaoPessoal]",
+                          "id": "@first(body('Buscar_Registro_Gestao_Cancelado_SQL')?['value'])?['ID']",
+                          "item/Cancelado": true
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                          "connectionName": "shared_sql",
+                          "operationId": "PatchItem_V2"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    },
+                    "Atualizar_item_2": {
+                      "runAfter": {
+                        "Atualizar_linha_(V2)": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "dataset": "https://empresa.sharepoint.com/sites/processos",
+                          "parameters/method": "POST",
+                          "parameters/uri": "@concat('_api/web/lists(guid''0a062d79-02f8-4882-abeb-cf91afecc35e'')/items(', string(items('Aplicar_Cancelamentos')?['ID']), ')')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=nometadata",
+                            "Content-Type": "application/json;odata=nometadata",
+                            "X-HTTP-Method": "MERGE",
+                            "IF-MATCH": "@items('Aplicar_Cancelamentos')?['@odata.etag']"
+                          },
+                          "parameters/body": "@string(setProperty(setProperty(json('{}'), 'Cancelado', true), 'Send_Cancelamento_SQL', utcNow()))"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline-1",
+                          "operationId": "HttpRequest"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Buscar_Registro_Gestao_Cancelado_SQL": [
+                      "Succeeded"
+                    ]
+                  },
+                  "else": {
+                    "actions": {
+                      "Acrescentar_à_variável_de_matriz_1": {
+                        "type": "AppendToArrayVariable",
+                        "inputs": {
+                          "name": "Cancelamentos_Pendentes_SQL",
+                          "value": "@concat(\r\n    'Id_Lista=',\r\n    string(items('Aplicar_Cancelamentos')?['ID']),\r\n    '; linhas encontradas no SQL=',\r\n    string(length(body('Buscar_Registro_Gestao_Cancelado_SQL')?['value']))\r\n)"
+                        }
+                      }
+                    }
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@length(body('Buscar_Registro_Gestao_Cancelado_SQL')?['value'])",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  "type": "If"
+                }
+              },
+              "type": "Scope"
+            },
+            "TT_Registrar_falha_cancelamento": {
+              "runAfter": {
+                "TT_Tentar_cancelamento": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "Cancelamentos_Pendentes_SQL",
+                "value": "@concat('Id_Lista=', string(items('Aplicar_Cancelamentos')?['ID']), '; falha ao cancelar: ', string(result('TT_Tentar_cancelamento')))"
+              }
+            },
+            "TT_Finalizar_item_cancelamento": {
+              "runAfter": {
+                "TT_Registrar_falha_cancelamento": [
+                  "Succeeded",
+                  "Skipped"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@items('Aplicar_Cancelamentos')?['ID']"
+            }
+          },
+          "runAfter": {
+            "Obter_Registros_Gestao_Cancelados": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Condição_3": {
+          "actions": {
+            "Terminar_1": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "Cancelamentos_Pendentes_SQL",
+                  "message": "@join(variables('Cancelamentos_Pendentes_SQL'), ' | ')"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Aplicar_Cancelamentos": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {}
+          },
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@length(variables('Cancelamentos_Pendentes_SQL'))",
+                  0
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        }
+      }
+    },
+    "connectionReferences": {
+      "shared_sharepointonline-1": {
+        "connectionName": "667984e8059f5bb69903c50cc283c247",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified",
+        "apiName": "sharepointonline",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      },
+      "shared_sql": {
+        "connectionName": "c56a23984c6095d1b6c1f8c142a8e181",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sql",
+        "tier": "NotSpecified",
+        "apiName": "sql",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      },
+      "shared_sharepointonline": {
+        "connectionName": "667984e8059f5bb69903c50cc283c247",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified",
+        "apiName": "sharepointonline",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      }
+    },
+    "flowFailureAlertSubscribed": false,
+    "isManaged": false
+  }
+}

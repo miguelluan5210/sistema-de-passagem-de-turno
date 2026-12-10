@@ -1,0 +1,193 @@
+// lstAtividades[Ordem_Silo]
+VAR TurnoAtual = 'lstAtividades'[Turno_Registro]
+VAR FornoAtual = 'lstAtividades'[Forno]
+RETURN
+    SWITCH(
+        TRUE(),
+
+        TurnoAtual = "06x14" && FornoAtual = "301 AO 302 EXT", 1,
+        TurnoAtual = "06x14" && FornoAtual = "308 AO 310 EXT", 2,
+        TurnoAtual = "06x14" && FornoAtual = "401 AO 402 EXT", 3,
+        TurnoAtual = "06x14" && FornoAtual = "408 AO 410 EXT", 4,
+        TurnoAtual = "06x14" && FornoAtual = "315 AO 317 EXT", 5,
+        TurnoAtual = "06x14" && FornoAtual = "415 AO 417 EXT", 6,
+        TurnoAtual = "06x14" && FornoAtual = "303 AO 305 EXT", 7,
+        TurnoAtual = "06x14" && FornoAtual = "310 AO 312 EXT", 8,
+        TurnoAtual = "06x14" && FornoAtual = "403 AO 405 EXT", 9,
+        TurnoAtual = "06x14" && FornoAtual = "410 AO 412 EXT", 10,
+        TurnoAtual = "06x14" && FornoAtual = "317 AO 319 EXT", 11,
+        TurnoAtual = "06x14" && FornoAtual = "417 AO 419 EXT", 12,
+        TurnoAtual = "06x14" && FornoAtual = "305 AO 307 EXT", 13,
+        TurnoAtual = "06x14" && FornoAtual = "313 AO 315 EXT", 14,
+        TurnoAtual = "06x14" && FornoAtual = "405 AO 407 EXT", 15,
+        TurnoAtual = "06x14" && FornoAtual = "413 AO 415 EXT", 16,
+        TurnoAtual = "06x14" && FornoAtual = "320 AO 322 EXT", 17,
+        TurnoAtual = "06x14" && FornoAtual = "420 AO 422 EXT", 18,
+
+        TurnoAtual = "14x22" && FornoAtual = "301 AO 302 INT", 1,
+        TurnoAtual = "14x22" && FornoAtual = "308 AO 310 INT", 2,
+        TurnoAtual = "14x22" && FornoAtual = "401 AO 402 INT", 3,
+        TurnoAtual = "14x22" && FornoAtual = "408 AO 410 INT", 4,
+        TurnoAtual = "14x22" && FornoAtual = "315 AO 317 INT", 5,
+        TurnoAtual = "14x22" && FornoAtual = "415 AO 417 INT", 6,
+        TurnoAtual = "14x22" && FornoAtual = "303 AO 305 INT", 7,
+        TurnoAtual = "14x22" && FornoAtual = "310 AO 312 INT", 8,
+        TurnoAtual = "14x22" && FornoAtual = "403 AO 405 INT", 9,
+        TurnoAtual = "14x22" && FornoAtual = "410 AO 412 INT", 10,
+        TurnoAtual = "14x22" && FornoAtual = "317 AO 319 INT", 11,
+        TurnoAtual = "14x22" && FornoAtual = "417 AO 419 INT", 12,
+        TurnoAtual = "14x22" && FornoAtual = "305 AO 307 INT", 13,
+        TurnoAtual = "14x22" && FornoAtual = "313 AO 315 INT", 14,
+        TurnoAtual = "14x22" && FornoAtual = "405 AO 407 INT", 15,
+        TurnoAtual = "14x22" && FornoAtual = "413 AO 415 INT", 16,
+        TurnoAtual = "14x22" && FornoAtual = "320 AO 322 INT", 17,
+        TurnoAtual = "14x22" && FornoAtual = "420 AO 422 INT", 18,
+
+        TurnoAtual = "22x06" && FornoAtual = "322 AO 324 EXT", 1,
+        TurnoAtual = "22x06" && FornoAtual = "325 AO 327 EXT", 2,
+        TurnoAtual = "22x06" && FornoAtual = "327 AO 330 EXT", 3,
+        TurnoAtual = "22x06" && FornoAtual = "422 AO 424 EXT", 4,
+        TurnoAtual = "22x06" && FornoAtual = "425 AO 427 EXT", 5,
+        TurnoAtual = "22x06" && FornoAtual = "427 AO 430 EXT", 6,
+        TurnoAtual = "22x06" && FornoAtual = "322 AO 324 INT", 7,
+        TurnoAtual = "22x06" && FornoAtual = "325 AO 327 INT", 8,
+        TurnoAtual = "22x06" && FornoAtual = "327 AO 330 INT", 9,
+        TurnoAtual = "22x06" && FornoAtual = "422 AO 424 INT", 10,
+        TurnoAtual = "22x06" && FornoAtual = "425 AO 427 INT", 11,
+        TurnoAtual = "22x06" && FornoAtual = "427 AO 430 INT", 12,
+
+        BLANK()
+    )
+
+// lstAtividades[Linha_Silo]
+IF(
+    NOT ISBLANK('lstAtividades'[Ordem_Silo]),
+    ROUNDUP('lstAtividades'[Ordem_Silo] / 6, 0),
+    BLANK()
+)
+
+// lstAtividades[Coluna_Silo]
+IF(
+    NOT ISBLANK('lstAtividades'[Ordem_Silo]),
+    MOD('lstAtividades'[Ordem_Silo] - 1, 6) + 1,
+    BLANK()
+)
+
+// lstGestaoPessoal[Total_Equipe_Disponivel]
+COALESCE([QTD_Supervisor],0) + COALESCE([QTD_Tecnico],0) + COALESCE([QTD_Limpeza_sob_sala],0) + COALESCE([QTD_Ponte],0) + COALESCE([QTD_Bobcat],0) + COALESCE([QTD_Op_anodo],0) + COALESCE([QTD_Op_piso],0) + COALESCE([QTD_Rodao],0) + COALESCE([QTD_Alimentador],0) + COALESCE([QTD_Encostamento],0) + COALESCE([QTD_cqc],0) + COALESCE([QTD_Empilhadeira],0) + COALESCE([QTD_Medicao],0) + COALESCE([QTD_Assopracao],0) + COALESCE([QTD_Treinamento],0) + COALESCE([QTD_Operador_Grupo_A],0) + COALESCE([QTD_Operador_Grupo_B],0) + COALESCE([QTD_Operador_Grupo_C],0) + COALESCE([QTD_Operador_Grupo_DE],0) + COALESCE([QTD_Alimentador_Silo],0)
+
+// lstGestaoPessoal[Total_Equipe]
+[Total_Equipe_Disponivel] + COALESCE([Faltas],0)+COALESCE([Ferias],0)+COALESCE([Folgas],0)+COALESCE([Afastados],0)
+
+// lstPontes[Situacao_Registro]
+IF([Hora1]="NOK" || [Hora2]="NOK" || [Hora3]="NOK" || [Hora4]="NOK" || [Hora5]="NOK" || [Hora6]="NOK" || [Hora7]="NOK" || [Hora8]="NOK" || [Hora9]="NOK" || [Hora10]="NOK" || [Hora11]="NOK" || [Hora12]="NOK" || [Hora13]="NOK" || [Hora14]="NOK" || [Hora15]="NOK" || [Hora16]="NOK" || [Hora17]="NOK","NOK","OK")
+
+// lstVeiculos[Situacao_Registro]
+IF([Hora1]="NOK" || [Hora2]="NOK" || [Hora3]="NOK" || [Hora4]="NOK" || [Hora5]="NOK" || [Hora6]="NOK" || [Hora7]="NOK" || [Hora8]="NOK" || [Hora9]="NOK" || [Hora10]="NOK" || [Hora11]="NOK" || [Hora12]="NOK" || [Hora13]="NOK" || [Hora14]="NOK" || [Hora15]="NOK" || [Hora16]="NOK" || [Hora17]="NOK","NOK","OK")
+
+// Pontes[Sala_Exibicao]
+IF([Sala_Forno] IN {"S02", "S04", "S02/S04"}, "S02/S04", [Sala_Forno])
+
+// Pontes[Ativo]
+[Sala_Forno] & " · " & [Ponte]
+
+// Veiculos[Ativo]
+[Sala_Forno] & " · " & [N_Veiculo]
+
+// Produção[Sala_tratada]
+[SALA]
+
+// Vazamentos[Hora]
+TIMEVALUE('Vazamentos'[Hr_Ocorrencia])
+
+// Vazamentos[Sala_tratada]
+[Ds_Sala]
+
+// Vazamentos[Turno]
+VAR H=HOUR([Hr_Ocorrencia]) RETURN IF(ISBLANK([Hr_Ocorrencia]),BLANK(),SWITCH(TRUE(),H>=6 && H<14,"06x14",H>=14 && H<22,"14x22","22x06"))
+
+// Vazamentos[Motivo]
+IF(ISBLANK([Ds_Motivo_Vazamento]) || TRIM([Ds_Motivo_Vazamento])="", "Não informado", [Ds_Motivo_Vazamento])
+
+// Operação[SalaForno_Tratado]
+[Sala_Forno]
+
+// Operação[Sala_Forno_Padrao]
+[Sala_Forno]
+
+// Operação[Turno]
+VAR H=HOUR([Dt_Exec]) RETURN IF(ISBLANK([Dt_Exec]),BLANK(),SWITCH(TRUE(),H>=6 && H<14,"06x14",H>=14 && H<22,"14x22","22x06"))
+
+// Operação[Data_Exec]
+IF(ISBLANK([Dt_Exec]),BLANK(),DATE(YEAR([Dt_Exec]),MONTH([Dt_Exec]),DAY([Dt_Exec])))
+
+// Operação[Data_Programada]
+IF(ISBLANK([Dt_Prog]),BLANK(),DATE(YEAR([Dt_Prog]),MONTH([Dt_Prog]),DAY([Dt_Prog])))
+
+// Fim_EA[Painel_Trat]
+[Cd_Sala]
+
+// Fim_EA[Turno]
+VAR H=HOUR([Hr_Ev]) RETURN IF(ISBLANK([Hr_Ev]),BLANK(),SWITCH(TRUE(),H>=6 && H<14,"06x14",H>=14 && H<22,"14x22","22x06"))
+
+// Inicio_EA[Dt_Completa]
+[Data]+[Hr_Ev]
+
+// Inicio_EA[Painel_Trat]
+[Cd_Sala]
+
+// Inicio_EA[Turno]
+VAR H=HOUR([Hr_Ev]) RETURN IF(ISBLANK([Hr_Ev]),BLANK(),SWITCH(TRUE(),H>=6 && H<14,"06x14",H>=14 && H<22,"14x22","22x06"))
+
+// DB[Painel_Trat]
+[Cd_Sala]
+
+// DB[Turno]
+VAR H=HOUR([Hr_Ev]) RETURN IF(ISBLANK([Hr_Ev]),BLANK(),SWITCH(TRUE(),H>=6 && H<14,"06x14",H>=14 && H<22,"14x22","22x06"))
+
+// DB[Hora]
+[Hr_Ev]
+
+// Salas geral[Ordem_Acompanhamento]
+SWITCH('Salas geral'[Sala_Real],"S02",2,"S03",3,"S04",4,"S05",5,"S06",6,"S07",7,"S02/S04",8,99)
+
+// Salas geral[Sala_Acompanhamento]
+'Salas geral'[Sala_Real]
+
+// Calendario geral[Data_Slicer]
+IF(
+    'Calendario geral'[Date] = INT(MAX('Indicadores'[Atualizacao])),
+    "Hoje",
+    FORMAT(
+        'Calendario geral'[Date],
+        "dd/MM/yyyy"
+    )
+)
+
+// Calendario geral[Ano]
+YEAR([Date])
+
+// Calendario geral[Mes_Numero]
+MONTH([Date])
+
+// Calendario geral[Mes]
+FORMAT([Date],"mmm")
+
+// Calendario geral[AnoMes_Ordem]
+YEAR([Date])*100+MONTH([Date])
+
+// Calendario geral[AnoMes]
+FORMAT([Date],"mmm/yyyy")
+
+// Calendario geral[Dia]
+DAY([Date])
+
+// Calendario geral[Ordem_Data_Slicer]
+DATEDIFF(
+    'Calendario geral'[Date],
+    INT(MAX('Indicadores'[Atualizacao])),
+    DAY
+)
+
+// Calendario geral[Data_Permitida]
+'Calendario geral'[Date] <= INT(MAX('Indicadores'[Atualizacao]))

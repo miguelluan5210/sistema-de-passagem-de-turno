@@ -1,0 +1,164 @@
+Id_Lista,Usuario,Data_Registro,Turno_Registro,Sala_Forno,Forno,Tipo_Registro,Status,Ocorrencia,Observacao,Nota_QP,Responsavel_QP,Cancelado
+4001,Diego Rocha,2025-03-03,06x14,S02,,Seguranca,OK,,,,,0
+4002,Henrique Alves,2025-03-03,06x14,S02,,Pendencia,PENDENTE,Revisar sinalização,,,,0
+4003,Bruno Lima,2025-03-03,06x14,S03,,Seguranca,OK,,,,,0
+4004,Bruno Lima,2025-03-03,06x14,S03,53,Fornos_QP,FEITO,,Quebra programada,69945655,Ana Souza,0
+4005,Elisa Prado,2025-03-03,06x14,S04,,Seguranca,OK,,,,,0
+4006,Fábio Teixeira,2025-03-03,06x14,S05,,Seguranca,OK,,,,,0
+4007,Ana Souza,2025-03-03,06x14,S05,,Pendencia,PENDENTE,Revisar sinalização,,,,0
+4008,Henrique Alves,2025-03-03,06x14,S06,,Seguranca,OK,,,,,0
+4009,Gabriela Nunes,2025-03-03,06x14,S07,,Seguranca,OK,,,,,0
+4010,Isabela Costa,2025-03-03,14x22,S02,,Seguranca,OK,,,,,0
+4011,João Ribeiro,2025-03-03,14x22,S03,,Seguranca,OK,,,,,0
+4012,Bruno Lima,2025-03-03,14x22,S03,52,Fornos_QP,,,Quebra programada,49581964,Ana Souza,0
+4013,Fábio Teixeira,2025-03-03,14x22,S04,,Seguranca,OK,,,,,0
+4014,Fábio Teixeira,2025-03-03,14x22,S04,,Pendencia,PENDENTE,Revisar sinalização,,,,0
+4015,Carla Mendes,2025-03-03,14x22,S05,,Seguranca,OK,,,,,0
+4016,Bruno Lima,2025-03-03,14x22,S06,,Seguranca,OK,,,,,0
+4017,Henrique Alves,2025-03-03,14x22,S07,,Seguranca,OK,,,,,0
+4018,Carla Mendes,2025-03-03,22x06,S02,,Seguranca,OK,,,,,0
+4019,Ana Souza,2025-03-03,22x06,S03,,Seguranca,OK,,,,,0
+4020,Isabela Costa,2025-03-03,22x06,S03,47,Fornos_QP,FEITO,,Quebra programada,98663948,Elisa Prado,0
+4021,Elisa Prado,2025-03-03,22x06,S04,,Seguranca,OK,,,,,0
+4022,João Ribeiro,2025-03-03,22x06,S04,,Pendencia,FEITO,Trocar lâmpada do corredor,,,,0
+4023,Ana Souza,2025-03-03,22x06,S05,,Seguranca,OK,,,,,0
+4024,Elisa Prado,2025-03-03,22x06,S06,,Seguranca,OK,,,,,0
+4025,Henrique Alves,2025-03-03,22x06,S07,,Seguranca,OK,,,,,0
+4026,Carla Mendes,2025-03-03,22x06,S07,,Pendencia,FEITO,Trocar lâmpada do corredor,,,,0
+4027,Henrique Alves,2025-03-04,06x14,S02,,Seguranca,OK,,,,,0
+4028,Gabriela Nunes,2025-03-04,06x14,S03,,Seguranca,OK,,,,,0
+4029,Isabela Costa,2025-03-04,06x14,S03,25,Fornos_QP,,,Quebra programada,59797531,Gabriela Nunes,0
+4030,Fábio Teixeira,2025-03-04,06x14,S04,,Seguranca,OK,,,,,0
+4031,Henrique Alves,2025-03-04,06x14,S04,,Pendencia,FEITO,Revisar sinalização,,,,0
+4032,Diego Rocha,2025-03-04,06x14,S05,,Seguranca,OK,,,,,0
+4033,Carla Mendes,2025-03-04,06x14,S06,,Seguranca,OK,,,,,0
+4034,Bruno Lima,2025-03-04,06x14,S07,,Seguranca,OK,,,,,0
+4035,Gabriela Nunes,2025-03-04,14x22,S02,,Seguranca,NOK,,,,,0
+4036,Isabela Costa,2025-03-04,14x22,S03,,Seguranca,OK,,,,,0
+4037,Isabela Costa,2025-03-04,14x22,S04,,Seguranca,OK,,,,,0
+4038,João Ribeiro,2025-03-04,14x22,S05,,Seguranca,OK,,,,,0
+4039,Bruno Lima,2025-03-04,14x22,S06,,Seguranca,OK,,,,,0
+4040,Ana Souza,2025-03-04,14x22,S07,,Seguranca,OK,,,,,0
+4041,João Ribeiro,2025-03-04,22x06,S02,,Seguranca,OK,,,,,0
+4042,Bruno Lima,2025-03-04,22x06,S03,,Seguranca,NOK,,,,,0
+4043,Carla Mendes,2025-03-04,22x06,S04,,Seguranca,NOK,,,,,0
+4044,Carla Mendes,2025-03-04,22x06,S05,,Seguranca,OK,,,,,0
+4045,Gabriela Nunes,2025-03-04,22x06,S05,,Pendencia,PENDENTE,Limpar canaleta,,,,0
+4046,Carla Mendes,2025-03-04,22x06,S06,,Seguranca,OK,,,,,0
+4047,Bruno Lima,2025-03-04,22x06,S07,,Seguranca,OK,,,,,0
+4048,Isabela Costa,2025-03-05,06x14,S02,,Seguranca,OK,,,,,0
+4049,Henrique Alves,2025-03-05,06x14,S03,,Seguranca,NOK,,,,,0
+4050,João Ribeiro,2025-03-05,06x14,S03,,Pendencia,FEITO,Trocar lâmpada do corredor,,,,0
+4051,Carla Mendes,2025-03-05,06x14,S04,,Seguranca,OK,,,,,0
+4052,Bruno Lima,2025-03-05,06x14,S05,,Seguranca,NOK,,,,,0
+4053,Bruno Lima,2025-03-05,06x14,S06,,Seguranca,OK,,,,,0
+4054,Fábio Teixeira,2025-03-05,06x14,S07,,Seguranca,OK,,,,,0
+4055,Henrique Alves,2025-03-05,14x22,S02,,Seguranca,OK,,,,,0
+4056,Carla Mendes,2025-03-05,14x22,S03,,Seguranca,OK,,,,,0
+4057,João Ribeiro,2025-03-05,14x22,S03,,Pendencia,FEITO,Trocar lâmpada do corredor,,,,0
+4058,Fábio Teixeira,2025-03-05,14x22,S04,,Seguranca,OK,,,,,0
+4059,Henrique Alves,2025-03-05,14x22,S04,,Pendencia,FEITO,Revisar sinalização,,,,0
+4060,Ana Souza,2025-03-05,14x22,S05,,Seguranca,OK,,,,,0
+4061,Elisa Prado,2025-03-05,14x22,S06,,Seguranca,OK,,,,,0
+4062,Bruno Lima,2025-03-05,14x22,S07,,Seguranca,NOK,,,,,0
+4063,Elisa Prado,2025-03-05,22x06,S02,,Seguranca,NOK,,,,,0
+4064,Fábio Teixeira,2025-03-05,22x06,S03,,Seguranca,OK,,,,,0
+4065,Diego Rocha,2025-03-05,22x06,S04,,Seguranca,OK,,,,,0
+4066,Gabriela Nunes,2025-03-05,22x06,S05,,Seguranca,OK,,,,,0
+4067,Fábio Teixeira,2025-03-05,22x06,S06,,Seguranca,OK,,,,,0
+4068,Carla Mendes,2025-03-05,22x06,S07,,Seguranca,OK,,,,,0
+4069,Gabriela Nunes,2025-03-06,06x14,S02,,Seguranca,OK,,,,,0
+4070,João Ribeiro,2025-03-06,06x14,S03,,Seguranca,OK,,,,,0
+4071,Diego Rocha,2025-03-06,06x14,S03,,Pendencia,PENDENTE,Trocar lâmpada do corredor,,,,0
+4072,Ana Souza,2025-03-06,06x14,S03,59,Fornos_QP,FEITO,,Quebra programada,36724061,Elisa Prado,0
+4073,Fábio Teixeira,2025-03-06,06x14,S04,,Seguranca,OK,,,,,0
+4074,Bruno Lima,2025-03-06,06x14,S05,,Seguranca,OK,,,,,0
+4075,Henrique Alves,2025-03-06,06x14,S06,,Seguranca,OK,,,,,0
+4076,Henrique Alves,2025-03-06,06x14,S06,,Pendencia,FEITO,Revisar sinalização,,,,0
+4077,Carla Mendes,2025-03-06,06x14,S07,,Seguranca,OK,,,,,0
+4078,Bruno Lima,2025-03-06,14x22,S02,,Seguranca,OK,,,,,0
+4079,Carla Mendes,2025-03-06,14x22,S03,,Seguranca,OK,,,,,0
+4080,Diego Rocha,2025-03-06,14x22,S03,42,Fornos_QP,,,Quebra programada,37746963,Elisa Prado,0
+4081,Gabriela Nunes,2025-03-06,14x22,S04,,Seguranca,OK,,,,,0
+4082,Ana Souza,2025-03-06,14x22,S05,,Seguranca,OK,,,,,0
+4083,Carla Mendes,2025-03-06,14x22,S05,,Pendencia,PENDENTE,Trocar lâmpada do corredor,,,,0
+4084,Elisa Prado,2025-03-06,14x22,S06,,Seguranca,OK,,,,,0
+4085,Elisa Prado,2025-03-06,14x22,S07,,Seguranca,OK,,,,,0
+4086,Fábio Teixeira,2025-03-06,22x06,S02,,Seguranca,OK,,,,,0
+4087,Elisa Prado,2025-03-06,22x06,S03,,Seguranca,OK,,,,,0
+4088,Bruno Lima,2025-03-06,22x06,S04,,Seguranca,OK,,,,,0
+4089,Fábio Teixeira,2025-03-06,22x06,S05,,Seguranca,OK,,,,,0
+4090,Elisa Prado,2025-03-06,22x06,S06,,Seguranca,OK,,,,,0
+4091,Bruno Lima,2025-03-06,22x06,S06,,Pendencia,FEITO,Revisar sinalização,,,,0
+4092,Fábio Teixeira,2025-03-06,22x06,S07,,Seguranca,OK,,,,,0
+4093,Elisa Prado,2025-03-07,06x14,S02,,Seguranca,OK,,,,,0
+4094,Diego Rocha,2025-03-07,06x14,S03,,Seguranca,OK,,,,,0
+4095,João Ribeiro,2025-03-07,06x14,S04,,Seguranca,OK,,,,,0
+4096,Carla Mendes,2025-03-07,06x14,S05,,Seguranca,OK,,,,,0
+4097,Elisa Prado,2025-03-07,06x14,S06,,Seguranca,OK,,,,,0
+4098,Gabriela Nunes,2025-03-07,06x14,S07,,Seguranca,OK,,,,,0
+4099,João Ribeiro,2025-03-07,14x22,S02,,Seguranca,OK,,,,,0
+4100,Diego Rocha,2025-03-07,14x22,S03,,Seguranca,OK,,,,,0
+4101,Fábio Teixeira,2025-03-07,14x22,S04,,Seguranca,OK,,,,,0
+4102,Isabela Costa,2025-03-07,14x22,S05,,Seguranca,OK,,,,,0
+4103,Carla Mendes,2025-03-07,14x22,S05,,Pendencia,FEITO,Limpar canaleta,,,,0
+4104,Isabela Costa,2025-03-07,14x22,S06,,Seguranca,OK,,,,,0
+4105,Fábio Teixeira,2025-03-07,14x22,S06,,Pendencia,PENDENTE,Trocar lâmpada do corredor,,,,0
+4106,Fábio Teixeira,2025-03-07,14x22,S07,,Seguranca,OK,,,,,0
+4107,Gabriela Nunes,2025-03-07,22x06,S02,,Seguranca,OK,,,,,0
+4108,Elisa Prado,2025-03-07,22x06,S03,,Seguranca,OK,,,,,0
+4109,Ana Souza,2025-03-07,22x06,S03,56,Fornos_QP,,,Quebra programada,73380252,Diego Rocha,0
+4110,Isabela Costa,2025-03-07,22x06,S04,,Seguranca,OK,,,,,0
+4111,Isabela Costa,2025-03-07,22x06,S05,,Seguranca,OK,,,,,0
+4112,Carla Mendes,2025-03-07,22x06,S05,,Pendencia,PENDENTE,Trocar lâmpada do corredor,,,,0
+4113,Fábio Teixeira,2025-03-07,22x06,S06,,Seguranca,OK,,,,,0
+4114,Henrique Alves,2025-03-07,22x06,S07,,Seguranca,OK,,,,,0
+4115,Carla Mendes,2025-03-08,06x14,S02,,Seguranca,OK,,,,,0
+4116,Carla Mendes,2025-03-08,06x14,S03,,Seguranca,OK,,,,,0
+4117,Henrique Alves,2025-03-08,06x14,S03,,Pendencia,FEITO,Trocar lâmpada do corredor,,,,0
+4118,Carla Mendes,2025-03-08,06x14,S04,,Seguranca,OK,,,,,0
+4119,Bruno Lima,2025-03-08,06x14,S04,,Pendencia,PENDENTE,Limpar canaleta,,,,0
+4120,Gabriela Nunes,2025-03-08,06x14,S05,,Seguranca,OK,,,,,0
+4121,Henrique Alves,2025-03-08,06x14,S06,,Seguranca,OK,,,,,0
+4122,Diego Rocha,2025-03-08,06x14,S06,,Pendencia,FEITO,Trocar lâmpada do corredor,,,,0
+4123,Fábio Teixeira,2025-03-08,06x14,S07,,Seguranca,OK,,,,,0
+4124,Ana Souza,2025-03-08,14x22,S02,,Seguranca,OK,,,,,0
+4125,Diego Rocha,2025-03-08,14x22,S03,,Seguranca,OK,,,,,0
+4126,Bruno Lima,2025-03-08,14x22,S04,,Seguranca,OK,,,,,0
+4127,Carla Mendes,2025-03-08,14x22,S05,,Seguranca,OK,,,,,0
+4128,Elisa Prado,2025-03-08,14x22,S05,,Pendencia,FEITO,Limpar canaleta,,,,0
+4129,Isabela Costa,2025-03-08,14x22,S06,,Seguranca,OK,,,,,0
+4130,Carla Mendes,2025-03-08,14x22,S07,,Seguranca,OK,,,,,0
+4131,Fábio Teixeira,2025-03-08,22x06,S02,,Seguranca,OK,,,,,0
+4132,Gabriela Nunes,2025-03-08,22x06,S02,,Pendencia,PENDENTE,Trocar lâmpada do corredor,,,,0
+4133,Diego Rocha,2025-03-08,22x06,S03,,Seguranca,OK,,,,,0
+4134,Ana Souza,2025-03-08,22x06,S03,,Pendencia,PENDENTE,Trocar lâmpada do corredor,,,,0
+4135,Ana Souza,2025-03-08,22x06,S04,,Seguranca,OK,,,,,0
+4136,Isabela Costa,2025-03-08,22x06,S05,,Seguranca,OK,,,,,0
+4137,Ana Souza,2025-03-08,22x06,S06,,Seguranca,OK,,,,,0
+4138,Ana Souza,2025-03-08,22x06,S07,,Seguranca,OK,,,,,0
+4139,Henrique Alves,2025-03-08,22x06,S07,,Pendencia,FEITO,Trocar lâmpada do corredor,,,,0
+4140,Isabela Costa,2025-03-09,06x14,S02,,Seguranca,OK,,,,,0
+4141,Diego Rocha,2025-03-09,06x14,S03,,Seguranca,OK,,,,,0
+4142,Bruno Lima,2025-03-09,06x14,S04,,Seguranca,OK,,,,,0
+4143,João Ribeiro,2025-03-09,06x14,S05,,Seguranca,OK,,,,,0
+4144,Bruno Lima,2025-03-09,06x14,S06,,Seguranca,OK,,,,,0
+4145,Elisa Prado,2025-03-09,06x14,S07,,Seguranca,OK,,,,,0
+4146,Diego Rocha,2025-03-09,06x14,S07,,Pendencia,PENDENTE,Revisar sinalização,,,,0
+4147,Isabela Costa,2025-03-09,14x22,S02,,Seguranca,NOK,,,,,0
+4148,Gabriela Nunes,2025-03-09,14x22,S03,,Seguranca,OK,,,,,0
+4149,Henrique Alves,2025-03-09,14x22,S03,,Pendencia,PENDENTE,Limpar canaleta,,,,0
+4150,Fábio Teixeira,2025-03-09,14x22,S04,,Seguranca,OK,,,,,0
+4151,Bruno Lima,2025-03-09,14x22,S04,,Pendencia,PENDENTE,Limpar canaleta,,,,0
+4152,Henrique Alves,2025-03-09,14x22,S05,,Seguranca,OK,,,,,0
+4153,Isabela Costa,2025-03-09,14x22,S05,,Pendencia,PENDENTE,Limpar canaleta,,,,0
+4154,Bruno Lima,2025-03-09,14x22,S06,,Seguranca,NOK,,,,,0
+4155,Henrique Alves,2025-03-09,14x22,S07,,Seguranca,NOK,,,,,0
+4156,Henrique Alves,2025-03-09,22x06,S02,,Seguranca,OK,,,,,0
+4157,Ana Souza,2025-03-09,22x06,S03,,Seguranca,OK,,,,,0
+4158,Gabriela Nunes,2025-03-09,22x06,S04,,Seguranca,OK,,,,,0
+4159,Ana Souza,2025-03-09,22x06,S04,,Pendencia,PENDENTE,Trocar lâmpada do corredor,,,,0
+4160,Carla Mendes,2025-03-09,22x06,S05,,Seguranca,OK,,,,,0
+4161,João Ribeiro,2025-03-09,22x06,S06,,Seguranca,OK,,,,,0
+4162,Fábio Teixeira,2025-03-09,22x06,S07,,Seguranca,OK,,,,,0
+4163,Gabriela Nunes,2025-03-09,22x06,S07,,Pendencia,FEITO,Revisar sinalização,,,,0

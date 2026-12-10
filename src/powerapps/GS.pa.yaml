@@ -1,0 +1,877 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  GS:
+    Properties:
+      Fill: =ttTema.Fundo
+      LoadingSpinnerColor: =ttTema.Azul
+      OnVisible: |-
+        =Select(Botão_Silo_GS);
+        If(IsEmpty(ColSilosSala3), Select(TT_SilosPreparar));
+    Children:
+      - Rectangle4_9:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            Fill: =ttTema.AzulEscuro
+            Height: =Parent.Height
+            Width: =220
+      - Rectangle9_8:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ttTema.AzulEscuro
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =768
+            Visible: =false
+            Width: =1366
+      - BotaoVoltar_8:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(87, 114, 197, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(25, 27, 123, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: |-
+              =If(ttAlterado, UpdateContext({ttConfirmarSaida: true, ttAcaoSaida: "BotaoVoltar_8"}), Navigate(
+                  TelaInicial,
+                  ScreenTransition.UnCover))
+            PaddingBottom: =4
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =13
+            Text: ="Voltar"
+            Tooltip: ="Voltar"
+            Width: =172
+            X: =24
+            Y: =24
+      - Label12_10:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =90
+            PaddingLeft: =0
+            Size: =25
+            Text: |-
+              ="Operação
+              S03"
+            Width: =172
+            X: =24
+            Y: =106
+      - Image3_6:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =ttTema.Azul
+            Height: =55
+            Image: ='MARCA_RES_NEGATIVA_RGB (1)'
+            Width: =125
+            X: =24
+            Y: =Parent.Height - 80
+      - Label5_6:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =ttTema.Texto
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =42
+            Size: =26
+            Text: ="Alimentação de silos"
+            Visible: =VarSecaoGS = "Silos"
+            Width: =Parent.Width - 280
+            X: =248
+            Y: =24
+      - GallerySilosSala3:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            AccessibleLabel: ="Faixas de alimentação de silos. Selecione OK ou NÃO OK."
+            BorderColor: =ttTema.Azul
+            Height: |+
+              =Parent.Height - 295
+
+            Items: =ColSilosSala3
+            TemplateFill: =RGBA(0,0,0,0)
+            TemplatePadding: =8
+            TemplateSize: =64
+            Visible: =VarSecaoGS = "Silos"
+            Width: =Parent.Width - 264
+            WrapCount: =If(Self.Width >= 990, 3, If(Self.Width >= 620, 2, 1))
+            X: =240
+            Y: =250
+          Children:
+            - TT_SiloCartao:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  BorderThickness: =1
+                  Color: =RGBA(255, 255, 255, 1)
+                  DisabledBorderColor: =RGBA(226,232,240,1)
+                  DisabledColor: =RGBA(255,255,255,0)
+                  DisabledFill: =RGBA(255,255,255,1)
+                  DisplayMode: =DisplayMode.Disabled
+                  Fill: =RGBA(255,255,255,1)
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =64
+                  HoverBorderColor: =ttTema.Azul
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -8%)
+                  PaddingBottom: =4
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =4
+                  PressedBorderColor: =RGBA(0, 34, 183, 1)
+                  PressedFill: =ColorFade(Self.Fill, -14%)
+                  Size: =13
+                  TabIndex: =-1
+                  Text: =""
+                  Width: =Parent.TemplateWidth
+            - Rectangle10:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  BorderThickness: =1
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =73
+                  Visible: =false
+                  Width: =135
+                  Y: =38
+            - LabelItemSilo:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =44
+                  Size: =12
+                  Text: =ThisItem.Item
+                  Width: =Parent.TemplateWidth - 192
+                  X: =12
+                  Y: =10
+            - Rectangle8_35:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: |-
+                    =If(
+                        ThisItem.Situacao <> "NÃO OK",
+                        RGBA(25, 112, 74, 1),
+                        RGBA(181, 43, 53, 1)
+                    )
+                  Height: =25
+                  Visible: =false
+                  Width: =96
+                  X: =20
+                  Y: =76
+            - Label5:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =ttTema.Azul
+                  Color: =Color.White
+                  Font: =Font.'Segoe UI'
+                  Height: =25
+                  Text: |-
+                    =If(
+                        ThisItem.Situacao = "NÃO OK",
+                        "NOK",
+                        "OK"
+                    )
+                  Visible: =false
+                  Width: =96
+                  X: =20
+                  Y: =76
+            - TT_SiloOK:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(25,112,74,1)
+                  BorderThickness: =1
+                  Color: =If(ThisItem.Situacao = "OK", RGBA(255,255,255,1), RGBA(25,112,74,1))
+                  DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                  DisabledColor: =RGBA(86, 100, 116, 1)
+                  DisabledFill: =RGBA(226, 232, 239, 1)
+                  DisplayMode: =If(ttSalvando, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =If(ThisItem.Situacao = "OK", RGBA(25,112,74,1), RGBA(255,255,255,1))
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =ttTema.Azul
+                  HoverColor: =Self.Color
+                  HoverFill: =If(ThisItem.Situacao = "OK", ColorFade(RGBA(25,112,74,1), -8%), RGBA(241,245,249,1))
+                  OnSelect: |-
+                    =If(!ttSalvando && ThisItem.Situacao <> "OK", Patch(ColSilosSala3, ThisItem, {Situacao: "OK"}); Set(ttAlterado, true))
+                  PaddingBottom: =4
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =4
+                  PressedBorderColor: =RGBA(0, 34, 183, 1)
+                  PressedColor: =RGBA(255,255,255,1)
+                  PressedFill: =RGBA(25,112,74,1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =12
+                  Text: ="OK"
+                  Tooltip: ="Marcar OK"
+                  Width: =64
+                  X: =Parent.TemplateWidth - 172
+                  Y: =10
+            - TT_SiloNOK:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(181,43,53,1)
+                  BorderThickness: =1
+                  Color: =If(ThisItem.Situacao = "NÃO OK", RGBA(255,255,255,1), RGBA(181,43,53,1))
+                  DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                  DisabledColor: =RGBA(86, 100, 116, 1)
+                  DisabledFill: =RGBA(226, 232, 239, 1)
+                  DisplayMode: =If(ttSalvando, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =If(ThisItem.Situacao = "NÃO OK", RGBA(181,43,53,1), RGBA(255,255,255,1))
+                  FocusedBorderColor: =ttTema.Ciano
+                  FocusedBorderThickness: =3
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =ttTema.Azul
+                  HoverColor: =Self.Color
+                  HoverFill: =If(ThisItem.Situacao = "NÃO OK", ColorFade(RGBA(181,43,53,1), -8%), RGBA(241,245,249,1))
+                  OnSelect: |-
+                    =If(!ttSalvando && ThisItem.Situacao <> "NÃO OK", Patch(ColSilosSala3, ThisItem, {Situacao: "NÃO OK"}); Set(ttAlterado, true))
+                  PaddingBottom: =4
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =4
+                  PressedBorderColor: =RGBA(0, 34, 183, 1)
+                  PressedColor: =RGBA(255,255,255,1)
+                  PressedFill: =RGBA(181,43,53,1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =12
+                  Text: ="NÃO OK"
+                  Tooltip: ="Marcar NÃO OK"
+                  Width: =92
+                  X: =Parent.TemplateWidth - 100
+                  Y: =10
+      - ComboBoxTurnoSilos:
+          Control: Classic/ComboBox@2.4.0
+          Properties:
+            AccessibleLabel: ="Turno"
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            ChevronBackground: =RGBA(239, 244, 255, 1)
+            ChevronFill: =ttTema.Azul
+            ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+            ChevronHoverFill: =ttTema.AzulEscuro
+            Color: =ttTema.Texto
+            DefaultSelectedItems: |-
+              =Filter(
+                  Turno,
+                  VALUE = "22x06"
+              )
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(239, 243, 247, 1)
+            DisplayFields: =["VALUE"]
+            DisplayMode: =If(ttSalvando, DisplayMode.Disabled, DisplayMode.Edit)
+            FocusedBorderColor: =ttTema.Azul
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =ttTema.Texto
+            HoverFill: =RGBA(249, 251, 255, 1)
+            IsSearchable: =false
+            Items: |-
+              =SortByColumns(
+                  AddColumns(
+                      Filter(
+                          Turno,
+                          VALUE = "22x06" ||
+                          VALUE = "06x14" ||
+                          VALUE = "14x22"
+                      ),
+                      OrdemTurno,
+                      Switch(
+                          VALUE,
+                          "22x06", 1,
+                          "06x14", 2,
+                          "14x22", 3
+                      )
+                  ),
+                  "OrdemTurno",
+                  SortOrder.Ascending
+              )
+            OnChange: |-
+              =Set(ttSilosGrupo, "");
+              Switch(
+                  ComboBoxTurnoSilos.Selected.VALUE,
+
+                  "22x06",
+                  ClearCollect(
+                      ColSilosSala3,
+                      {Item: "322 AO 324 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "322 AO 324 INT", Nome: "", Situacao: "OK"},
+                      {Item: "325 AO 327 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "325 AO 327 INT", Nome: "", Situacao: "OK"},
+                      {Item: "327 AO 330 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "327 AO 330 INT", Nome: "", Situacao: "OK"},
+                      {Item: "422 AO 424 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "422 AO 424 INT", Nome: "", Situacao: "OK"},
+                      {Item: "425 AO 427 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "425 AO 427 INT", Nome: "", Situacao: "OK"},
+                      {Item: "427 AO 430 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "427 AO 430 INT", Nome: "", Situacao: "OK"}
+                  ),
+
+                  "06x14",
+                  ClearCollect(
+                      ColSilosSala3,
+                      {Item: "301 AO 302 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "303 AO 305 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "305 AO 307 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "308 AO 310 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "310 AO 312 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "313 AO 315 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "401 AO 402 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "403 AO 405 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "405 AO 407 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "408 AO 410 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "410 AO 412 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "413 AO 415 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "315 AO 317 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "317 AO 319 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "320 AO 322 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "415 AO 417 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "417 AO 419 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "420 AO 422 EXT", Nome: "", Situacao: "OK"}
+                  ),
+
+                  "14x22",
+                  ClearCollect(
+                      ColSilosSala3,
+                      {Item: "301 AO 302 INT", Nome: "", Situacao: "OK"},
+                      {Item: "303 AO 305 INT", Nome: "", Situacao: "OK"},
+                      {Item: "305 AO 307 INT", Nome: "", Situacao: "OK"},
+                      {Item: "308 AO 310 INT", Nome: "", Situacao: "OK"},
+                      {Item: "310 AO 312 INT", Nome: "", Situacao: "OK"},
+                      {Item: "313 AO 315 INT", Nome: "", Situacao: "OK"},
+                      {Item: "401 AO 402 INT", Nome: "", Situacao: "OK"},
+                      {Item: "403 AO 405 INT", Nome: "", Situacao: "OK"},
+                      {Item: "405 AO 407 INT", Nome: "", Situacao: "OK"},
+                      {Item: "408 AO 410 INT", Nome: "", Situacao: "OK"},
+                      {Item: "410 AO 412 INT", Nome: "", Situacao: "OK"},
+                      {Item: "413 AO 415 INT", Nome: "", Situacao: "OK"},
+                      {Item: "315 AO 317 INT", Nome: "", Situacao: "OK"},
+                      {Item: "317 AO 319 INT", Nome: "", Situacao: "OK"},
+                      {Item: "320 AO 322 INT", Nome: "", Situacao: "OK"},
+                      {Item: "415 AO 417 INT", Nome: "", Situacao: "OK"},
+                      {Item: "417 AO 419 INT", Nome: "", Situacao: "OK"},
+                      {Item: "420 AO 422 INT", Nome: "", Situacao: "OK"}
+                  ),
+
+                  Clear(ColSilosSala3)
+              );
+              If(!ttSalvando, Set(ttAlterado, true))
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ttTema.Azul
+            SearchFields: =["VALUE"]
+            SelectMultiple: =false
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            SelectionFill: =ttTema.Azul
+            Size: =15
+            Visible: |
+              =VarSecaoGS = "Silos"
+            Width: =260
+            X: =248
+            Y: =150
+      - Btn_Salvar_Gs:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: =If(ttSalvando || IsEmpty(ColSilosSala3), DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =ttTema.Azul
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: |-
+              =If(!ttSalvando,
+                  Set(ttValidar, true);
+                  If(IsBlank(ComboBoxTurnoSilos.Selected.VALUE), Notify("Selecione o turno.", NotificationType.Warning),
+                     IsBlank(DatePicker2_2.SelectedDate), Notify("Preencha a data.", NotificationType.Warning),
+                     CountRows(ColSilosSala3) <> If(ComboBoxTurnoSilos.Selected.VALUE = "22x06", 12, 18) ||
+                     CountRows(Distinct(ColSilosSala3, Item)) <> CountRows(ColSilosSala3) ||
+                     CountIf(ColSilosSala3, !(Situacao in ["OK", "NÃO OK"])) > 0,
+                     Notify("Selecione novamente o turno para conferir todas as faixas.", NotificationType.Warning),
+                     Set(ttSalvando, true);
+                     Set(ttSilosErro, "");
+                     If(IsBlank(ttSilosGrupo), Set(ttSilosGrupo, Text(GUID())));
+                     Set(ttSilosJSON, JSON(ForAll(ColSilosSala3 As silo, {faixa: silo.Item, status: silo.Situacao}), JSONFormat.Compact));
+                     If(Len(ttSilosJSON) > 1000, Set(ttSilosErro, "O preenchimento ultrapassou os 1.000 caracteres permitidos. Seus dados foram mantidos."));
+                     If(IsBlank(ttSilosErro),
+                        IfError(
+                           Refresh(lstAtividades), Set(ttSilosErro, FirstError.Message); false,
+                           With({dia: DatePicker2_2.SelectedDate, turno: ComboBoxTurnoSilos.Selected.VALUE},
+                               ClearCollect(colTTSilosExistentes, Filter(lstAtividades,
+                                   Cancelado = false && Tipo_Registro = "Alimentacao_Silos" && Sala_Forno = "S03" && Turno_Registro = turno &&
+                                   Data_Registro >= dia && Data_Registro < DateAdd(dia, 1, TimeUnit.Days)))); true,
+                           Set(ttSilosErro, FirstError.Message); false, true));
+                     If(IsBlank(ttSilosErro) && (CountRows(colTTSilosExistentes) > 1 ||
+                        (!IsEmpty(colTTSilosExistentes) && (First(colTTSilosExistentes).Ocorrencia <> ttSilosGrupo || First(colTTSilosExistentes).Usuario <> User().FullName || First(colTTSilosExistentes).Cancelado = true))),
+                        Set(ttSilosErro, "Já existe abastecimento lançado para esta data e turno."));
+                     If(IsBlank(ttSilosErro),
+                        Set(ttSilosSalvo, IfError(Patch(lstAtividades,
+                            If(IsEmpty(colTTSilosExistentes), Defaults(lstAtividades), First(colTTSilosExistentes)),
+                            {Usuario: User().FullName, Data_Registro: DatePicker2_2.SelectedDate,
+                             Turno_Registro: ComboBoxTurnoSilos.Selected.VALUE, Sala_Forno: "S03", Forno: Blank(),
+                             Tipo_Registro: "Alimentacao_Silos", Status: "G000001", Ocorrencia: ttSilosGrupo,
+                             Observacao: Text(CountIf(ColSilosSala3, Situacao = "OK")) & " OK / " & Text(CountIf(ColSilosSala3, Situacao = "NÃO OK")) & " NÃO OK",
+                             Alimentacao_Silos_JSON: ttSilosJSON, Quantidade: Blank(), Cancelado: false,
+                             Data_Alteracao: Now(), Send_SQL: Blank(), Send_Cancelamento_SQL: Blank()}),
+                            Set(ttSilosErro, FirstError.Message); Blank())));
+                     If(IsBlank(ttSilosErro),
+                        IfError(
+                            Refresh(lstAtividades), Set(ttSilosErro, FirstError.Message); false,
+                            With({conferido: LookUp(lstAtividades, ID = ttSilosSalvo.ID)},
+                                If(IsBlank(conferido.ID) || conferido.Alimentacao_Silos_JSON <> ttSilosJSON ||
+                                   conferido.Ocorrencia <> ttSilosGrupo || conferido.Cancelado = true ||
+                                   conferido.Status <> "G000001" || conferido.Usuario <> User().FullName ||
+                                   conferido.Sala_Forno <> "S03" || conferido.Tipo_Registro <> "Alimentacao_Silos" ||
+                                   conferido.Turno_Registro <> ComboBoxTurnoSilos.Selected.VALUE ||
+                                   DateValue(conferido.Data_Registro) <> DatePicker2_2.SelectedDate,
+                                   Set(ttSilosErro, "Não foi possível conferir o lançamento. Seus dados foram mantidos."))); true,
+                            Set(ttSilosErro, FirstError.Message); false, true));
+                     If(IsBlank(ttSilosErro),
+                        Set(ttAlterado, false); Set(ttValidar, false); Set(ttSilosGrupo, "");
+                        Notify("Abastecimento salvo com todas as faixas do turno.", NotificationType.Success),
+                        Set(ttAlterado, true); Notify(ttSilosErro, NotificationType.Error));
+                     Set(ttSalvando, false)
+                  )
+              )
+            PaddingBottom: =4
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: =If(ttSalvando, "Salvando…", "Salvar")
+            Tooltip: ="Salvar"
+            Visible: =VarSecaoGS = "Silos"
+            Width: =232
+            X: =Parent.Width - 264
+            Y: =Parent.Height - 64
+      - DatePicker2_2:
+          Control: Classic/DatePicker@2.6.0
+          Properties:
+            AccessibleLabel: ="Data"
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.Texto
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(239, 243, 247, 1)
+            DisplayMode: =If(ttSalvando, DisplayMode.Disabled, DisplayMode.Edit)
+            FocusedBorderColor: =ttTema.Azul
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            IconBackground: =RGBA(239, 244, 255, 1)
+            IconFill: =ttTema.Azul
+            OnChange: =Set(ttSilosGrupo, ""); If(!ttSalvando, Set(ttAlterado, true))
+            Size: =15
+            Visible: =VarSecaoGS = "Silos"
+            Width: =260
+            X: =532
+            Y: =150
+      - TituloMatricula_4:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =ttTema.Texto
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Text: ="Data do lançamento"
+            Visible: =VarSecaoGS = "Silos"
+            Width: =260
+            X: =532
+            Y: =120
+      - DataCardKey30_2:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Texto
+            Color: =ttTema.Azul
+            Font: =Font.'Segoe UI'
+            Height: =24
+            Text: ="Turno"
+            Visible: =VarSecaoGS = "Silos"
+            Width: =240
+            Wrap: =false
+            X: =248
+            Y: =120
+      - TT_SilosPreparar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(87, 114, 197, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            Fill: =RGBA(25, 27, 123, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =1
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: |-
+              =Switch(
+                  ComboBoxTurnoSilos.Selected.VALUE,
+
+                  "22x06",
+                  ClearCollect(
+                      ColSilosSala3,
+                      {Item: "322 AO 324 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "322 AO 324 INT", Nome: "", Situacao: "OK"},
+                      {Item: "325 AO 327 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "325 AO 327 INT", Nome: "", Situacao: "OK"},
+                      {Item: "327 AO 330 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "327 AO 330 INT", Nome: "", Situacao: "OK"},
+                      {Item: "422 AO 424 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "422 AO 424 INT", Nome: "", Situacao: "OK"},
+                      {Item: "425 AO 427 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "425 AO 427 INT", Nome: "", Situacao: "OK"},
+                      {Item: "427 AO 430 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "427 AO 430 INT", Nome: "", Situacao: "OK"}
+                  ),
+
+                  "06x14",
+                  ClearCollect(
+                      ColSilosSala3,
+                      {Item: "301 AO 302 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "303 AO 305 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "305 AO 307 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "308 AO 310 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "310 AO 312 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "313 AO 315 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "401 AO 402 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "403 AO 405 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "405 AO 407 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "408 AO 410 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "410 AO 412 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "413 AO 415 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "315 AO 317 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "317 AO 319 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "320 AO 322 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "415 AO 417 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "417 AO 419 EXT", Nome: "", Situacao: "OK"},
+                      {Item: "420 AO 422 EXT", Nome: "", Situacao: "OK"}
+                  ),
+
+                  "14x22",
+                  ClearCollect(
+                      ColSilosSala3,
+                      {Item: "301 AO 302 INT", Nome: "", Situacao: "OK"},
+                      {Item: "303 AO 305 INT", Nome: "", Situacao: "OK"},
+                      {Item: "305 AO 307 INT", Nome: "", Situacao: "OK"},
+                      {Item: "308 AO 310 INT", Nome: "", Situacao: "OK"},
+                      {Item: "310 AO 312 INT", Nome: "", Situacao: "OK"},
+                      {Item: "313 AO 315 INT", Nome: "", Situacao: "OK"},
+                      {Item: "401 AO 402 INT", Nome: "", Situacao: "OK"},
+                      {Item: "403 AO 405 INT", Nome: "", Situacao: "OK"},
+                      {Item: "405 AO 407 INT", Nome: "", Situacao: "OK"},
+                      {Item: "408 AO 410 INT", Nome: "", Situacao: "OK"},
+                      {Item: "410 AO 412 INT", Nome: "", Situacao: "OK"},
+                      {Item: "413 AO 415 INT", Nome: "", Situacao: "OK"},
+                      {Item: "315 AO 317 INT", Nome: "", Situacao: "OK"},
+                      {Item: "317 AO 319 INT", Nome: "", Situacao: "OK"},
+                      {Item: "320 AO 322 INT", Nome: "", Situacao: "OK"},
+                      {Item: "415 AO 417 INT", Nome: "", Situacao: "OK"},
+                      {Item: "417 AO 419 INT", Nome: "", Situacao: "OK"},
+                      {Item: "420 AO 422 INT", Nome: "", Situacao: "OK"}
+                  ),
+
+                  Clear(ColSilosSala3)
+              );
+              If(!ttSalvando, Set(ttAlterado, true))
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            TabIndex: =-1
+            Text: =""
+            Visible: =false
+            Width: =1
+      - Botão_Silo_GS:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(87, 114, 197, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(25, 27, 123, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =56
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: |-
+              =UpdateContext(
+                  {
+                      VarSecaoGS: "Silos"
+                  }
+              )
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =13
+            Text: ="Alimentação de silos"
+            Width: =188
+            X: =16
+            Y: =232
+      - TT_SilosAjuda:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(79,94,120,1)
+            Font: =Font.'Segoe UI'
+            Height: =32
+            Size: =14
+            Text: ="Confira as faixas do turno. Toque em NÃO OK para indicar uma pendência."
+            Visible: =VarSecaoGS = "Silos"
+            Width: =Parent.Width - 280
+            X: =248
+            Y: =72
+      - TT_SilosContagem:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =ttTema.Texto
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =30
+            Size: =14
+            Text: =Text(CountRows(ColSilosSala3)) & " faixas   •   " & Text(CountIf(ColSilosSala3, Situacao = "OK")) & " OK   •   " & Text(CountIf(ColSilosSala3, Situacao = "NÃO OK")) & " NÃO OK"
+            Visible: =VarSecaoGS = "Silos"
+            Width: =Parent.Width - 280
+            X: =248
+            Y: =210
+      - TT_SilosRodape:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(79,94,120,1)
+            Font: =Font.'Segoe UI'
+            Height: =44
+            Size: =12
+            Text: ="OK indica abastecimento normal. Revise as exceções antes de salvar."
+            Visible: =VarSecaoGS = "Silos"
+            Width: =Parent.Width - 536
+            X: =248
+            Y: =Parent.Height - 64
+      - TT_SilosVazio:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(79,94,120,1)
+            Font: =Font.'Segoe UI'
+            Height: =60
+            Size: =17
+            Text: ="Selecione o turno para carregar as faixas de alimentação."
+            Visible: =IsEmpty(ColSilosSala3)
+            Width: =Parent.Width - 312
+            X: =264
+            Y: =282
+      - TT_Saida_GS:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =ttConfirmarSaida
+            Width: =Parent.Width
+          Children:
+            - TT_DialogShade_Saida_GS:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.AzulEscuro
+                  Fill: =RGBA(8, 4, 92, 0.32)
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - TT_SaidaCaixa_GS:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =284
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Width: =580
+                  X: =Max(0, (Parent.Width - Self.Width) / 2)
+                  Y: =Max(0, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - TT_SaidaTitulo_GS:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =22
+                        Text: ="Tem alterações sem salvar"
+                        Width: =524
+                        X: =28
+                        Y: =24
+                  - TT_SaidaTexto_GS:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =72
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =16
+                        Text: ="Quer continuar o lançamento ou descartar as alterações desta tela?"
+                        Width: =524
+                        X: =28
+                        Y: =84
+                  - TT_Continuar_GS:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisabledColor: =RGBA(79, 94, 120, 1)
+                        DisabledFill: =RGBA(226, 232, 242, 1)
+                        Fill: =ttTema.Azul
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |-
+                          =UpdateContext({ttConfirmarSaida: false})
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Continuar lançando"
+                        Width: =266
+                        X: =28
+                        Y: =198
+                  - TT_Descartar_GS:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisabledColor: =RGBA(79, 94, 120, 1)
+                        DisabledFill: =RGBA(226, 232, 242, 1)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =UpdateContext({ttConfirmarSaida: false}); Set(ttAlterado, false); Set(ttValidar, false); Switch(ttAcaoSaida, "BotaoVoltar_8", Navigate(
+                              TelaInicial,
+                              ScreenTransition.UnCover); true, false)
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Descartar e sair"
+                        Width: =238
+                        X: =314
+                        Y: =198

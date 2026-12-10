@@ -1,0 +1,1337 @@
+// ===== Tabela: AG_QP_Historico =====
+
+AG_QP_Abertas_Responsavel =
+VAR SituacaoFiltro = SELECTEDVALUE ( 'AG_QP_Resumo'[Situacao] )
+VAR DataRef = INT ( [AG_Data_Ref] )
+VAR ProximoDia = DataRef + 1
+VAR Contagem =
+    COUNTROWS (
+        FILTER (
+            'AG_QP_Historico',
+            NOT ISBLANK ( 'AG_QP_Historico'[Data_Registro] )
+                && 'AG_QP_Historico'[Data_Registro] < ProximoDia
+                && (
+                    VAR Estatus = UPPER ( TRIM ( 'AG_QP_Historico'[QP_Status] & "" ) )
+                    VAR Confirmacao = 'AG_QP_Historico'[QP_Atualizado_Em]
+                    RETURN Estatus <> "FEITO"
+                        || ( NOT ISBLANK ( Confirmacao ) && Confirmacao >= ProximoDia )
+                )
+        )
+    )
+RETURN IF ( SituacaoFiltro <> "Feito", IF ( Contagem > 0, Contagem ) )
+
+AG_QP_Exibir_Linha =
+VAR DataRef = INT ( [AG_Data_Ref] )
+VAR ProximoDia = DataRef + 1
+VAR Situacao = SELECTEDVALUE ( 'AG_QP_Resumo'[Situacao] )
+VAR Lancamento = SELECTEDVALUE ( 'AG_QP_Historico'[Data_Registro] )
+VAR Estatus = UPPER ( TRIM ( SELECTEDVALUE ( 'AG_QP_Historico'[QP_Status] ) & "" ) )
+VAR Confirmacao = SELECTEDVALUE ( 'AG_QP_Historico'[QP_Atualizado_Em] )
+VAR Aberta = Estatus <> "FEITO"
+    || ( NOT ISBLANK ( Confirmacao ) && Confirmacao >= ProximoDia )
+VAR FeitaNoDia = Estatus = "FEITO" && NOT ISBLANK ( Confirmacao )
+    && Confirmacao >= DataRef && Confirmacao < ProximoDia
+VAR Exibir = SWITCH ( Situacao, "Aberta", Aberta, "Feito", FeitaNoDia, Aberta || FeitaNoDia )
+RETURN
+    IF ( NOT ISBLANK ( Lancamento ) && Lancamento < ProximoDia && Exibir, 1 )
+
+AG_QP_Situacao_Data =
+VAR DataRef = INT ( [AG_Data_Ref] )
+VAR ProximoDia = DataRef + 1
+VAR Estatus = UPPER ( TRIM ( SELECTEDVALUE ( 'AG_QP_Historico'[QP_Status] ) & "" ) )
+VAR Confirmacao = SELECTEDVALUE ( 'AG_QP_Historico'[QP_Atualizado_Em] )
+RETURN
+    IF (
+        Estatus = "FEITO" && NOT ISBLANK ( Confirmacao ) && Confirmacao < ProximoDia,
+        "FEITO",
+        "ABERTA"
+    )
+
+// ===== Tabela: AG_QP_Resumo =====
+
+AG_QP_Quantidade_Visual =
+VAR DataRef = INT ( [AG_Data_Ref] )
+VAR ProximoDia = DataRef + 1
+VAR Situacao = SELECTEDVALUE ( 'AG_QP_Resumo'[Situacao] )
+RETURN
+    IF (
+        NOT ISBLANK ( Situacao ),
+        COALESCE (
+            COUNTROWS (
+                FILTER (
+                    'AG_QP_Historico',
+                    NOT ISBLANK ( 'AG_QP_Historico'[Data_Registro] )
+                        && 'AG_QP_Historico'[Data_Registro] < ProximoDia
+                        && (
+                            VAR Estatus = UPPER ( TRIM ( 'AG_QP_Historico'[QP_Status] & "" ) )
+                            VAR Confirmacao = 'AG_QP_Historico'[QP_Atualizado_Em]
+                            VAR Aberta = Estatus <> "FEITO"
+                                || ( NOT ISBLANK ( Confirmacao ) && Confirmacao >= ProximoDia )
+                            VAR FeitaNoDia = Estatus = "FEITO"
+                                && NOT ISBLANK ( Confirmacao )
+                                && Confirmacao >= DataRef && Confirmacao < ProximoDia
+                            RETURN SWITCH ( Situacao, "Aberta", Aberta, "Feito", FeitaNoDia, FALSE () )
+                        )
+                )
+            ),
+            0
+        )
+    )
+
+// ===== Tabela: lstAtividades =====
+
+Total_Quantidade_Anomalias =
+SUM('lstAtividades'[Quantidade])
+
+Registros_Atividades =
+COUNTROWS('lstAtividades')
+
+Pendencias_Abertas =
+CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]="Pendencia",'lstAtividades'[Status]="PENDENTE")
+
+Exibicao Silo =
+VAR Nome=SELECTEDVALUE('Silos_S03'[Forno])
+VAR St=[Status_Silo_S03]
+RETURN IF(NOT ISBLANK(St),Nome & UNICHAR(10) & St)
+
+Cor Status Silo =
+SWITCH([Status_Silo_S03],"OK","#DDF0E6","NOK","#FBE7E9","#EEF1F5")
+
+Cor Texto Silo =
+"#18324D"
+
+Exibir GS =
+INT(SELECTEDVALUE('Salas geral'[Sala_Exibicao])="S03")
+
+Titulo GS =
+IF([Exibir GS]=1,"Abastecimento de silos · S03", "Abastecimento de silos")
+
+Titulo Turno GS =
+SELECTEDVALUE('Turnos geral'[Turno],"Todos os turnos")
+
+Cor Botao GS =
+IF([Exibir GS]=1,"#173E86","#67788B")
+
+Cor Borda GS =
+"#DCE4EF"
+
+Status_Seguranca_Resumo =
+VAR N=CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]="Seguranca")
+VAR Nok=CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]="Seguranca",'lstAtividades'[Status]="NOK")
+VAR Ok=CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]="Seguranca",'lstAtividades'[Status]="OK")
+RETURN SWITCH(TRUE(),N=0,"Sem registro",Nok>0,"NOK",Ok=N,"OK","Não informado")
+
+Levantamentos_Resumo =
+CALCULATE([Total_Quantidade_Anomalias],'lstAtividades'[Tipo_Registro]="Pontes_Rolantes",'lstAtividades'[Ocorrencia]="Levantamento")
+
+Manobras_Resumo =
+CALCULATE([Total_Quantidade_Anomalias],'lstAtividades'[Tipo_Registro]="Pontes_Rolantes",'lstAtividades'[Ocorrencia]="Manobra")
+
+Desligamento_Linha_Min =
+CALCULATE([Total_Quantidade_Anomalias],'lstAtividades'[Tipo_Registro]="Deslig_Linha",'lstAtividades'[Ocorrencia]="Minutos")
+
+Seguranca_NOK =
+COALESCE(CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]="Seguranca",'lstAtividades'[Status]="NOK"),0)
+
+Atividades_NOK =
+VAR Outros=CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Status]="NOK",NOT('lstAtividades'[Tipo_Registro] IN {"Silos","Alimentacao_Silos"}))
+VAR Silos=CALCULATE(DISTINCTCOUNT('Silos_Alimentacao_Faixas'[ID]),'Silos_Alimentacao_Faixas'[Status_Faixa]="NOK")
+RETURN COALESCE(Outros,0)+COALESCE(Silos,0)
+
+Forno_Registros =
+COUNTA('lstAtividades'[Forno])
+
+Status_Seguranca =
+[Status_Seguranca_Resumo]
+
+TT3_Registros_Medicoes =
+CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]="Medicao_Excecao")
+
+TT3_Registros_EA =
+CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]="EA_Consumo")
+
+TT3_Registros_QP =
+CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]="Fornos_QP")
+
+TT3_Banho_Medio =
+CALCULATE(
+    AVERAGE('lstAtividades'[Banho]),
+    KEEPFILTERS('lstAtividades'[Banho] > 0 && 'lstAtividades'[Banho] <= 500)
+)
+
+TT3_Temperatura_Media =
+CALCULATE(
+    AVERAGE('lstAtividades'[Temperatura_C]),
+    KEEPFILTERS(
+        'lstAtividades'[Temperatura_C] >= 500
+    )
+)
+
+TT3_Consumo_Medio =
+AVERAGE('lstAtividades'[Potencia_kW])
+
+TT3_Tempo_Medio =
+AVERAGE('lstAtividades'[Tempo_EA_Min])
+
+TT3_Forno_Resumo =
+SELECTEDVALUE('lstAtividades'[Forno])
+
+Status_Silo_S03 =
+VAR Nome=SELECTEDVALUE('Silos_S03'[Forno])
+VAR TurnoSilo=SELECTEDVALUE('Silos_S03'[Turno])
+VAR TurnoValido=CONTAINS(VALUES('Turnos geral'[Turno]),'Turnos geral'[Turno],TurnoSilo)
+VAR N=CALCULATE(COUNTROWS('Silos_Alimentacao_Faixas'),'Silos_Alimentacao_Faixas'[Faixa]=Nome,'Silos_Alimentacao_Faixas'[Turno_Registro]=TurnoSilo)
+VAR Nok=CALCULATE(COUNTROWS('Silos_Alimentacao_Faixas'),'Silos_Alimentacao_Faixas'[Faixa]=Nome,'Silos_Alimentacao_Faixas'[Turno_Registro]=TurnoSilo,'Silos_Alimentacao_Faixas'[Status_Faixa]="NOK")
+VAR Ok=CALCULATE(COUNTROWS('Silos_Alimentacao_Faixas'),'Silos_Alimentacao_Faixas'[Faixa]=Nome,'Silos_Alimentacao_Faixas'[Turno_Registro]=TurnoSilo,'Silos_Alimentacao_Faixas'[Status_Faixa]="OK")
+RETURN IF([Exibir GS]=1 && NOT ISBLANK(Nome) && TurnoValido,SWITCH(TRUE(),Nok>0,"NOK",COALESCE(N,0)=0,"OK",Ok=N,"OK","Não informado"))
+
+TT3_QP_Abertas =
+CALCULATE(
+    COUNTROWS('lstAtividades'),
+    'lstAtividades'[Tipo_Registro] = "Fornos_QP",
+    KEEPFILTERS(UPPER(TRIM('lstAtividades'[QP_Status] & "")) <> "FEITO")
+)
+
+// ===== Tabela: DB =====
+
+Quantidade_DBs =
+[Qtd_DB_Dia]
+
+Fornos_Com_DB =
+CALCULATE(
+    DISTINCTCOUNT('DB'[Forno]),
+    'DB'[Evento] = "DerivBaixa",
+    NOT ISBLANK('DB'[Forno])
+)
+
+Fornos_Com_Quebrada =
+CALCULATE(DISTINCTCOUNT('DB'[Forno]),'DB'[Par2]>0,NOT ISBLANK('DB'[Forno]))
+
+Qtd_DB_Dia =
+CALCULATE(
+    SUMX(
+        SUMMARIZE(
+            'DB',
+            'DB'[Data],
+            'DB'[Forno],
+            "@Qtd", MAX('DB'[Par1])
+        ),
+        [@Qtd]
+    ),
+    REMOVEFILTERS('Turnos geral'),
+    REMOVEFILTERS('DB'[Turno])
+)
+
+Qtd_Quebradas_Dia =
+CALCULATE(
+SUMX(SUMMARIZE('DB','DB'[Data],'DB'[Forno],"@Qtd",MAX('DB'[Par2])),[@Qtd]),
+REMOVEFILTERS('Turnos geral'),REMOVEFILTERS('DB'[Turno]))
+
+Qtd_DB_Entre_Efeitos =
+IF(
+    HASONEVALUE('DB'[Data]),
+    CALCULATE(
+        SUMX(
+            VALUES('DB'[Forno]),
+            VAR UltimoRegistro =
+                CALCULATETABLE(
+                    TOPN(
+                        1,
+                        'DB',
+                        'DB'[Hr_Ev], DESC,
+                        'DB'[Id], DESC
+                    )
+                )
+            RETURN
+                MAXX(
+                    UltimoRegistro,
+                    'DB'[Par3]
+                )
+        ),
+        REMOVEFILTERS('Turnos geral'),
+        REMOVEFILTERS('DB'[Turno])
+    )
+)
+
+Qtd_Quebradas_Entre_Efeitos =
+CALCULATE(
+    SUMX(SUMMARIZE('DB', 'DB'[Data], 'DB'[Forno], "@Qtd", MAX('DB'[Par4])), [@Qtd]),
+    REMOVEFILTERS('Turnos geral'), REMOVEFILTERS('DB'[Turno])
+)
+
+DBs_Por_Turno =
+CALCULATE(SUM('DB'[Incremento_DB]), 'DB'[Evento] = "DerivBaixa")
+
+// ===== Tabela: lstEquipamentos =====
+
+Equipamentos_Disponiveis =
+CALCULATE([Quantidade_Status_Equipamentos],'Status_Equipamentos'[Status]="OK")
+
+Equipamentos_Indisponiveis =
+CALCULATE([Quantidade_Status_Equipamentos],'Status_Equipamentos'[Status]="NOK")
+
+Equipamentos_Registrados =
+CALCULATE(DISTINCTCOUNT('lstEquipamentos'[Chave_Equipamento]),'lstEquipamentos'[Tipo_Registro]="Status")
+
+Equipamentos_Sem_Registro =
+MAX(0,COUNTROWS('Equipamentos')-COALESCE([Equipamentos_Registrados],0))
+
+// ===== Tabela: Fim_EA =====
+
+Quantidade_EA =
+COUNTROWS('Fim_EA')
+
+Duracao_Media_EA_Min =
+AVERAGE('Fim_EA'[Duracao_Minutos])
+
+Frequencia_EA_Correta =
+DIVIDE(CALCULATE([Quantidade_EA],'Fornos'[Elegivel_Frequencia]=TRUE()),[Qtd_Fornos_Frequencia])
+
+Frequencia_EA_22x06 =
+CALCULATE([Frequencia_EA_Correta],FILTER(VALUES('Turnos geral'[Turno]),'Turnos geral'[Turno]="22x06"))
+
+Frequencia_EA_06x14 =
+CALCULATE([Frequencia_EA_Correta],FILTER(VALUES('Turnos geral'[Turno]),'Turnos geral'[Turno]="06x14"))
+
+Frequencia_EA_14x22 =
+CALCULATE([Frequencia_EA_Correta],FILTER(VALUES('Turnos geral'[Turno]),'Turnos geral'[Turno]="14x22"))
+
+// ===== Tabela: Fornos =====
+
+Qtd_Fornos_Frequencia =
+CALCULATE(DISTINCTCOUNT('Fornos'[Forno]),'Fornos'[Elegivel_Frequencia]=TRUE())
+
+// ===== Tabela: lstGestaoPessoal =====
+
+Faltas_Selecionadas =
+SUM('lstGestaoPessoal'[Faltas])
+
+Folgas_Selecionadas =
+SUM('lstGestaoPessoal'[Folgas])
+
+Ferias_Selecionadas =
+SUM('lstGestaoPessoal'[Ferias])
+
+Afastados_Selecionados =
+SUM('lstGestaoPessoal'[Afastados])
+
+Equipe_Disponivel =
+SUM('lstGestaoPessoal'[Total_Equipe_Disponivel])
+
+Equipe_Total =
+SUM('lstGestaoPessoal'[Total_Equipe])
+
+Total_Indisponiveis =
+IF(COUNTROWS('lstGestaoPessoal')=0,BLANK(),[Faltas_Selecionadas]+[Folgas_Selecionadas]+[Ferias_Selecionadas]+[Afastados_Selecionados])
+
+Percentual_Disponibilidade =
+DIVIDE([Equipe_Disponivel],[Equipe_Total])
+
+Percentual_Indisponibilidade =
+DIVIDE([Total_Indisponiveis],[Equipe_Total])
+
+Turno_Selecionado =
+SELECTEDVALUE('Turnos geral'[Turno],"Todos os turnos")
+
+Valor_Status_Equipe =
+SWITCH(SELECTEDVALUE('Status_Equipe'[Status]),"Disponíveis",[Equipe_Disponivel],"Indisponíveis",[Total_Indisponiveis])
+
+Valor_Motivo_Indisponibilidade =
+SWITCH(SELECTEDVALUE('Motivos_Indisponibilidade'[Motivo]),"Faltas",[Faltas_Selecionadas],"Folgas",[Folgas_Selecionadas],"Férias",[Ferias_Selecionadas],"Afastados",[Afastados_Selecionados])
+
+Quem_Faltou =
+VAR Quantidade = [Faltas_Selecionadas]
+VAR Contextos =
+    DISTINCT (
+        SELECTCOLUMNS (
+            FILTER (
+                'lstGestaoPessoal',
+                'lstGestaoPessoal'[Faltas] > 0
+            ),
+            "Data", 'lstGestaoPessoal'[Data_Registro],
+            "Sala",
+                IF (
+                    'lstGestaoPessoal'[Sala_Forno] IN { "S02", "S04", "S02/S04" },
+                    "S02/S04",
+                    'lstGestaoPessoal'[Sala_Forno]
+                ),
+            "Turno", 'lstGestaoPessoal'[Turno_Registro],
+            "Autor", 'lstGestaoPessoal'[Nome_Usuario]
+        )
+    )
+VAR Pessoas =
+    CALCULATETABLE (
+        SUMMARIZE (
+            'lstUsuarios',
+            'lstUsuarios'[Matricula_Usuario],
+            'lstUsuarios'[Nome_Usuario]
+        ),
+        KEEPFILTERS (
+            TREATAS (
+                Contextos,
+                'lstUsuarios'[Data_Apontamento],
+                'lstUsuarios'[Sala_Contexto],
+                'lstUsuarios'[Turno_Usuario],
+                'lstUsuarios'[Apontado_por]
+            )
+        )
+    )
+RETURN
+    IF (
+        COALESCE ( Quantidade, 0 ) <= 0,
+        BLANK (),
+        IF (
+            ISEMPTY ( Pessoas ),
+            "Sem identificação",
+            CONCATENATEX (
+                Pessoas,
+                'lstUsuarios'[Nome_Usuario],
+                UNICHAR ( 10 ),
+                'lstUsuarios'[Nome_Usuario], ASC
+            )
+        )
+    )
+
+// ===== Tabela: Indicadores =====
+
+Atualizado_Em =
+"Atualizado em " & FORMAT(MAX('Indicadores'[Atualizacao]),"dd/MM/yyyy HH:mm") & " · Brasília"
+
+Sala_Selecionada =
+SELECTEDVALUE('Salas geral'[Sala_Exibicao],"Todas as salas")
+
+Periodo_Selecionado =
+VAR A=MIN('Calendario geral'[Date]) VAR B=MAX('Calendario geral'[Date]) RETURN IF(A=B,FORMAT(A,"dd/MM/yyyy"),FORMAT(A,"dd/MM/yyyy") & " a " & FORMAT(B,"dd/MM/yyyy"))
+
+Ultimo_Envio_App =
+MAXX(UNION(ROW("D",CALCULATE(MAX('lstAtividades'[Send_SQL]),REMOVEFILTERS())),ROW("D",CALCULATE(MAX('lstEquipamentos'[Send_SQL]),REMOVEFILTERS())),ROW("D",CALCULATE(MAX('lstGestaoPessoal'[Send_SQL]),REMOVEFILTERS())),ROW("D",CALCULATE(MAX('lstPontes'[Send_SQL]),REMOVEFILTERS())),ROW("D",CALCULATE(MAX('lstVeiculos'[Send_SQL]),REMOVEFILTERS()))),[D])
+
+Recebimento_App =
+"Último envio do app: " & IF(ISBLANK([Ultimo_Envio_App]),"não informado",FORMAT([Ultimo_Envio_App],"dd/MM/yyyy HH:mm"))
+
+Registros_Sem_Data =
+COUNTROWS(FILTER(ALL('lstAtividades'),ISBLANK('lstAtividades'[Data_Registro]))) + COUNTROWS(FILTER(ALL('lstEquipamentos'),ISBLANK('lstEquipamentos'[Data_Registro]))) + COUNTROWS(FILTER(ALL('lstGestaoPessoal'),ISBLANK('lstGestaoPessoal'[Data_Registro]))) + COUNTROWS(FILTER(ALL('lstPontes'),ISBLANK('lstPontes'[Data_Registro]))) + COUNTROWS(FILTER(ALL('lstVeiculos'),ISBLANK('lstVeiculos'[Data_Registro])))
+
+Copias_SQL_Consolidadas =
+SUMX(ALL('lstAtividades'),MAX(0,'lstAtividades'[Copias_SQL]-1)) + SUMX(ALL('lstEquipamentos'),MAX(0,'lstEquipamentos'[Copias_SQL]-1)) + SUMX(ALL('lstGestaoPessoal'),MAX(0,'lstGestaoPessoal'[Copias_SQL]-1)) + SUMX(ALL('lstPontes'),MAX(0,'lstPontes'[Copias_SQL]-1)) + SUMX(ALL('lstVeiculos'),MAX(0,'lstVeiculos'[Copias_SQL]-1))
+
+Status_Sala =
+VAR N=COUNTROWS('lstAtividades')+COUNTROWS('lstGestaoPessoal')+COUNTROWS('lstEquipamentos')+COUNTROWS('lstPontes')+COUNTROWS('lstVeiculos')
+VAR Desvio=[Atividades_NOK]+[Equipamentos_Indisponiveis]+[Pontes_NOK]+[Veiculos_NOK]+[Pendencias_Abertas]
+RETURN IF(N=0,"Sem registro",IF(Desvio>0,"NOK","OK"))
+
+AG_Seg_Registros =
+CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]="Seguranca")
+
+AG_Seg_NOK =
+[Seguranca_NOK]
+
+AG_Seg_Salas_NOK =
+COALESCE(COUNTROWS(FILTER(VALUES('Salas geral'[Sala_Acompanhamento]),
+NOT ISBLANK('Salas geral'[Sala_Acompanhamento]) && CALCULATE([Seguranca_NOK])>0)),0)
+
+AG_Seg_Salas_Com_Registro =
+COALESCE(COUNTROWS(FILTER(VALUES('Salas geral'[Sala_Acompanhamento]),
+NOT ISBLANK('Salas geral'[Sala_Acompanhamento]) && CALCULATE([AG_Seg_Registros])>0)),0)
+
+AG_Seg_Salas_Sem_Registro =
+COALESCE(COUNTROWS(FILTER(VALUES('Salas geral'[Sala_Acompanhamento]),
+NOT ISBLANK('Salas geral'[Sala_Acompanhamento]) && 'Salas geral'[Sala_Acompanhamento]<>"S02/S04" && COALESCE(CALCULATE([AG_Seg_Registros]),0)=0)),0)
+
+AG_Seg_Status =
+SWITCH([Status_Seguranca_Resumo],"OK","OK","NOK","NOK","Sem registro","OK","Sem status")
+
+AG_Seg_Detalhe =
+IF([AG_Seg_NOK]>0,"Apontamentos NOK registrados · consulte as observações abaixo",
+IF(COALESCE([AG_Seg_Registros],0)=0,"Sem lançamento · segurança exibida como OK","Nenhum NOK registrado na data selecionada"))
+
+AG_Equipe_Celula =
+VAR N=COUNTROWS('lstGestaoPessoal')
+VAR Disp=[Equipe_Disponivel]
+VAR Total=[Equipe_Total]
+RETURN IF(N=0,"Sem registro",FORMAT(Disp,"0") & "/" & FORMAT(Total,"0") &
+IF(Total>0," (" & FORMAT(DIVIDE(Disp,Total),"0%") & ")",""))
+
+AG_Equip_NOK =
+COALESCE([Equipamentos_Indisponiveis],0)
+
+AG_Equip_Sem_Status =
+COALESCE([Equipamentos_Sem_Registro],0)
+
+AG_Vazamentos =
+COALESCE([Quantidade_Vazamentos],0)
+
+AG_Fornos_Operados =
+COALESCE([Operacao_Fornos],0)
+
+AG_DBs =
+COALESCE([Qtd_DB_Dia],0)
+
+AG_Quebradas =
+COALESCE([Qtd_Quebradas_Dia],0)
+
+AG_Desligamento_Min =
+COALESCE([Desligamento_Linha_Min],0)
+
+AG_Pendencias =
+COALESCE([Pendencias_Abertas],0)
+
+AG_EA_Por_Forno =
+VAR Fornos=[Qtd_Fornos_Frequencia]
+VAR Eventos=CALCULATE([Quantidade_EA],'Fornos'[Elegivel_Frequencia]=TRUE())
+RETURN IF(Fornos>0,DIVIDE(COALESCE(Eventos,0),Fornos),BLANK())
+
+AG_Cubas_Tendencia =
+VAR D=SELECTEDVALUE('Calendario Tendencia'[Data])
+VAR F=MAX('Calendario geral'[Date])
+RETURN IF(NOT ISBLANK(D) && D>=F-14 && D<=F,
+CALCULATE([Cubas_Correndo_Media],REMOVEFILTERS('Calendario geral'),TREATAS({D},'Calendario geral'[Date])))
+
+AG_Contexto =
+"Visão diária · " & [Periodo_Selecionado] & " · todas as salas"
+
+AG_Atualizacao =
+[Atualizado_Em] & "  |  " & [Recebimento_App]
+
+AG_Data_Ref =
+VAR Atualizacao = MAX('Indicadores'[Atualizacao])
+RETURN IF(HASONEVALUE('Calendario geral'[Date]), MAX('Calendario geral'[Date]), INT(Atualizacao))
+
+AG_Seg_Resumo_Visual =
+FORMAT([AG_Seg_NOK],"0") & " NOK · " & FORMAT([AG_Seg_Salas_NOK],"0") & " grupos afetados · " & FORMAT([AG_Seg_Salas_Com_Registro],"0") & " com registro · " & FORMAT([AG_Seg_Salas_Sem_Registro],"0") & " sem registro"
+
+AG_Processo_Resumo =
+"Fornos operados: " & FORMAT([AG_Fornos_Operados],"0") & "   |   Desligamento de linha: " & FORMAT([AG_Desligamento_Min],"0.##") & " min"
+
+AG_Seg_Cor =
+SWITCH([AG_Seg_Status],"NOK","#B33746","OK","#247354","#A86D14")
+
+AG_Pend_Acumuladas =
+VAR Ref = [AG_Data_Ref]
+RETURN COALESCE(CALCULATE([Pendencias_Abertas], REMOVEFILTERS('Calendario geral'), REMOVEFILTERS('Turnos geral'),
+    'lstAtividades'[Data_Registro] <= Ref, NOT ISBLANK('lstAtividades'[Data_Registro])),0)
+
+AG_Pend_Por_Idade =
+VAR Ref = [AG_Data_Ref]
+VAR Menor = MIN('AG Faixas Pendencias'[MinDias])
+VAR Maior = MAX('AG Faixas Pendencias'[MaxDias])
+RETURN COALESCE(CALCULATE([Pendencias_Abertas], REMOVEFILTERS('Calendario geral'), REMOVEFILTERS('Turnos geral'),
+    'lstAtividades'[Data_Registro] <= Ref - Menor,
+    'lstAtividades'[Data_Registro] >= IF(Maior > 1000000, DATE(1900,1,1), Ref - Maior),
+    NOT ISBLANK('lstAtividades'[Data_Registro])),0)
+
+AG_Pend_Antiga_Data =
+VAR Ref = [AG_Data_Ref]
+RETURN CALCULATE(MIN('lstAtividades'[Data_Registro]), REMOVEFILTERS('Calendario geral'), REMOVEFILTERS('Turnos geral'),
+    'lstAtividades'[Tipo_Registro]="Pendencia", 'lstAtividades'[Status]="PENDENTE", 'lstAtividades'[Data_Registro] <= Ref,
+    NOT ISBLANK('lstAtividades'[Data_Registro]))
+
+AG_Pend_Idade_Max =
+VAR Data = [AG_Pend_Antiga_Data] RETURN IF(NOT ISBLANK(Data), DATEDIFF(Data,[AG_Data_Ref],DAY))
+
+AG_Pend_Titulo =
+"Pendências atualmente abertas · lançadas até " & FORMAT([AG_Data_Ref],"dd/MM/yyyy")
+
+AG_Pend_Antiga_Resumo =
+VAR Ref = [AG_Data_Ref]
+VAR Base = CALCULATETABLE('lstAtividades', REMOVEFILTERS('Calendario geral'), REMOVEFILTERS('Turnos geral'),
+    'lstAtividades'[Tipo_Registro]="Pendencia", 'lstAtividades'[Status]="PENDENTE", 'lstAtividades'[Data_Registro]<=Ref,
+    NOT ISBLANK('lstAtividades'[Data_Registro]))
+VAR Antigas = TOPN(3, Base, 'lstAtividades'[Data_Registro],ASC, 'lstAtividades'[ID],ASC)
+RETURN IF(COUNTROWS(Base)=0,"Nenhuma pendência aberta até a data",
+    CONCATENATEX(Antigas, 'lstAtividades'[Sala_Forno] & " · " & FORMAT(DATEDIFF('lstAtividades'[Data_Registro],Ref,DAY),"0") & " dias · " &
+        FORMAT('lstAtividades'[Data_Registro],"dd/MM") & UNICHAR(10) &
+        LEFT(COALESCE('lstAtividades'[Observacao],'lstAtividades'[Ocorrencia],"Sem descrição"),95),
+        UNICHAR(10)&UNICHAR(10),'lstAtividades'[Data_Registro],ASC))
+
+AG_QP_Registros =
+COALESCE(
+    CALCULATE(
+        [TT3_Registros_QP],
+        KEEPFILTERS(
+            'lstAtividades'[Sala_Forno] = "S03"
+        )
+    ),
+    0
+)
+
+AG_EA_Criticos =
+COALESCE(CALCULATE([TT3_Registros_EA], KEEPFILTERS('lstAtividades'[Tempo_EA_Min]>=10), KEEPFILTERS('lstAtividades'[Potencia_kW]>=500)),0)
+
+AG_Medicoes_Registros =
+COALESCE([TT3_Registros_Medicoes],0)
+
+AG_QP_Fornos =
+VAR DataRef = INT([AG_Data_Ref])
+VAR ProximoDia = DataRef + 1
+VAR Situacao = SELECTEDVALUE('AG_QP_Resumo'[Situacao])
+VAR BaseQP =
+    FILTER(ALL('lstAtividades'),
+        'lstAtividades'[Tipo_Registro] = "Fornos_QP"
+        && 'lstAtividades'[Sala_Forno] = "S03"
+        && NOT ISBLANK('lstAtividades'[Data_Registro])
+        && 'lstAtividades'[Data_Registro] < ProximoDia
+        && NOT ( LOWER ( TRIM ( 'lstAtividades'[Cancelado] & "" ) ) IN { "true", "1" } ))
+VAR QPsNoRecorte =
+    FILTER(BaseQP,
+        VAR StatusQP = UPPER(TRIM('lstAtividades'[QP_Status] & ""))
+        VAR Conclusao = 'lstAtividades'[QP_Atualizado_Em]
+        VAR Aberta = StatusQP <> "FEITO" || (NOT ISBLANK(Conclusao) && Conclusao >= ProximoDia)
+        VAR FeitaNoDia = StatusQP = "FEITO" && NOT ISBLANK(Conclusao) && Conclusao >= DataRef && Conclusao < ProximoDia
+        RETURN SWITCH(Situacao, "Aberta", Aberta, "Feito", FeitaNoDia, Aberta || FeitaNoDia))
+VAR ListaFornos = SUMMARIZE(QPsNoRecorte, 'lstAtividades'[Sala_Forno], 'lstAtividades'[Forno])
+VAR N = COUNTROWS(ListaFornos)
+VAR Mostrados = TOPN(8, ListaFornos, 'lstAtividades'[Forno], ASC)
+RETURN IF(N = 0, "Sem QP aberta até a data nem confirmada no dia",
+    "Fornos: " & CONCATENATEX(Mostrados, COALESCE('lstAtividades'[Forno], "não informado"), " · ", 'lstAtividades'[Forno], ASC)
+    & IF(N > 8, " · +" & FORMAT(N-8, "0") & " em Atividades", ""))
+
+AG_QP_Fornos_Completos =
+VAR DataRef = INT([AG_Data_Ref])
+VAR ProximoDia = DataRef + 1
+VAR Situacao = SELECTEDVALUE('AG_QP_Resumo'[Situacao])
+VAR BaseQP =
+    FILTER(ALL('lstAtividades'),
+        'lstAtividades'[Tipo_Registro] = "Fornos_QP"
+        && 'lstAtividades'[Sala_Forno] = "S03"
+        && NOT ISBLANK('lstAtividades'[Data_Registro])
+        && 'lstAtividades'[Data_Registro] < ProximoDia
+        && NOT ( LOWER ( TRIM ( 'lstAtividades'[Cancelado] & "" ) ) IN { "true", "1" } ))
+VAR QPsNoRecorte =
+    FILTER(BaseQP,
+        VAR StatusQP = UPPER(TRIM('lstAtividades'[QP_Status] & ""))
+        VAR Conclusao = 'lstAtividades'[QP_Atualizado_Em]
+        VAR Aberta = StatusQP <> "FEITO" || (NOT ISBLANK(Conclusao) && Conclusao >= ProximoDia)
+        VAR FeitaNoDia = StatusQP = "FEITO" && NOT ISBLANK(Conclusao) && Conclusao >= DataRef && Conclusao < ProximoDia
+        RETURN SWITCH(Situacao, "Aberta", Aberta, "Feito", FeitaNoDia, Aberta || FeitaNoDia))
+VAR ListaFornos = SUMMARIZE(QPsNoRecorte, 'lstAtividades'[Sala_Forno], 'lstAtividades'[Forno])
+RETURN CONCATENATEX(ListaFornos, 'lstAtividades'[Sala_Forno] & " / " & COALESCE('lstAtividades'[Forno], "não informado"), ", ", 'lstAtividades'[Forno], ASC)
+
+AG_EAC_Fornos =
+VAR ListaFornos = CALCULATETABLE(SUMMARIZE('lstAtividades','lstAtividades'[Sala_Forno],'lstAtividades'[Forno]),'lstAtividades'[Tipo_Registro]="EA_Consumo", KEEPFILTERS('lstAtividades'[Tempo_EA_Min]>=10), KEEPFILTERS('lstAtividades'[Potencia_kW]>=500))
+VAR N = COUNTROWS(ListaFornos)
+VAR Mostrados = TOPN(8,ListaFornos,'lstAtividades'[Sala_Forno],ASC,'lstAtividades'[Forno],ASC)
+RETURN IF([AG_EA_Criticos]=0,"Sem EA ≥ 10 min e ≥ 500 kW na data",
+    "Fornos: " & CONCATENATEX(Mostrados,'lstAtividades'[Sala_Forno]&" / "&COALESCE('lstAtividades'[Forno],"não informado")," · ",'lstAtividades'[Sala_Forno]&'lstAtividades'[Forno],ASC) &
+    IF(N>8," · +"&FORMAT(N-8,"0")&" em Atividades",""))
+
+AG_EAC_Fornos_Completos =
+VAR ListaFornos = CALCULATETABLE(SUMMARIZE('lstAtividades','lstAtividades'[Sala_Forno],'lstAtividades'[Forno]),'lstAtividades'[Tipo_Registro]="EA_Consumo", KEEPFILTERS('lstAtividades'[Tempo_EA_Min]>=10), KEEPFILTERS('lstAtividades'[Potencia_kW]>=500))
+RETURN CONCATENATEX(ListaFornos,'lstAtividades'[Sala_Forno]&" / "&COALESCE('lstAtividades'[Forno],"não informado"),", ",'lstAtividades'[Sala_Forno]&'lstAtividades'[Forno],ASC)
+
+AG_Med_Fornos =
+VAR ListaFornos = CALCULATETABLE(SUMMARIZE('lstAtividades','lstAtividades'[Sala_Forno],'lstAtividades'[Forno]),'lstAtividades'[Tipo_Registro]="Medicao_Excecao")
+VAR N = COUNTROWS(ListaFornos)
+VAR Mostrados = TOPN(8,ListaFornos,'lstAtividades'[Sala_Forno],ASC,'lstAtividades'[Forno],ASC)
+RETURN IF([AG_Medicoes_Registros]=0,"Sem lançamento na data",
+    "Fornos: " & CONCATENATEX(Mostrados,'lstAtividades'[Sala_Forno]&" / "&COALESCE('lstAtividades'[Forno],"não informado")," · ",'lstAtividades'[Sala_Forno]&'lstAtividades'[Forno],ASC) &
+    IF(N>8," · +"&FORMAT(N-8,"0")&" em Atividades",""))
+
+AG_Med_Fornos_Completos =
+VAR ListaFornos = CALCULATETABLE(SUMMARIZE('lstAtividades','lstAtividades'[Sala_Forno],'lstAtividades'[Forno]),'lstAtividades'[Tipo_Registro]="Medicao_Excecao")
+RETURN CONCATENATEX(ListaFornos,'lstAtividades'[Sala_Forno]&" / "&COALESCE('lstAtividades'[Forno],"não informado"),", ",'lstAtividades'[Sala_Forno]&'lstAtividades'[Forno],ASC)
+
+AG_Atencao_Sala =
+VAR Sala = SELECTEDVALUE('Salas geral'[Sala_Acompanhamento],"Todas as salas")
+VAR Seg = [AG_Seg_NOK]
+VAR Equip = [AG_Equip_NOK]
+VAR Pont = [Pontes_NOK]
+VAR Veic = [Veiculos_NOK]
+VAR Vaz = [AG_Vazamentos]
+VAR EA = [AG_EA_Criticos]
+VAR DBs = [AG_DBs]
+VAR Med = [AG_Medicoes_Registros]
+VAR QP = [AG_QP_Registros]
+VAR Pend = [AG_Pendencias]
+VAR Outros = MAX(0,[Atividades_NOK]-Seg)
+VAR Itens = UNION(
+    ROW("Ordem",1,"Rotulo","segurança NOK","N",Seg),
+    ROW("Ordem",2,"Rotulo","equip. NOK","N",Equip),
+    ROW("Ordem",3,"Rotulo","pontes NOK","N",Pont),
+    ROW("Ordem",4,"Rotulo","veículos NOK","N",Veic),
+    ROW("Ordem",5,"Rotulo","vazamentos","N",Vaz),
+    ROW("Ordem",6,"Rotulo","EA crítico","N",EA),
+    ROW("Ordem",7,"Rotulo","DBs","N",DBs),
+    ROW("Ordem",8,"Rotulo","exceções medição","N",Med),
+    ROW("Ordem",9,"Rotulo","QPs","N",QP),
+    ROW("Ordem",10,"Rotulo","pendências do dia","N",Pend),
+    ROW("Ordem",11,"Rotulo","outras ativ. NOK","N",Outros))
+VAR Ativos = FILTER(Itens,[N]>0)
+VAR Resumo = TOPN(4,Ativos,[Ordem],ASC)
+RETURN Sala & "  ·  " & IF(COUNTROWS(Ativos)=0,"sem ocorrências nos indicadores acompanhados",
+    CONCATENATEX(Resumo,FORMAT([N],"0")&" "&[Rotulo],"  ·  ",[Ordem],ASC) &
+    IF(COUNTROWS(Ativos)>4,"  ·  +"&FORMAT(COUNTROWS(Ativos)-4,"0")&" tipos abaixo",""))
+
+AG_Atencao_Cor =
+IF([AG_Seg_NOK]>0,"#B33746",IF([AG_Equip_NOK]+[Pontes_NOK]+[Veiculos_NOK]+[AG_Vazamentos]+[AG_EA_Criticos]>0,"#935A12","#163D65"))
+
+AG_Producao_Por_Cuba =
+VAR Cubas = SUM('Produção'[CUBAS_CORRENDO])
+RETURN IF(Cubas>0,DIVIDE([Producao_Total],Cubas))
+
+AG_Prod_Anterior =
+VAR Ref = [AG_Data_Ref]
+RETURN CALCULATE([AG_Producao_Por_Cuba], REMOVEFILTERS('Calendario geral'), TREATAS({Ref-1},'Calendario geral'[Date]))
+
+AG_Prod_Variacao =
+VAR Atual=[AG_Producao_Por_Cuba] VAR Anterior=[AG_Prod_Anterior] RETURN IF(NOT ISBLANK(Atual) && NOT ISBLANK(Anterior) && Anterior<>0,DIVIDE(Atual-Anterior,ABS(Anterior)))
+
+AG_Prod_Rotulos =
+VAR Salas = FILTER(VALUES('Salas geral'[Sala_Exibicao_Separada]),NOT ISBLANK('Salas geral'[Sala_Exibicao_Separada]) &&
+    (NOT ISBLANK(CALCULATE([AG_Producao_Por_Cuba])) || NOT ISBLANK(CALCULATE([AG_Prod_Anterior]))))
+RETURN IF(COUNTROWS(Salas)=0,"Sem dados de produção na data e no dia anterior",
+    "Δ vs dia anterior: " & CONCATENATEX(Salas,'Salas geral'[Sala_Exibicao_Separada] & " " &
+        IF(ISBLANK(CALCULATE([AG_Prod_Variacao])),"s/comparação",FORMAT(CALCULATE([AG_Prod_Variacao]),"+0.0%;-0.0%;0.0%")),
+        " · ",'Salas geral'[Sala_Exibicao_Separada],ASC))
+
+AG_Efic_Anterior =
+VAR Ref = [AG_Data_Ref]
+RETURN CALCULATE([Eficiencia_Media], REMOVEFILTERS('Calendario geral'), TREATAS({Ref-1},'Calendario geral'[Date]))
+
+AG_Efic_Variacao =
+VAR Atual=[Eficiencia_Media] VAR Anterior=[AG_Efic_Anterior] RETURN IF(NOT ISBLANK(Atual) && NOT ISBLANK(Anterior) && Anterior<>0,DIVIDE(Atual-Anterior,ABS(Anterior)))
+
+AG_Efic_Rotulos =
+VAR Salas = FILTER(VALUES('Salas geral'[Sala_Exibicao_Separada]),NOT ISBLANK('Salas geral'[Sala_Exibicao_Separada]) &&
+    (NOT ISBLANK(CALCULATE([Eficiencia_Media])) || NOT ISBLANK(CALCULATE([AG_Efic_Anterior]))))
+RETURN IF(COUNTROWS(Salas)=0,"Sem valores de eficiência na data e no dia anterior",
+    "Δ vs dia anterior: " & CONCATENATEX(Salas,'Salas geral'[Sala_Exibicao_Separada] & " " &
+        IF(ISBLANK(CALCULATE([AG_Efic_Variacao])),"s/comparação",FORMAT(CALCULATE([AG_Efic_Variacao]),"+0.0%;-0.0%;0.0%")),
+        " · ",'Salas geral'[Sala_Exibicao_Separada],ASC))
+
+AG_Comp_Data =
+VAR Ref = [AG_Data_Ref]
+VAR Atualizacao = MAX('Indicadores'[Atualizacao])
+VAR DiaAtual = INT(Atualizacao)
+RETURN IF(NOT ISBLANK(Atualizacao) && Ref<=DiaAtual, IF(Ref=DiaAtual && HOUR(Atualizacao)<6, Ref-1, Ref))
+
+AG_Comp_Ordem =
+VAR Ref = [AG_Data_Ref]
+VAR Atualizacao = MAX('Indicadores'[Atualizacao])
+VAR Hora = HOUR(Atualizacao)
+RETURN IF(NOT ISBLANK([AG_Comp_Data]), IF(Ref<INT(Atualizacao) || Hora<6 || Hora>=22,3,IF(Hora<14,1,2)))
+
+AG_Comp_Anterior_Data =
+VAR D=[AG_Comp_Data] RETURN IF(NOT ISBLANK(D),D-IF([AG_Comp_Ordem]=1,1,0))
+
+AG_Comp_Anterior_Ordem =
+VAR O=[AG_Comp_Ordem] RETURN IF(NOT ISBLANK(O),IF(O=1,3,O-1))
+
+AG_Comp_Base =
+VAR Indicador = SELECTEDVALUE('AG Comparacao'[Ordem])
+VAR Sala = SELECTEDVALUE('Salas geral'[Sala_Acompanhamento])
+VAR Efetivo = IF(Sala="S02/S04",
+    CALCULATE(IF(COUNTROWS('lstGestaoPessoal')>0,[Equipe_Disponivel]),
+        REMOVEFILTERS('Salas geral'),
+        TREATAS({"S02","S04","S02/S04"},'Salas geral'[Sala_Real])),
+    IF(COUNTROWS('lstGestaoPessoal')>0,[Equipe_Disponivel]))
+RETURN SWITCH(Indicador,
+    1,IF([Horas_Apontadas_Pontes]>0,[Disponibilidade_Pontes]),
+    2,IF([Horas_Apontadas_Veiculos]>0,[Disponibilidade_no_Turno]),
+    3,IF(Sala IN {"S02","S04"},BLANK(),Efetivo),
+    4,IF(COUNTROWS('lstAtividades')>0,[Atividades_NOK]))
+
+AG_Comp_Atual =
+VAR D=[AG_Comp_Data]
+VAR O=[AG_Comp_Ordem]
+VAR Turno=SWITCH(O,1,"22x06",2,"06x14",3,"14x22")
+RETURN IF(NOT ISBLANK(D),CALCULATE([AG_Comp_Base],REMOVEFILTERS('Calendario geral'),REMOVEFILTERS('Turnos geral'),
+    TREATAS({D},'Calendario geral'[Date]), TREATAS({Turno},'Turnos geral'[Turno])))
+
+AG_Comp_Anterior =
+VAR D=[AG_Comp_Anterior_Data]
+VAR O=[AG_Comp_Anterior_Ordem]
+VAR Turno=SWITCH(O,1,"22x06",2,"06x14",3,"14x22")
+RETURN IF(NOT ISBLANK(D),CALCULATE([AG_Comp_Base],REMOVEFILTERS('Calendario geral'),REMOVEFILTERS('Turnos geral'),
+    TREATAS({D},'Calendario geral'[Date]), TREATAS({Turno},'Turnos geral'[Turno])))
+
+AG_Comp_Delta =
+VAR A=[AG_Comp_Atual] VAR B=[AG_Comp_Anterior] RETURN IF(NOT ISBLANK(A) && NOT ISBLANK(B),A-B)
+
+AG_Comp_Celula =
+VAR D=[AG_Comp_Delta]
+VAR I=SELECTEDVALUE('AG Comparacao'[Ordem])
+VAR Sala=SELECTEDVALUE('Salas geral'[Sala_Acompanhamento])
+RETURN IF(I=3 && Sala IN {"S02","S04"},"N/A",
+    IF(ISBLANK(D),"Sem comparação",IF(ABS(D)<0.000001,"= Estável",
+        IF(D>0,"▲ ","▼ ") & IF(I<=2,FORMAT(D*100,"+0.0;-0.0;0.0")&" pp",FORMAT(D,"+0;-0;0")))))
+
+AG_Comp_Cor_Fundo =
+VAR D=[AG_Comp_Delta] VAR I=SELECTEDVALUE('AG Comparacao'[Ordem]) RETURN IF(ISBLANK(D),"#EDF1F5",IF(ABS(D)<0.000001,"#E7EFF7",IF(IF(I=4,-D,D)>0,"#DDF0E6","#FBE7E9")))
+
+AG_Comp_Cor_Texto =
+VAR D=[AG_Comp_Delta] VAR I=SELECTEDVALUE('AG Comparacao'[Ordem]) RETURN IF(ISBLANK(D),"#637589",IF(ABS(D)<0.000001,"#163D65",IF(IF(I=4,-D,D)>0,"#247354","#B33746")))
+
+AG_Comp_Contexto =
+VAR D=[AG_Comp_Data]
+VAR O=[AG_Comp_Ordem]
+VAR A=[AG_Comp_Anterior_Data]
+VAR P=[AG_Comp_Anterior_Ordem]
+RETURN IF(ISBLANK(D),"Sem período encerrado para comparar",
+    FORMAT(D,"dd/MM") & " " & SWITCH(O,1,"22x06",2,"06x14",3,"14x22") & "  vs  " &
+    FORMAT(A,"dd/MM") & " " & SWITCH(P,1,"22x06",2,"06x14",3,"14x22") & " · último turno encerrado")
+
+AG_Preench_Registros =
+VAR Modulo = SELECTEDVALUE('AG Modulos'[Ordem])
+VAR Turno = SELECTEDVALUE('Turnos geral'[Turno])
+VAR Sala = SELECTEDVALUE('Salas geral'[Sala_Acompanhamento])
+VAR Efetivo = IF(Sala="S02/S04",
+    CALCULATE(COUNTROWS('lstGestaoPessoal'),REMOVEFILTERS('Salas geral'),
+        TREATAS({"S02","S04","S02/S04"},'Salas geral'[Sala_Real])),
+    COUNTROWS('lstGestaoPessoal'))
+RETURN IF((Turno="ADM" && Modulo IN {5,6}) || (Modulo=3 && Sala IN {"S02","S04"}),BLANK(),
+    SWITCH(Modulo,
+        1,COALESCE([AG_Seg_Registros],0),
+        2,COALESCE(CALCULATE(COUNTROWS('lstAtividades'),'lstAtividades'[Tipo_Registro]<>"Seguranca"),0),
+        3,COALESCE(Efetivo,0),
+        4,COALESCE(CALCULATE(COUNTROWS('lstEquipamentos'),'lstEquipamentos'[Tipo_Registro]="Status"),0),
+        5,COALESCE(COUNTROWS('lstPontes'),0),
+        6,COALESCE(CALCULATE(COUNTROWS('lstVeiculos'),'lstVeiculos'[Tipo_Registro]="Status"),0)))
+
+AG_Preench_Celula =
+VAR N=[AG_Preench_Registros] RETURN IF(ISBLANK(N),"N/A",IF(N>0,"●","—"))
+
+AG_Preench_Cor_Fundo =
+VAR N=[AG_Preench_Registros] RETURN IF(ISBLANK(N),"#F4F7FA",IF(N>0,"#DDF0E6","#EDF1F5"))
+
+AG_Preench_Cor_Texto =
+VAR N=[AG_Preench_Registros] RETURN IF(ISBLANK(N),"#8C99A6",IF(N>0,"#247354","#637589"))
+
+AG_QP_Situacao_Atual =
+COALESCE(
+    CALCULATE(
+        [TT3_Registros_QP],
+        REMOVEFILTERS('Calendario geral'),
+        REMOVEFILTERS('Turnos geral'),
+        REMOVEFILTERS('lstAtividades'[Data_Registro]),
+        REMOVEFILTERS('lstAtividades'[Turno_Registro]),
+        'lstAtividades'[Sala_Forno] = "S03",
+        NOT ( LOWER ( TRIM ( 'lstAtividades'[Cancelado] & "" ) ) IN { "true", "1" } )
+    ),
+    0
+)
+
+Medida =
+nan
+
+Medida 2 =
+nan
+
+Medida 3 =
+nan
+
+// ===== Tabela: Inicio_EA =====
+
+_EA_menor24 =
+VAR Validos=FILTER('Inicio_EA','Inicio_EA'[Evento]="InicioEA" && NOT ISBLANK('Inicio_EA'[Dif_Hr]))
+RETURN DIVIDE(COUNTROWS(FILTER(Validos,'Inicio_EA'[Dif_Hr]<24)),COUNTROWS(Validos))
+
+_EA_80 =
+VAR Validos=FILTER('Inicio_EA','Inicio_EA'[Evento]="InicioEA" && NOT ISBLANK('Inicio_EA'[Dif_Hr]))
+RETURN DIVIDE(COUNTROWS(FILTER(Validos,'Inicio_EA'[Dif_Hr]>80)),COUNTROWS(Validos))
+
+EA_Intervalo_Nao_Informado =
+COUNTROWS(FILTER('Inicio_EA',ISBLANK('Inicio_EA'[Dif_Hr])))
+
+// ===== Tabela: Linhas_Distribuicao_Equipe =====
+
+Distribuicao_Equipe_Base =
+VAR LinhaSelecionada =
+    SELECTEDVALUE('Linhas_Distribuicao_Equipe'[Area_Atuacao])
+
+VAR SalaSelecionada =
+    SELECTEDVALUE('Salas geral'[Sala_Exibicao])
+
+VAR LinhaSala3 =
+    LinhaSelecionada IN {
+        "TOTAL EQUIPE",
+        "TOTAL DISPONÍVEL",
+        "Afastados",
+        "Faltas",
+        "Férias",
+        "Folgas",
+        "Supervisor",
+        "Técnicos",
+        "Ponte Rolante",
+        "Bobcat",
+        "Op. Ânodo",
+        "Alimentador",
+        "Empilhadeira",
+        "Assopração",
+        "Treinamento",
+        "Operador Grupo A",
+        "Operador Grupo B",
+        "Operador Grupo C",
+        "Operador Grupo DE",
+        "Alimentador Silo"
+    }
+
+VAR LinhaOutrasSalas =
+    NOT (
+        LinhaSelecionada IN {
+            "Operador Grupo A",
+            "Operador Grupo B",
+            "Operador Grupo C",
+            "Operador Grupo DE",
+            "Alimentador Silo"
+        }
+    )
+
+VAR ExibirLinha =
+    SWITCH(TRUE(),
+        ISBLANK(SalaSelecionada), TRUE(), SalaSelecionada = "S03",
+        LinhaSala3,
+        LinhaOutrasSalas
+    )
+
+VAR TemRegistros = COUNTROWS('lstGestaoPessoal') > 0
+VAR ValorLinha =
+    SWITCH(
+        LinhaSelecionada,
+
+        "Supervisor",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Supervisor]),
+                0
+            ),
+
+        "Técnicos",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Tecnico]),
+                0
+            ),
+
+        "Limpeza sob sala",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Limpeza_sob_sala]),
+                0
+            ),
+
+        "Ponte Rolante",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Ponte]),
+                0
+            ),
+
+        "Bobcat",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Bobcat]),
+                0
+            ),
+
+        "Op. Ânodo",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Op_anodo]),
+                0
+            ),
+
+        "Op. Piso",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Op_piso]),
+                0
+            ),
+
+        "Rodão",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Rodao]),
+                0
+            ),
+
+        "Alimentador",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Alimentador]),
+                0
+            ),
+
+        "Encostamento",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Encostamento]),
+                0
+            ),
+
+        "CQC",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_cqc]),
+                0
+            ),
+
+        "Empilhadeira",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Empilhadeira]),
+                0
+            ),
+
+        "Medição",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Medicao]),
+                0
+            ),
+
+        "Assopração",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Assopracao]),
+                0
+            ),
+
+        "Treinamento",
+            COALESCE(
+                SUM('lstGestaoPessoal'[QTD_Treinamento]),
+                0
+            ),
+
+        "Operador Grupo A",
+            COALESCE(
+                SUMX(
+                    'lstGestaoPessoal',
+                    IFERROR(
+                        VALUE(
+                            'lstGestaoPessoal'[QTD_Operador_Grupo_A]
+                        ),
+                        0
+                    )
+                ),
+                0
+            ),
+
+        "Operador Grupo B",
+            COALESCE(
+                SUMX(
+                    'lstGestaoPessoal',
+                    IFERROR(
+                        VALUE(
+                            'lstGestaoPessoal'[QTD_Operador_Grupo_B]
+                        ),
+                        0
+                    )
+                ),
+                0
+            ),
+
+        "Operador Grupo C",
+            COALESCE(
+                SUMX(
+                    'lstGestaoPessoal',
+                    IFERROR(
+                        VALUE(
+                            'lstGestaoPessoal'[QTD_Operador_Grupo_C]
+                        ),
+                        0
+                    )
+                ),
+                0
+            ),
+
+        "Operador Grupo DE",
+            COALESCE(
+                SUMX(
+                    'lstGestaoPessoal',
+                    IFERROR(
+                        VALUE(
+                            'lstGestaoPessoal'[QTD_Operador_Grupo_DE]
+                        ),
+                        0
+                    )
+                ),
+                0
+            ),
+
+        "Alimentador Silo",
+            COALESCE(
+                SUMX(
+                    'lstGestaoPessoal',
+                    IFERROR(
+                        VALUE(
+                            'lstGestaoPessoal'[QTD_Alimentador_Silo]
+                        ),
+                        0
+                    )
+                ),
+                0
+            ),
+
+        "Folgas",
+            COALESCE(
+                SUM('lstGestaoPessoal'[Folgas]),
+                0
+            ),
+
+        "Férias",
+            COALESCE(
+                SUM('lstGestaoPessoal'[Ferias]),
+                0
+            ),
+
+        "Faltas",
+            COALESCE(
+                SUM('lstGestaoPessoal'[Faltas]),
+                0
+            ),
+
+        "Afastados",
+            COALESCE(
+                SUM('lstGestaoPessoal'[Afastados]),
+                0
+            ),
+
+        "TOTAL DISPONÍVEL",
+            COALESCE(
+                SUM(
+                    'lstGestaoPessoal'[Total_Equipe_Disponivel]
+                ),
+                0
+            ),
+
+        "TOTAL EQUIPE",
+            COALESCE(
+                SUM('lstGestaoPessoal'[Total_Equipe]),
+                0
+            ),
+
+        BLANK()
+    )
+
+RETURN
+    IF(
+        ExibirLinha && TemRegistros,
+        ValorLinha,
+        BLANK()
+    )
+
+Distribuicao_06x14 =
+CALCULATE(
+    [Distribuicao_Equipe_Base],
+    REMOVEFILTERS('Turnos geral'),
+    'lstGestaoPessoal'[Turno_Registro] = "06x14"
+)
+
+Distribuicao_14x22 =
+CALCULATE(
+    [Distribuicao_Equipe_Base],
+    REMOVEFILTERS('Turnos geral'),
+    'lstGestaoPessoal'[Turno_Registro] = "14x22"
+)
+
+Distribuicao_22x06 =
+CALCULATE(
+    [Distribuicao_Equipe_Base],
+    REMOVEFILTERS('Turnos geral'),
+    'lstGestaoPessoal'[Turno_Registro] = "22x06"
+)
+
+// ===== Tabela: Operação =====
+
+Operacao_Fornos =
+CALCULATE(
+    DISTINCTCOUNT('Operação'[Forno]),
+    'Operação'[Forno] <> BLANK()
+)
+
+Operacoes_Registradas =
+COUNTROWS('Operação')
+
+CC =
+IF(
+    ISBLANK( 
+ CALCULATE(SUM([Carvao]), Filter('Operação', 'Operação'[Motivo] = "Carvão"))), 0,CALCULATE(SUM([Carvao]), Filter('Operação', 'Operação'[Motivo] = "Carvão")))
+
+CC_Prev =
+IF(
+    ISBLANK( 
+ CALCULATE(SUM([Carvao]), Filter('Operação', 'Operação'[Motivo] = "Carvão Prev."))), 0,CALCULATE(SUM([Carvao]), Filter('Operação', 'Operação'[Motivo] = "Carvão Prev.")))
+
+// ===== Tabela: Pontes =====
+
+Status_Horario_Exibicao =
+VAR Existe=COUNTROWS('Pontes')>0
+VAR Nok=CALCULATE(COUNTROWS('Pontes_Status_Horario'),'Pontes_Status_Horario'[Status_Horario]="NOK")
+RETURN IF(Existe,IF(Nok>0,"NOK","OK"))
+
+// ===== Tabela: Pontes_Status_Horario =====
+
+Horas_Apontadas_Pontes =
+CALCULATE(SUM('Pontes_Status_Horario'[Duracao_Horas]),'Pontes_Status_Horario'[Status_Horario] IN {"OK","NOK"})
+
+Horas_OK_Pontes =
+CALCULATE(SUM('Pontes_Status_Horario'[Duracao_Horas]),'Pontes_Status_Horario'[Status_Horario]="OK")
+
+Tempo_Parado_Horas =
+COALESCE(CALCULATE(SUM('Pontes_Status_Horario'[Duracao_Horas]),'Pontes_Status_Horario'[Status_Horario]="NOK"),0)
+
+Disponibilidade_Pontes =
+VAR N=[Horas_Apontadas_Pontes] RETURN IF(N=0,1,DIVIDE(COALESCE([Horas_OK_Pontes],0),N))
+
+Cobertura_Pontes =
+VAR Marcacoes=COUNTROWS(SUMMARIZE(FILTER('Pontes_Status_Horario','Pontes_Status_Horario'[Status_Horario] IN {"OK","NOK"}),'Pontes_Status_Horario'[Chave_Ponte],'Pontes_Status_Horario'[Data_Registro],'Pontes_Status_Horario'[Turno],'Pontes_Status_Horario'[Hora_Numero]))
+VAR Esperado=COUNTROWS('Pontes')*COUNTROWS(VALUES('Calendario geral'[Date]))*COUNTROWS(FILTER(VALUES('Turnos geral'[Turno]),'Turnos geral'[Turno]<>"ADM"))*17
+RETURN DIVIDE(Marcacoes,Esperado)
+
+Ativos_Com_Parada_Pontes =
+CALCULATE(DISTINCTCOUNT('Pontes_Status_Horario'[Chave_Ponte]),'Pontes_Status_Horario'[Status_Horario]="NOK",'Pontes_Status_Horario'[Hora_Numero]<17)
+
+Ativos_Com_Registro_Pontes =
+CALCULATE(DISTINCTCOUNT('Pontes_Status_Horario'[Chave_Ponte]),'Pontes_Status_Horario'[Status_Horario] IN {"OK","NOK"},'Pontes_Status_Horario'[Hora_Numero]<17)
+
+Ativos_Sem_Registro_Pontes =
+MAX(0,COUNTROWS('Pontes')-COALESCE([Ativos_Com_Registro_Pontes],0))
+
+Status_Geral_Pontes =
+"Com parada no período: " & FORMAT(COALESCE([Ativos_Com_Parada_Pontes],0),"0") & "  |  Sem apontamento: " & FORMAT([Ativos_Sem_Registro_Pontes],"0")
+
+Cor_Status_Pontes =
+SWITCH([Status_Horario_Exibicao],"OK","#DDF3E9","NOK","#FCE4E4","#EDF1F5")
+
+Observacoes_Pontes_NOK =
+VAR R=SUMMARIZE(FILTER('lstPontes',NOT ISBLANK('lstPontes'[Observacao]) && TRIM('lstPontes'[Observacao])<>""),'lstPontes'[Data_Registro],'lstPontes'[Ponte],'lstPontes'[Turno],'lstPontes'[Observacao])
+RETURN IF(COUNTROWS(R)=0,BLANK(),CONCATENATEX(R,FORMAT('lstPontes'[Data_Registro],"dd/MM") & " · " & 'lstPontes'[Turno] & " · " & 'lstPontes'[Observacao],UNICHAR(10),'lstPontes'[Data_Registro],DESC))
+
+Pontes_NOK =
+COALESCE(CALCULATE(DISTINCTCOUNT('Pontes_Status_Horario'[Chave_Ponte]),'Pontes_Status_Horario'[Status_Horario]="NOK"),0)
+
+Pontes_NOK_Passagem =
+COALESCE(CALCULATE(DISTINCTCOUNT('Pontes_Status_Horario'[Chave_Ponte]),'Pontes_Status_Horario'[Status_Horario]="NOK",'Pontes_Status_Horario'[Hora_Numero] IN {1,17}),0)
+
+// ===== Tabela: Produção =====
+
+Producao_Total =
+SUM('Produção'[PRODUCAO_KPI])
+
+Producao_CCM_Total =
+SUM('Produção'[PRODUCAO_CCM])
+
+Eficiencia_Media =
+AVERAGE('Produção'[EFICIENCIA])
+
+Cubas_Correndo_Media =
+AVERAGEX(VALUES('Produção'[DATA]),CALCULATE(SUM('Produção'[CUBAS_CORRENDO])))
+
+Cubas_Ligadas =
+AVERAGEX(VALUES('Produção'[DATA]),CALCULATE(SUM('Produção'[LIGADOS])))
+
+Producao_KPI_Media =
+AVERAGE('Produção'[PRODUCAO_KPI])
+
+Cubas_Correndo_Original =
+AVERAGE('Produção'[CUBAS_CORRENDO])
+
+Eficiencia_Original =
+AVERAGE('Produção'[EFICIENCIA])
+
+Producao_KPI_Tendencia =
+VAR D=SELECTEDVALUE('Calendario Tendencia'[Data])
+VAR F=MAX('Calendario geral'[Date])
+RETURN IF(NOT ISBLANK(D) && D>=F-14 && D<=F,
+    CALCULATE([Producao_Total],REMOVEFILTERS('Calendario geral'),TREATAS({D},'Calendario geral'[Date])))
+
+// ===== Tabela: Status_Equipamentos =====
+
+Quantidade_Status_Equipamentos =
+VAR StatusSelecionado = SELECTEDVALUE('Status_Equipamentos'[Status])
+VAR RegistrosStatus = CALCULATETABLE('lstEquipamentos', 'lstEquipamentos'[Tipo_Registro] = "Status")
+VAR EquipamentosUnicos = SUMMARIZE(RegistrosStatus, 'lstEquipamentos'[Chave_Equipamento])
+RETURN SUMX(EquipamentosUnicos,
+    VAR ChaveAtual = 'lstEquipamentos'[Chave_Equipamento]
+    VAR UltimoRegistro = TOPN(1,
+        FILTER(RegistrosStatus, 'lstEquipamentos'[Chave_Equipamento] = ChaveAtual),
+        'lstEquipamentos'[Data_Hora_Registro], DESC,
+        'lstEquipamentos'[Modificado], DESC,
+        'lstEquipamentos'[ID], DESC)
+    VAR UltimoStatus = MAXX(UltimoRegistro, 'lstEquipamentos'[Status_Equipamento])
+    RETURN IF(UltimoStatus = StatusSelecionado, 1, 0))
+
+// ===== Tabela: Vazamentos =====
+
+Detalhes_Vazamentos =
+CONCATENATEX(
+    'Vazamentos',
+    "Data: "
+        & FORMAT('Vazamentos'[Dt_Ocorrencia], "dd/MM/yyyy")
+        & " | Forno: "
+        & 'Vazamentos'[Cd_Forno],
+    UNICHAR(10),
+    'Vazamentos'[Dt_Ocorrencia],
+    ASC
+)
+
+Quantidade_Vazamentos =
+COUNTROWS('Vazamentos')
+
+Detalhes_Vazamentos_Tooltip =
+VAR N=COUNTROWS('Vazamentos')
+VAR Amostra=TOPN(12,'Vazamentos','Vazamentos'[Dt_Ocorrencia],DESC,'Vazamentos'[Hr_Ocorrencia],DESC,'Vazamentos'[Id],DESC)
+VAR Texto=CONCATENATEX(Amostra,FORMAT('Vazamentos'[Dt_Ocorrencia],"dd/MM/yyyy") & " · Forno " & 'Vazamentos'[Cd_Forno],UNICHAR(10),'Vazamentos'[Dt_Ocorrencia],DESC)
+RETURN IF(N=0,BLANK(),Texto & IF(N>COUNTROWS(Amostra),UNICHAR(10) & "Mais " & FORMAT(N-COUNTROWS(Amostra),"0") & " registros na tabela abaixo",""))
+
+// ===== Tabela: Veiculos_Status_Horario =====
+
+Horas_Apontadas_Veiculos =
+CALCULATE(SUM('Veiculos_Status_Horario'[Duracao_Horas]),'Veiculos_Status_Horario'[Status_Horario] IN {"OK","NOK"})
+
+Horas_OK_Veiculos =
+CALCULATE(SUM('Veiculos_Status_Horario'[Duracao_Horas]),'Veiculos_Status_Horario'[Status_Horario]="OK")
+
+Horas_Paradas_Veiculos =
+COALESCE(CALCULATE(SUM('Veiculos_Status_Horario'[Duracao_Horas]),'Veiculos_Status_Horario'[Status_Horario]="NOK"),0)
+
+Disponibilidade_no_Turno =
+VAR N=[Horas_Apontadas_Veiculos] RETURN IF(N=0,1,DIVIDE(COALESCE([Horas_OK_Veiculos],0),N))
+
+Cobertura_Veiculos =
+VAR Marcacoes=COUNTROWS(SUMMARIZE(FILTER('Veiculos_Status_Horario','Veiculos_Status_Horario'[Status_Horario] IN {"OK","NOK"}),'Veiculos_Status_Horario'[Chave_Veiculo],'Veiculos_Status_Horario'[Data_Registro],'Veiculos_Status_Horario'[Turno_Registro],'Veiculos_Status_Horario'[Hora_Numero]))
+VAR Esperado=COUNTROWS('Veiculos')*COUNTROWS(VALUES('Calendario geral'[Date]))*COUNTROWS(FILTER(VALUES('Turnos geral'[Turno]),'Turnos geral'[Turno]<>"ADM"))*17
+RETURN DIVIDE(Marcacoes,Esperado)
+
+Ativos_Com_Parada_Veiculos =
+CALCULATE(DISTINCTCOUNT('Veiculos_Status_Horario'[Chave_Veiculo]),'Veiculos_Status_Horario'[Status_Horario]="NOK",'Veiculos_Status_Horario'[Hora_Numero]<17)
+
+Ativos_Com_Registro_Veiculos =
+CALCULATE(DISTINCTCOUNT('Veiculos_Status_Horario'[Chave_Veiculo]),'Veiculos_Status_Horario'[Status_Horario] IN {"OK","NOK"},'Veiculos_Status_Horario'[Hora_Numero]<17)
+
+Ativos_Sem_Registro_Veiculos =
+MAX(0,COUNTROWS('Veiculos')-COALESCE([Ativos_Com_Registro_Veiculos],0))
+
+Status_Geral_Veiculos =
+"Com parada no período: " & FORMAT(COALESCE([Ativos_Com_Parada_Veiculos],0),"0") & "  |  Sem apontamento: " & FORMAT([Ativos_Sem_Registro_Veiculos],"0")
+
+Status_Veiculo_Exibicao =
+VAR Existe=COUNTROWS('Veiculos')>0
+VAR Nok=CALCULATE(COUNTROWS('Veiculos_Status_Horario'),'Veiculos_Status_Horario'[Status_Horario]="NOK")
+RETURN IF(Existe,IF(Nok>0,"NOK","OK"))
+
+Cor_Status_Veiculos =
+SWITCH([Status_Veiculo_Exibicao],"OK","#DDF3E9","NOK","#FCE4E4","#EDF1F5")
+
+Observacoes_Veiculos =
+VAR R=SUMMARIZE(FILTER('lstVeiculos',NOT ISBLANK('lstVeiculos'[Observacao]) && TRIM('lstVeiculos'[Observacao])<>"" && 'lstVeiculos'[Tipo_Registro]="Status"),'lstVeiculos'[Data_Registro],'lstVeiculos'[N_Veiculo],'lstVeiculos'[Turno_Registro],'lstVeiculos'[Observacao])
+RETURN IF(COUNTROWS(R)=0,BLANK(),CONCATENATEX(R,FORMAT('lstVeiculos'[Data_Registro],"dd/MM") & " · " & 'lstVeiculos'[Turno_Registro] & " · " & 'lstVeiculos'[Observacao],UNICHAR(10),'lstVeiculos'[Data_Registro],DESC))
+
+Disponibilidade_na_Quebra =
+VAR Sala=COALESCE(SELECTEDVALUE('Veiculos'[Sala_Forno]),SELECTEDVALUE('Salas geral'[Sala_Real]))
+RETURN IF(Sala="S03","-",FORMAT([Disponibilidade_Quebra_Valor],"0.0%"))
+
+Titulo_Disponibilidade =
+IF(SELECTEDVALUE('Salas geral'[Sala_Exibicao])="S03","Disponibilidade no turno","Disponibilidade na quebra")
+
+Veiculos_NOK =
+COALESCE(CALCULATE(DISTINCTCOUNT('Veiculos_Status_Horario'[Chave_Veiculo]),'Veiculos_Status_Horario'[Status_Horario]="NOK"),0)
+
+Veiculos_NOK_Passagem =
+COALESCE(CALCULATE(DISTINCTCOUNT('Veiculos_Status_Horario'[Chave_Veiculo]),'Veiculos_Status_Horario'[Status_Horario]="NOK",'Veiculos_Status_Horario'[Hora_Numero] IN {1,17}),0)
+
+Titulo_Disponibilidade_veiculos =
+VAR Sala =
+    COALESCE(
+        SELECTEDVALUE('Veiculos'[Sala_Forno]),
+        SELECTEDVALUE('Salas geral'[Sala_Real])
+    )
+RETURN
+    IF(
+        Sala = "S03",
+        "Disponibilidade",
+        "Disponibilidade na Quebra"
+    )
+
+Disponibilidade_Quebra_Valor =
+VAR Sala=COALESCE(SELECTEDVALUE('Veiculos'[Sala_Forno]),SELECTEDVALUE('Salas geral'[Sala_Real]))
+VAR N=CALCULATE([Horas_Apontadas_Veiculos],'Veiculos_Status_Horario'[Periodo_Quebra]=TRUE(),'Veiculos_Status_Horario'[Sala_Forno]<>"S03")
+VAR Ok=CALCULATE([Horas_OK_Veiculos],'Veiculos_Status_Horario'[Periodo_Quebra]=TRUE(),'Veiculos_Status_Horario'[Sala_Forno]<>"S03")
+RETURN IF(Sala="S03",BLANK(),IF(N=0,1,DIVIDE(COALESCE(Ok,0),N)))

@@ -1,0 +1,2883 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  Equipamentos:
+    Properties:
+      Fill: =ttTema.Fundo
+      LoadingSpinnerColor: =ttTema.Azul
+      OnHidden: =Set(ttConfirmarExcluirEquipamentos, false)
+      OnVisible: |-
+        =ClearCollect(
+            ColEquipamentos,
+            AddColumns(
+                Table(
+                    {VALUE: 4},
+                    {VALUE: 11},
+                    {VALUE: 12},
+                    {VALUE: 24},
+                    {VALUE: 25},
+                    {VALUE: 26},
+                    {VALUE: 4044},
+                    {VALUE: 4042},
+                    {VALUE: 4092},
+                    {VALUE: 2109},
+                    {VALUE: 2493},
+                    {VALUE: 2507},
+                    {VALUE: 2807},
+                    {VALUE: 2940},
+                    {VALUE: 5018},
+                    {VALUE: 5060},
+                    {VALUE: 2482},
+                    {VALUE: 26865}
+                ),
+                TIPO,
+                Switch(
+                    true,
+                    ThisRecord.VALUE >= 11 && ThisRecord.VALUE <= 26, "BALANÇAS (SCAF)",
+                    ThisRecord.VALUE = 4044 || ThisRecord.VALUE = 4092 || ThisRecord.VALUE = 4042, "RÁDIOS DGM 8500e",
+                    "RÁDIOS DEP 550e"
+                )
+            )
+        );
+        UpdateContext({vis_historico:false})
+    Children:
+      - Rectangle4_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            Fill: =ttTema.AzulEscuro
+            Height: =768
+            Width: =440
+      - Rectangle9_3:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ttTema.AzulEscuro
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =768
+            Width: =1366
+      - Gallery2:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            Height: =640
+            Items: |-
+              =With(
+                  {
+                      baseFilter:
+                          Filter(
+                              lstEquipamentos, Cancelado = false,
+
+                              Sala_Forno = VarCodigoSalaSelecionada,
+
+                              IsBlank(SelecionaEquipamento.Selected)
+                                  || Tipo_Equipamento = SelecionaEquipamento.Selected.Value,
+
+                              IsBlank(SelecionaNumero.Selected)
+                                  || N_Equipamento = SelecionaNumero.Selected.Value
+                          )
+                  },
+
+                  With(
+                      {
+                          src:
+                              Sort(
+                                  Filter(
+                                      baseFilter,
+
+                                      IsBlank(DatePicker5.SelectedDate)
+                                          || (Data_Registro >= DatePicker5.SelectedDate && Data_Registro < DateAdd(DatePicker5.SelectedDate, 1, TimeUnit.Days))
+                                          || Tipo_Registro = "Novo_Equipamento"
+                                  ),
+                                  Data_Registro,
+                                  SortOrder.Descending
+                              )
+                      },
+
+                      With(
+                          {
+                              srcComChave:
+                                  AddColumns(
+                                      src,
+                                      ChaveEquipamento,
+                                      If(
+                                          Tipo_Equipamento = "PORTAS DE ACESSO"
+                                              || Tipo_Equipamento = "CARRINHO DE DESLIGAMENTO",
+
+                                          Tipo_Equipamento & "|" & Sala_Forno & "|" & Local_Equipamento,
+
+                                          Tipo_Equipamento & "|" & Sala_Forno & "|" & N_Equipamento
+                                      )
+                                  )
+                          },
+
+                          With(
+                              {
+                                  grpTbl:
+                                      AddColumns(
+                                          GroupBy(
+                                              srcComChave,
+                                              ChaveEquipamento,
+                                              grp
+                                          ),
+                                          TopTable,
+                                          FirstN(
+                                              grp,
+                                              1
+                                          )
+                                      )
+                              },
+
+                              DropColumns(
+                                  Ungroup(
+                                      grpTbl,
+                                      TopTable
+                                  ),
+                                  ChaveEquipamento
+                              )
+                          )
+                      )
+                  )
+              )
+            TemplateFill: =If(ThisItem.IsSelected, RGBA(233, 240, 255, 1), RGBA(255, 255, 255, 1))
+            Visible: =!vis_historico && !IsBlank(VarCodigoSalaSelecionada)
+            Width: =926
+            X: =440
+            Y: =128
+          Children:
+            - Title5:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =25
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: |-
+                    ="Número do Equipamento: " & ThisItem.N_Equipamento
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =372
+                  X: =16
+                  Y: =33
+            - Subtitle4:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =23
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: |-
+                    ="Tipo: " & ThisItem.Tipo_Equipamento
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =276
+                  X: =16
+                  Y: =10
+            - NextArrow2:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="Registrar status"
+                  BorderColor: =ttTema.Azul
+                  Color: =RGBA(181, 43, 53, 1)
+                  DisplayMode: |-
+                    =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                    ))
+                  FocusedBorderColor: =ttTema.Azul
+                  FocusedBorderThickness: =3
+                  Height: =69
+                  Icon: =Icon.Flag
+                  OnSelect: |-
+                    =UpdateContext({adc_registro:true});
+                    Set(VarStatus, Blank())
+                  PaddingBottom: =16
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =16
+                  TabIndex: =0
+                  Tooltip: ="Registrar status"
+                  X: =854
+                  Y: =11
+            - Separator5:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: =RGBA(226, 232, 240, 1)
+                  Height: =1
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - Self.Height
+            - Rectangle5:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: =ttTema.Azul
+                  Height: =Parent.TemplateHeight - Separator5.Height
+                  OnSelect: =Select(Parent)
+                  Visible: =ThisItem.IsSelected
+                  Width: =4
+            - Subtitle4_1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =21
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: |-
+                    ="Local do Equipamento: " & ThisItem.Local_Equipameto
+                  VerticalAlign: =VerticalAlign.Top
+                  Visible: =If(ThisItem.Tipo_Equipamento = "SILOS", false, true)
+                  Width: =387
+                  X: =353
+                  Y: =64
+            - Subtitle4_2:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =22
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: |-
+                    ="Local do Veículo: " & ThisItem.Local_Veiculo
+                  VerticalAlign: =VerticalAlign.Top
+                  Visible: =If(IsBlank(ThisItem.Local_Veiculo), false, true)
+                  Width: =387
+                  X: =353
+                  Y: =36
+            - Icon6:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="OK"
+                  BorderColor: =ttTema.Azul
+                  Color: =RGBA(25, 112, 74, 1)
+                  DisplayMode: |-
+                    =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                    ))
+                  FocusedBorderColor: =ttTema.Azul
+                  FocusedBorderThickness: =3
+                  Height: =36
+                  Icon: =Icon.ThumbsUp
+                  OnSelect: =Select(Parent)
+                  TabIndex: =0
+                  Tooltip: ="OK"
+                  Visible: =If(ThisItem.Status_Equipamento = "OK", true, false)
+                  Width: =36
+                  X: =760
+                  Y: =27
+            - Icon6_1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="NOK"
+                  BorderColor: =ttTema.Azul
+                  Color: =RGBA(181, 43, 53, 1)
+                  DisplayMode: |-
+                    =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                    ))
+                  FocusedBorderColor: =ttTema.Azul
+                  FocusedBorderThickness: =3
+                  Height: =36
+                  Icon: =Icon.ThumbsDown
+                  OnSelect: =Select(Parent)
+                  TabIndex: =0
+                  Tooltip: ="NOK"
+                  Visible: =If(ThisItem.Status_Equipamento = "NOK", true, false)
+                  Width: =36
+                  X: =760
+                  Y: =27
+            - Subtitle4_3:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =23
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: |-
+                    ="Data: " & ThisItem.Data_Registro
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =276
+                  X: =16
+                  Y: =62
+      - BotaoVoltar_2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(87, 114, 197, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(25, 27, 123, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: |-
+              =If(ttAlterado, UpdateContext({ttConfirmarSaida: true, ttAcaoSaida: "BotaoVoltar_2"}), If(adc_observacao, UpdateContext({adc_observacao: false}),
+              adc_registro || adc_equipamento, UpdateContext({adc_registro: false, adc_equipamento: false}); ResetForm(Form2); Reset(TextInput2),
+              vis_historico, UpdateContext({vis_historico: false}),
+              Navigate(TelaInicial, ScreenTransition.UnCover)))
+            PaddingBottom: =4
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =4
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =13
+            Text: ="Voltar"
+            Tooltip: ="Voltar"
+            Width: =124
+            X: =24
+            Y: =20
+      - Icon4:
+          Control: Classic/Icon@2.5.0
+          Group: Group1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =ttTema.Azul
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            FocusedBorderColor: =ttTema.Azul
+            FocusedBorderThickness: =3
+            Height: =47
+            Icon: =Icon.ComputerDesktop
+            OnSelect: |-
+              =If(VarUsuario = "1" || (VarCargo = "COORDENADOR" || VarCargo = "SUPERVISOR"),
+              UpdateContext({adc_equipamento: true});
+              NewForm(Form2), Notify("Hierarquia insuficiente", NotificationType.Information))
+            TabIndex: =0
+            Visible: =VarUsuario = "1" && !Gallery3_6.Visible
+            Width: =47
+            X: =1297
+            Y: =26
+      - Icon5:
+          Control: Classic/Icon@2.5.0
+          Group: Group1
+          Properties:
+            AccessibleLabel: ="Adicionar"
+            BorderColor: =ttTema.Azul
+            Color: =ttTema.Azul
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            FocusedBorderColor: =ttTema.Azul
+            FocusedBorderThickness: =3
+            Height: =29
+            Icon: =Icon.Add
+            OnSelect: |-
+              =If(VarUsuario = "1" || (VarCargo = "COORDENADOR" || VarCargo = "SUPERVISOR"),
+              UpdateContext({adc_equipamento: true});
+              NewForm(Form2), Notify("Hierarquia insuficiente", NotificationType.Information))
+            TabIndex: =0
+            Tooltip: ="Adicionar"
+            Visible: =VarUsuario = "1" && !Gallery3_6.Visible
+            Width: =29
+            X: =1277
+            Y: =18
+      - SelecionaNumero:
+          Control: Classic/ComboBox@2.4.0
+          Group: Filtros_1
+          Properties:
+            AccessibleLabel: ="Número do equipamento"
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            ChevronBackground: =RGBA(239, 244, 255, 1)
+            ChevronFill: =ttTema.Azul
+            ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+            ChevronHoverFill: =ttTema.AzulEscuro
+            Color: =ttTema.Texto
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(239, 243, 247, 1)
+            DisplayFields: =["Value"]
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            FocusedBorderColor: =ttTema.Azul
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =ttTema.Texto
+            HoverFill: =RGBA(249, 251, 255, 1)
+            InputTextPlaceholder: ="Selecione o equipamento"
+            Items: |-
+              =Distinct(
+                  Filter(
+                      lstEquipamentos, Cancelado = false,
+                      Tipo_Registro = "Novo_Equipamento" &&
+                      Sala_Forno = VarCodigoSalaSelecionada &&
+                      Tipo_Equipamento = SelecionaEquipamento.Selected.Value
+                  ),
+                  N_Equipamento
+              )
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ttTema.Azul
+            SearchFields: =["Value"]
+            SelectMultiple: =false
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            SelectionFill: =ttTema.Azul
+            Tooltip: =
+            Visible: =!IsBlank(VarCodigoSalaSelecionada)
+            X: =57
+            Y: =321
+      - TituloEquipe_2:
+          Control: Label@2.5.1
+          Group: Filtros_1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            PaddingLeft: =0
+            Size: =14
+            Text: ="Nº do Equipamento:"
+            Visible: =!IsBlank(VarCodigoSalaSelecionada)
+            Width: =328
+            X: =57
+            Y: =281
+      - SelecionaEquipamento:
+          Control: Classic/ComboBox@2.4.0
+          Group: Filtros_1
+          Properties:
+            AccessibleLabel: ="Tipo de equipamento"
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            ChevronBackground: =RGBA(239, 244, 255, 1)
+            ChevronFill: =ttTema.Azul
+            ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+            ChevronHoverFill: =ttTema.AzulEscuro
+            Color: =ttTema.Texto
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(239, 243, 247, 1)
+            DisplayFields: =["Value"]
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            FocusedBorderColor: =ttTema.Azul
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =ttTema.Texto
+            HoverFill: =RGBA(249, 251, 255, 1)
+            IsSearchable: =false
+            Items: |-
+              =[
+                  "BALANÇAS (SCAF)",
+                  "RÁDIOS DGM 8500e",
+                  "RÁDIOS DEP 550e",
+                  "SILOS",
+                  "PORTAS DE ACESSO",
+                  "CARRINHO DE DESLIGAMENTO"
+              ]
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ttTema.Azul
+            SearchFields: =["Value"]
+            SelectMultiple: =false
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            SelectionFill: =ttTema.Azul
+            Visible: =!IsBlank(VarCodigoSalaSelecionada)
+            X: =57
+            Y: =233
+      - TituloSala_2:
+          Control: Label@2.5.1
+          Group: Filtros_1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            PaddingLeft: =0
+            Size: =14
+            Text: ="Equipamento:"
+            Visible: =!IsBlank(VarCodigoSalaSelecionada)
+            Width: =328
+            X: =57
+            Y: =193
+      - TituloEquipe_6:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            PaddingLeft: =0
+            Size: =14
+            Text: ="Data da consulta"
+            Visible: =vis_historico
+            Width: =328
+            X: =57
+            Y: =369
+      - Label12_3:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =86
+            PaddingLeft: =0
+            Size: =26
+            Text: |-
+              =If(vis_historico = true, "Histórico de Equipamentos",
+              "Equipamentos")
+            Width: =364
+            X: =36
+            Y: =100
+      - Image3_2:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =ttTema.Azul
+            Height: =55
+            Image: ='MARCA_RES_NEGATIVA_RGB (1)'
+            Width: =125
+            X: =32
+            Y: =692
+      - BotaoGestaoPessoal_5:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(87, 114, 197, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(197, 207, 227, 1)
+            DisabledColor: =RGBA(86, 100, 116, 1)
+            DisabledFill: =RGBA(226, 232, 239, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =RGBA(25, 27, 123, 1)
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =52
+            HoverBorderColor: =ttTema.Azul
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: =If(vis_historico = false, UpdateContext({vis_historico:true});Reset(Gallery2), UpdateContext({vis_historico:false}); Reset(Gallery2_1))
+            PressedBorderColor: =RGBA(0, 34, 183, 1)
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: =If(vis_historico, "Voltar aos equipamentos", "Consultar registros")
+            Visible: =!IsBlank(VarCodigoSalaSelecionada)
+            Width: =328
+            X: =56
+            Y: =550
+      - Gallery2_1:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            Height: =640
+            Items: |-
+              =Sort(
+                  Filter(lstEquipamentos, Cancelado = false,
+                      IsBlank(SelecionaEquipamento.Selected.Value) || Tipo_Equipamento = SelecionaEquipamento.Selected.Value,
+                      (VarUsuario = "1" && VarCargo = "COORDENADOR") || Sala_Forno = VarCodigoSalaSelecionada,
+                      IsBlank(SelecionaNumero.Selected.Value) || N_Equipamento = SelecionaNumero.Selected.Value,
+                      Tipo_Registro = "Status",
+                      IsBlank(TT_DataConsultaEquipamento.SelectedDate) ||
+                          (Data_Registro >= TT_DataConsultaEquipamento.SelectedDate &&
+                           Data_Registro < DateAdd(TT_DataConsultaEquipamento.SelectedDate, 1, TimeUnit.Days))
+                  ),
+                  Data_Registro, SortOrder.Descending
+              )
+            TemplateFill: =If(ThisItem.IsSelected, RGBA(233, 240, 255, 1), RGBA(255, 255, 255, 1))
+            Visible: =If(vis_historico = true, true, false)
+            Width: =926
+            X: =440
+            Y: =128
+          Children:
+            - Title5_1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =25
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: |-
+                    ="Número do Equipamento: " & ThisItem.N_Equipamento
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =372
+                  X: =16
+                  Y: =33
+            - Subtitle4_4:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =23
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: |-
+                    ="Tipo: " & ThisItem.Tipo_Equipamento
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =276
+                  X: =16
+                  Y: =10
+            - NextArrow2_1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="Registrar status"
+                  BorderColor: =ttTema.Azul
+                  Color: =RGBA(181, 43, 53, 1)
+                  DisplayMode: |-
+                    =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                    ))
+                  FocusedBorderColor: =ttTema.Azul
+                  FocusedBorderThickness: =3
+                  Height: =69
+                  Icon: =Icon.Flag
+                  OnSelect: |-
+                    =UpdateContext({adc_registro:true});
+                    Set(VarStatus, Blank())
+                  PaddingBottom: =16
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =16
+                  TabIndex: =0
+                  Tooltip: ="Registrar status"
+                  X: =854
+                  Y: =11
+            - Separator5_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: =RGBA(226, 232, 240, 1)
+                  Height: =1
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - Self.Height
+            - Rectangle5_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: =ttTema.Azul
+                  Height: =Parent.TemplateHeight - Separator5_1.Height
+                  OnSelect: =Select(Parent)
+                  Visible: =ThisItem.IsSelected
+                  Width: =4
+            - Subtitle4_5:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =21
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: |-
+                    ="Local do Equipamento: " & ThisItem.Local_Equipamento
+                  VerticalAlign: =VerticalAlign.Top
+                  Visible: =If(ThisItem.Tipo_Equipamento = "SILOS", false, true)
+                  Width: =387
+                  X: =353
+                  Y: =64
+            - Subtitle4_6:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =22
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: |-
+                    ="Local do Veículo: " & ThisItem.Local_Veiculo
+                  VerticalAlign: =VerticalAlign.Top
+                  Visible: =If(IsBlank(ThisItem.Local_Veiculo), false, true)
+                  Width: =387
+                  X: =353
+                  Y: =36
+            - Icon6_2:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="OK"
+                  BorderColor: =ttTema.Azul
+                  Color: =RGBA(25, 112, 74, 1)
+                  DisplayMode: |-
+                    =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                    ))
+                  FocusedBorderColor: =ttTema.Azul
+                  FocusedBorderThickness: =3
+                  Height: =36
+                  Icon: =Icon.ThumbsUp
+                  OnSelect: =Select(Parent)
+                  TabIndex: =0
+                  Tooltip: ="OK"
+                  Visible: =If(ThisItem.Status_Equipamento = "OK", true, false)
+                  Width: =36
+                  X: =760
+                  Y: =27
+            - Icon6_3:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="NOK"
+                  BorderColor: =ttTema.Azul
+                  Color: =RGBA(181, 43, 53, 1)
+                  DisplayMode: |-
+                    =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                    ))
+                  FocusedBorderColor: =ttTema.Azul
+                  FocusedBorderThickness: =3
+                  Height: =36
+                  Icon: =Icon.ThumbsDown
+                  OnSelect: =Select(Parent)
+                  TabIndex: =0
+                  Tooltip: ="NOK"
+                  Visible: =If(ThisItem.Status_Equipamento = "NOK", true, false)
+                  Width: =36
+                  X: =760
+                  Y: =27
+            - Subtitle4_7:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =23
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: |-
+                    ="Data: " & ThisItem.Data_Registro
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =276
+                  X: =16
+                  Y: =62
+      - Title4_15:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Texto
+            Color: =ttTema.Azul
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =48
+            OnSelect: =
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =22
+            Text: =VarCodigoSalaSelecionada
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =!vis_historico && !IsBlank(VarCodigoSalaSelecionada)
+            Width: =204
+            X: =440
+            Y: =26
+      - Gallery3_6:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            Fill: =Color.White
+            Height: =645
+            Items: |-
+              =SortByColumns(
+                  Filter(
+                      colSalasForno,
+                      CodigoAcesso = VarSala
+                  ),
+                  "Ordem",
+                  SortOrder.Ascending
+              )
+            OnSelect: |-
+              =Set(
+                  VarSalaFornoSelecionada,
+                  ThisItem.Sala_Forno
+              );
+
+              Set(
+                  VarCodigoSalaSelecionada,
+                  ThisItem.CodigoSeparado
+              );
+
+              Set(
+                  varTurnoVeiculo,
+                  ""
+              );
+
+              UpdateContext(
+                  {
+                      view_turno: false
+                  }
+              );
+
+              Reset(SelecionaNumero_3)
+            TemplateFill: =If(ThisItem.IsSelected, RGBA(233, 240, 255, 1), RGBA(255, 255, 255, 1))
+            TemplateSize: =87
+            Visible: =false
+            Width: =895
+            X: =454
+            Y: =110
+          Children:
+            - Title4_19:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ttTema.Texto
+                  Color: =ttTema.Texto
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: |-
+                    =Set(
+                        VarSalaFornoSelecionada,
+                        ThisItem.Sala_Forno
+                    );
+
+                    Set(
+                        VarCodigoSalaSelecionada,
+                        ThisItem.CodigoSeparado
+                    );
+
+                    Set(
+                        varTurnoVeiculo,
+                        ""
+                    );
+
+                    UpdateContext(
+                        {
+                            view_turno: false
+                        }
+                    );
+
+                    Reset(SelecionaNumero_3)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =ThisItem.Sala_Forno
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 86
+                  X: =16
+                  Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            - Separator4_6:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: =RGBA(226, 232, 240, 1)
+                  Height: =1
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - Self.Height
+            - Rectangle6_6:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.Azul
+                  Fill: =ttTema.Azul
+                  Height: =Parent.TemplateHeight - Separator4_6.Height
+                  OnSelect: =Select(Parent)
+                  Visible: =ThisItem.IsSelected
+                  Width: =4
+      - Label12_12:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =ttTema.Azul
+            Color: =ttTema.Azul
+            Fill: |-
+              =RGBA(0, 0, 0, 0
+              )
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =97
+            Size: =22
+            Text: ="Salas Fornos:"
+            Visible: =false
+            Width: =231
+            X: =468
+            Y: =19
+      - TT_Sala_Equipamentos_2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            BorderThickness: =1
+            Color: =If(VarCodigoSalaSelecionada = "S02", RGBA(255, 255, 255, 1), ttTema.Azul)
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(226, 232, 242, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =If(VarCodigoSalaSelecionada = "S02", ttTema.Azul, RGBA(255, 255, 255, 1))
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: =Set(VarCodigoSalaSelecionada, "S02"); Set(ttSalaLancamento, "S02"); Set(VarSalaFornoSelecionada, LookUp(colSalasForno, CodigoSeparado = "S02", Sala_Forno))
+            PressedBorderColor: =Self.Fill
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: ="S02"
+            Visible: =VarSala = "S02/S04" && (!adc_registro && !adc_equipamento && !adc_observacao) && !vis_historico
+            Width: =116
+            X: =750
+            Y: =24
+      - TT_Sala_Equipamentos_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ttTema.Azul
+            BorderThickness: =1
+            Color: =If(VarCodigoSalaSelecionada = "S04", RGBA(255, 255, 255, 1), ttTema.Azul)
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(226, 232, 242, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            Fill: =If(VarCodigoSalaSelecionada = "S04", ttTema.Azul, RGBA(255, 255, 255, 1))
+            FocusedBorderColor: =ttTema.Ciano
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -8%)
+            OnSelect: =Set(VarCodigoSalaSelecionada, "S04"); Set(ttSalaLancamento, "S04"); Set(VarSalaFornoSelecionada, LookUp(colSalasForno, CodigoSeparado = "S04", Sala_Forno))
+            PressedBorderColor: =Self.Fill
+            PressedFill: =ColorFade(Self.Fill, -14%)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: ="S04"
+            Visible: =VarSala = "S02/S04" && (!adc_registro && !adc_equipamento && !adc_observacao) && !vis_historico
+            Width: =116
+            X: =878
+            Y: =24
+      - TT_SalaAtual_Equipamentos:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(79, 94, 120, 1)
+            Font: =Font.'Segoe UI'
+            Height: =30
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Text: |-
+              =If(vis_historico, "Consultar registros dos filtros selecionados", "Sala do lançamento: " & VarCodigoSalaSelecionada)
+            Visible: =!adc_registro && !adc_equipamento && !adc_observacao
+            Width: =760
+            X: =468
+            Y: =80
+      - TT_DataConsultaEquipamento:
+          Control: Classic/DatePicker@2.6.0
+          Properties:
+            AccessibleLabel: ="Data para consultar equipamentos"
+            BorderColor: =RGBA(211, 220, 233, 1)
+            BorderThickness: =1
+            Color: =ttTema.Texto
+            DefaultDate: =Blank()
+            DisabledColor: =RGBA(79, 94, 120, 1)
+            DisabledFill: =RGBA(245, 247, 252, 1)
+            DisplayMode: |-
+              =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+              ))
+            FocusedBorderColor: =ttTema.Azul
+            FocusedBorderThickness: =3
+            Font: =Font.'Segoe UI'
+            Format: ="dd/mm/yyyy"
+            Height: =44
+            IconBackground: =RGBA(239, 244, 255, 1)
+            IconFill: =ttTema.Azul
+            Language: ="pt-BR"
+            Visible: =vis_historico
+            Width: =300
+            X: =56
+            Y: =409
+      - TT_Dialog_NovoEquipamento:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =Container1.Visible
+            Width: =Parent.Width
+          Children:
+            - TT_DialogShade_NovoEquipamento:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.AzulEscuro
+                  Fill: =If(TT_Dialog_StatusEquipamento.Visible || TT_Dialog_ObservacaoEquipamento.Visible || TT_Saida_Equipamentos.Visible, RGBA(0, 0, 0, 0), RGBA(8, 4, 92, 0.32))
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - Container1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =449
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Visible: =If(adc_equipamento = true, true, false)
+                  Width: =776
+                  X: =Max(0, (Parent.Width - Self.Width) / 2)
+                  Y: =Max(0, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - Form2:
+                      Control: Form@2.4.4
+                      Variant: Classic
+                      Layout: Vertical
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        DataSource: =lstEquipamentos
+                        Height: =304
+                        NumberOfColumns: =2
+                        SnapToColumns: =false
+                        Visible: =If(adc_equipamento = true, true, false)
+                        Width: =688
+                        X: =44
+                        Y: =65
+                      Children:
+                        - Tipo_Equipamento_DataCard2:
+                            Control: TypedDataCard@1.0.7
+                            Variant: ClassicAllowedValuesStringEdit
+                            Properties:
+                              AllowedValues: =DataSourceInfo([@lstEquipamentos], DataSourceInfo.AllowedValues, Tipo_Equipamento)
+                              BorderColor: =ttTema.Azul
+                              DataField: ="Tipo_Equipamento"
+                              Default: =ThisItem.Tipo_Equipamento
+                              DisplayName: =DataSourceInfo([@lstEquipamentos],DataSourceInfo.DisplayName,Tipo_Equipamento)
+                              Required: =false
+                              Update: =ComboBox2.Selected.Value
+                              Width: =342
+                              X: =0
+                              Y: =0
+                            Children:
+                              - DataCardKey19:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =34
+                                    Text: ="Tipo de Equipamento:"
+                                    Width: =Parent.Width - 60
+                                    Wrap: =false
+                                    X: =30
+                                    Y: =10
+                              - ErrorMessage19:
+                                  Control: Label@2.5.1
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =RGBA(181, 43, 53, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =10
+                                    Live: =Live.Assertive
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Parent.Error
+                                    Visible: =Parent.DisplayMode=DisplayMode.Edit
+                                    Width: =Parent.Width - 60
+                                    X: =30
+                                    Y: =ComboBox2.Y + ComboBox2.Height
+                              - StarVisible19:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =DataCardKey19.Height
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Wrap: =false
+                                    Y: =DataCardKey19.Y
+                              - ComboBox2:
+                                  Control: Classic/ComboBox@2.4.0
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    BorderColor: =RGBA(211, 220, 233, 1)
+                                    BorderThickness: =1
+                                    ChevronBackground: =RGBA(239, 244, 255, 1)
+                                    ChevronFill: =ttTema.Azul
+                                    ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+                                    ChevronHoverFill: =ttTema.AzulEscuro
+                                    Color: =ttTema.Texto
+                                    DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                                    DisabledColor: =RGBA(79, 94, 120, 1)
+                                    DisabledFill: =RGBA(239, 243, 247, 1)
+                                    DisplayFields: =["Value"]
+                                    DisplayMode: |-
+                                      =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                      ))
+                                    FocusedBorderColor: =ttTema.Azul
+                                    FocusedBorderThickness: =3
+                                    Font: =Font.'Segoe UI'
+                                    Height: =44
+                                    HoverBorderColor: =ttTema.Azul
+                                    HoverColor: =ttTema.Texto
+                                    HoverFill: =RGBA(249, 251, 255, 1)
+                                    IsSearchable: =false
+                                    Items: |-
+                                      =[
+                                          "BALANÇAS (SCAF)",
+                                          "RÁDIOS DGM 8500e",
+                                          "RÁDIOS DEP 550e",
+                                          "SILOS",
+                                          "PORTAS DE ACESSO",
+                                          "CARRINHO DE DESLIGAMENTO"
+                                      ]
+                                    OnChange: |-
+                                      =Reset(ComboBox2_3);
+                                      If(!ttSalvando, Set(ttAlterado, true))
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =ttTema.Azul
+                                    SearchFields: =["Value"]
+                                    SelectMultiple: =false
+                                    SelectionColor: =RGBA(255, 255, 255, 1)
+                                    SelectionFill: =ttTema.Azul
+                                    Width: =282
+                                    X: =30
+                                    Y: =45
+                        - N_Equipamento_DataCard1:
+                            Control: TypedDataCard@1.0.7
+                            Variant: ClassicTextualEdit
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              DataField: ="N_Equipamento"
+                              Default: =ThisItem.N_Equipamento
+                              DisplayName: =DataSourceInfo([@lstEquipamentos],DataSourceInfo.DisplayName,N_Equipamento)
+                              MaxLength: =DataSourceInfo([@lstEquipamentos], DataSourceInfo.MaxLength, N_Equipamento)
+                              Required: =false
+                              Update: =TextInput1.Text
+                              Visible: |-
+                                =ComboBox2.Selected.Value <> "PORTAS DE ACESSO" &&
+                                ComboBox2.Selected.Value <> "CARRINHO DE DESLIGAMENTO"
+                              Width: =342
+                              X: =1
+                              Y: =0
+                            Children:
+                              - DataCardKey11:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =34
+                                    Text: ="Número do Equipamento:"
+                                    Width: =Parent.Width - 60
+                                    Wrap: =false
+                                    X: =30
+                                    Y: =10
+                              - ErrorMessage11:
+                                  Control: Label@2.5.1
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =RGBA(181, 43, 53, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =10
+                                    Live: =Live.Assertive
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Parent.Error
+                                    Visible: =Parent.DisplayMode=DisplayMode.Edit
+                                    Width: =Parent.Width - 60
+                                    X: =30
+                                    Y: =TextInput1.Y + TextInput1.Height
+                              - StarVisible11:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =DataCardKey11.Height
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Wrap: =false
+                                    Y: =DataCardKey11.Y
+                              - TextInput1:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    BorderColor: =RGBA(211, 220, 233, 1)
+                                    BorderThickness: =1
+                                    Color: =ttTema.Texto
+                                    Default: =""
+                                    DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                                    DisabledColor: =RGBA(79, 94, 120, 1)
+                                    DisabledFill: =RGBA(239, 243, 247, 1)
+                                    DisplayMode: |-
+                                      =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                      ))
+                                    FocusedBorderColor: =ttTema.Azul
+                                    FocusedBorderThickness: =3
+                                    Font: =Font.'Segoe UI'
+                                    Height: =44
+                                    HoverBorderColor: =ttTema.Azul
+                                    HoverColor: =ttTema.Texto
+                                    HoverFill: =RGBA(249, 251, 255, 1)
+                                    OnChange: =If(!ttSalvando, Set(ttAlterado, true))
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    VirtualKeyboardMode: =VirtualKeyboardMode.Numeric
+                                    Width: =282
+                                    X: =30
+                                    Y: =44
+                        - Sala_Forno_DataCard2:
+                            Control: TypedDataCard@1.0.7
+                            Variant: ClassicTextualEdit
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              DataField: ="Sala_Forno"
+                              Default: =ThisItem.Sala_Forno
+                              DisplayName: =DataSourceInfo([@lstEquipamentos],DataSourceInfo.DisplayName,Sala_Forno)
+                              MaxLength: =DataSourceInfo([@lstEquipamentos], DataSourceInfo.MaxLength, Sala_Forno)
+                              Required: =false
+                              Update: =ComboBox2_2.Selected.VALUE
+                              Width: =342
+                              X: =-1
+                              Y: =2
+                            Children:
+                              - DataCardKey9:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =34
+                                    Text: ="Sala Forno:"
+                                    Width: =Parent.Width - 60
+                                    Wrap: =false
+                                    X: =30
+                                    Y: =10
+                              - ErrorMessage9:
+                                  Control: Label@2.5.1
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =RGBA(181, 43, 53, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =10
+                                    Live: =Live.Assertive
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Parent.Error
+                                    Visible: =Parent.DisplayMode=DisplayMode.Edit
+                                    Width: =Parent.Width - 60
+                                    X: =30
+                                    Y: =ComboBox2_2.Y + ComboBox2_2.Height
+                              - StarVisible9:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =DataCardKey9.Height
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Wrap: =false
+                                    Y: =DataCardKey9.Y
+                              - ComboBox2_2:
+                                  Control: Classic/ComboBox@2.4.0
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    BorderColor: =RGBA(211, 220, 233, 1)
+                                    BorderThickness: =1
+                                    ChevronBackground: =RGBA(239, 244, 255, 1)
+                                    ChevronDisabledBackground: =RGBA(0, 0, 69, 1)
+                                    ChevronFill: =ttTema.Azul
+                                    ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+                                    ChevronHoverFill: =ttTema.AzulEscuro
+                                    Color: =ttTema.Texto
+                                    DefaultSelectedItems: |
+                                      =Table(
+                                          {
+                                              VALUE: VarCodigoSalaSelecionada
+                                          }
+                                      )
+                                    DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                                    DisabledColor: =RGBA(79, 94, 120, 1)
+                                    DisabledFill: =RGBA(239, 243, 247, 1)
+                                    DisplayFields: =["VALUE"]
+                                    DisplayMode: |-
+                                      =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Disabled
+                                      ))
+                                    FocusedBorderColor: =ttTema.Azul
+                                    FocusedBorderThickness: =3
+                                    Font: =Font.'Segoe UI'
+                                    Height: =44
+                                    HoverBorderColor: =ttTema.Azul
+                                    HoverColor: =ttTema.Texto
+                                    HoverFill: =RGBA(249, 251, 255, 1)
+                                    IsSearchable: =false
+                                    Items: |-
+                                      =Table(
+                                          {
+                                              VALUE: VarCodigoSalaSelecionada
+                                          }
+                                      )
+                                    OnChange: =If(!ttSalvando, Set(ttAlterado, true))
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =ttTema.Azul
+                                    SearchFields: =["VALUE"]
+                                    SelectMultiple: =false
+                                    SelectionColor: =RGBA(255, 255, 255, 1)
+                                    SelectionFill: =ttTema.Azul
+                                    Width: =282
+                                    X: =30
+                                    Y: =45
+                        - Local_Equipameto_DataCard1:
+                            Control: TypedDataCard@1.0.7
+                            Variant: ClassicTextualEdit
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              DataField: ="Local_Equipameto"
+                              Default: =ThisItem.Local_Equipamento
+                              DisplayName: =DataSourceInfo([@lstEquipamentos],DataSourceInfo.DisplayName,Local_Equipamento)
+                              MaxLength: =DataSourceInfo([@lstEquipamentos], DataSourceInfo.MaxLength, Local_Equipamento)
+                              Required: =false
+                              Update: =ComboBox2_3.Selected.Value
+                              Width: =342
+                              X: =0
+                              Y: =2
+                            Children:
+                              - DataCardKey12:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =34
+                                    Text: ="Local do Equipamento:"
+                                    Visible: =If(ComboBox2.Selected.Value = "SILOS", false, true)
+                                    Width: =Parent.Width - 60
+                                    Wrap: =false
+                                    X: =30
+                                    Y: =10
+                              - ErrorMessage12:
+                                  Control: Label@2.5.1
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =RGBA(181, 43, 53, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =10
+                                    Live: =Live.Assertive
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Parent.Error
+                                    Visible: =Parent.DisplayMode=DisplayMode.Edit
+                                    Width: =Parent.Width - 60
+                                    X: =30
+                                    Y: =ComboBox2_3.Y + ComboBox2_3.Height
+                              - StarVisible12:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =DataCardKey12.Height
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Wrap: =false
+                                    Y: =DataCardKey12.Y
+                              - ComboBox2_3:
+                                  Control: Classic/ComboBox@2.4.0
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    BorderColor: =RGBA(211, 220, 233, 1)
+                                    BorderThickness: =1
+                                    ChevronBackground: =RGBA(239, 244, 255, 1)
+                                    ChevronFill: =ttTema.Azul
+                                    ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+                                    ChevronHoverFill: =ttTema.AzulEscuro
+                                    Color: =ttTema.Texto
+                                    DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                                    DisabledColor: =RGBA(79, 94, 120, 1)
+                                    DisabledFill: =RGBA(239, 243, 247, 1)
+                                    DisplayFields: =["Value"]
+                                    DisplayMode: |-
+                                      =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                      ))
+                                    FocusedBorderColor: =ttTema.Azul
+                                    FocusedBorderThickness: =3
+                                    Font: =Font.'Segoe UI'
+                                    Height: =44
+                                    HoverBorderColor: =ttTema.Azul
+                                    HoverColor: =ttTema.Texto
+                                    HoverFill: =RGBA(249, 251, 255, 1)
+                                    IsSearchable: =false
+                                    Items: |-
+                                      =Switch(
+                                          ComboBox2.Selected.Value,
+
+                                          "BALANÇAS (SCAF)",
+                                          [
+                                              "A",
+                                              "B",
+                                              "C",
+                                              "D",
+                                              "E",
+                                              "RESERVA"
+                                          ],
+
+                                          "RÁDIOS DGM 8500e",
+                                          [
+                                              "PR 76",
+                                              "PR 100",
+                                              "PR 101",
+                                              "PR 153",
+                                              "SALA DOS TÉCNICOS"
+                                          ],
+
+                                          "PORTAS DE ACESSO",
+                                          Switch(
+                                              VarCodigoSalaSelecionada,
+
+                                              "S02",
+                                              [
+                                                  "MEIO DA SALA II",
+                                                  "RAMPA 1 SALA II",
+                                                  "RAMPA 2 SALA II",
+                                                  "RAMPA 3 SALA II"
+                                              ],
+
+                                              "S04",
+                                              [
+                                                  "MEIO DA SALA IV",
+                                                  "RAMPA 2 SALA IV",
+                                                  "RAMPA 3 SALA IV"
+                                              ],
+
+                                              "S02/S04",
+                                              [
+                                                  "MEIO DA SALA II",
+                                                  "RAMPA 1 SALA II",
+                                                  "RAMPA 2 SALA II",
+                                                  "RAMPA 3 SALA II",
+                                                  "MEIO DA SALA IV",
+                                                  "RAMPA 2 SALA IV",
+                                                  "RAMPA 3 SALA IV"
+                                              ],
+
+                                              "S03",
+                                              [
+                                                  "RAMPA 1",
+                                                  "RAMPA 2",
+                                                  "RAMPA 3",
+                                                  "INÍCIO DE SALA",
+                                                  "MEIO DE SALA",
+                                                  "FINAL DE SALA",
+                                                  "PASSAGEM 18",
+                                                  "PASSAGEM 54"
+                                              ],
+
+                                              "S05",
+                                              [
+                                                  "PORTA DE LONA RAMPA 1A",
+                                                  "PORTA DE LONA RAMPA 2A",
+                                                  "PORTA DE LONA RAMPA 3A",
+                                                  "PORTA DE LONA MEIO A",
+                                                  "PORTA DE LONA RAMPA 1B",
+                                                  "PORTA DE LONA RAMPA 2B",
+                                                  "PORTA DE LONA RAMPA 3B"
+                                              ],
+
+                                              "S06",
+                                              [
+                                                  "PORTA DE LONA RAMPA 1A",
+                                                  "PORTA DE LONA RAMPA 2A",
+                                                  "PORTA DE LONA RAMPA 2A PORTA 2",
+                                                  "PORTA DE LONA RAMPA 1B",
+                                                  "PORTA DE LONA RAMPA 1B PORTA 2"
+                                              ],
+
+                                              "S07",
+                                              [
+                                                  "PORTA DE LONA RAMPA 1A",
+                                                  "PORTA DE LONA RAMPA 2A",
+                                                  "PORTA DE LONA RAMPA 3A",
+                                                  "PORTA DE LONA RAMPA 1B",
+                                                  "PORTA DE LONA RAMPA 2B",
+                                                  "PORTA DE LONA RAMPA 3B",
+                                                  "PORTA DE LONA MEIO A",
+                                                  "PORTA DE LONA MEIO B"
+                                              ],
+
+                                              [""]
+                                          ),
+
+                                          "CARRINHO DE DESLIGAMENTO",
+                                          ["837"],
+
+                                          [
+                                              "ALIMENTADOR",
+                                              "RODÃO",
+                                              "EMPILHADEIRA",
+                                              "RESERVA"
+                                          ]
+                                      )
+                                    OnChange: |-
+                                      =Reset(ComboBox2_4);
+                                      If(!ttSalvando, Set(ttAlterado, true))
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =ttTema.Azul
+                                    SearchFields: =["Value"]
+                                    SelectMultiple: =false
+                                    SelectionColor: =RGBA(255, 255, 255, 1)
+                                    SelectionFill: =ttTema.Azul
+                                    Visible: =If(ComboBox2.Selected.Value = "SILOS", false, true)
+                                    Width: =282
+                                    X: =30
+                                    Y: =45
+                        - Observacao_DataCard1:
+                            Control: TypedDataCard@1.0.7
+                            Variant: ClassicTextualEdit
+                            Properties:
+                              BorderColor: =ttTema.Azul
+                              DataField: ="Observa_x00e7__x00e3_o"
+                              Default: =ThisItem.Observacao
+                              DisplayName: =DataSourceInfo([@lstEquipamentos],DataSourceInfo.DisplayName,Observacao)
+                              MaxLength: =DataSourceInfo([@lstEquipamentos], DataSourceInfo.MaxLength, Observacao)
+                              Required: =false
+                              Update: =ComboBox2_4.Selected.Value
+                              Visible: =If(ComboBox2_3.Selected.Value = "ALIMENTADOR"||ComboBox2_3.Selected.Value = "RODÃO", true, false)
+                              Width: =344
+                              X: =0
+                              Y: =3
+                            Children:
+                              - DataCardKey10:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =34
+                                    Text: ="Local Veículo"
+                                    Width: =Parent.Width - 60
+                                    Wrap: =false
+                                    X: =30
+                                    Y: =10
+                              - ErrorMessage10:
+                                  Control: Label@2.5.1
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =ttTema.Texto
+                                    Color: =RGBA(181, 43, 53, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =10
+                                    Live: =Live.Assertive
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Parent.Error
+                                    Visible: =Parent.DisplayMode=DisplayMode.Edit
+                                    Width: =Parent.Width - 60
+                                    X: =30
+                                    Y: =ComboBox2_4.Y + ComboBox2_4.Height
+                              - StarVisible10:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =ttTema.Texto
+                                    Color: =ttTema.Azul
+                                    Font: =Font.'Segoe UI'
+                                    Height: =DataCardKey10.Height
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Wrap: =false
+                                    Y: =DataCardKey10.Y
+                              - ComboBox2_4:
+                                  Control: Classic/ComboBox@2.4.0
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    BorderColor: =RGBA(211, 220, 233, 1)
+                                    BorderThickness: =1
+                                    ChevronBackground: =RGBA(239, 244, 255, 1)
+                                    ChevronFill: =ttTema.Azul
+                                    ChevronHoverBackground: =RGBA(225, 234, 252, 1)
+                                    ChevronHoverFill: =ttTema.AzulEscuro
+                                    Color: =ttTema.Texto
+                                    DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                                    DisabledColor: =RGBA(79, 94, 120, 1)
+                                    DisabledFill: =RGBA(239, 243, 247, 1)
+                                    DisplayFields: =["Value"]
+                                    DisplayMode: |-
+                                      =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                                      ))
+                                    FocusedBorderColor: =ttTema.Azul
+                                    FocusedBorderThickness: =3
+                                    Font: =Font.'Segoe UI'
+                                    Height: =44
+                                    HoverBorderColor: =ttTema.Azul
+                                    HoverColor: =ttTema.Texto
+                                    HoverFill: =RGBA(249, 251, 255, 1)
+                                    IsSearchable: =false
+                                    Items: =["A","B","C","D","E"]
+                                    OnChange: =If(!ttSalvando, Set(ttAlterado, true))
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =ttTema.Azul
+                                    SearchFields: =["Value"]
+                                    SelectMultiple: =false
+                                    SelectionColor: =RGBA(255, 255, 255, 1)
+                                    SelectionFill: =ttTema.Azul
+                                    Width: =282
+                                    X: =30
+                                    Y: =44
+                  - Icon3:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =ttTema.Azul
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |-
+                          =If(!ttSalvando,
+                          Set(ttSalvando, true); Set(ttValidar, true);
+                          IfError(If(
+                              IsBlank(ComboBox2.Selected.Value) ||
+                              IsBlank(ComboBox2_2.Selected.VALUE) ||
+                              IsEmpty(ComboBox2_3.SelectedItems) ||
+                              (
+                                  ComboBox2.Selected.Value <> "PORTAS DE ACESSO" &&
+                                  ComboBox2.Selected.Value <> "CARRINHO DE DESLIGAMENTO" &&
+                                  IsBlank(Trim(TextInput1.Text))
+                              ),
+
+                              Notify(
+                                  "Preencha todos os campos obrigatórios.",
+                                  NotificationType.Warning
+                              ),
+
+                              IfError(
+                                  Patch(
+                                      lstEquipamentos,
+                                      Defaults(lstEquipamentos),
+                                      {
+                                          Tipo_Equipamento: ComboBox2.Selected.Value,
+
+                                          N_Equipamento: If(
+                                              ComboBox2.Selected.Value = "PORTAS DE ACESSO" ||
+                                              ComboBox2.Selected.Value = "CARRINHO DE DESLIGAMENTO",
+                                              Blank(),
+                                              Trim(TextInput1.Text)
+                                          ),
+
+                                          EQUIPAMENTO: If(
+                                              ComboBox2.Selected.Value = "PORTAS DE ACESSO" ||
+                                              ComboBox2.Selected.Value = "CARRINHO DE DESLIGAMENTO",
+                                              Blank(),
+                                              Trim(TextInput1.Text)
+                                          ),
+
+                                          Sala_Forno: ComboBox2_2.Selected.VALUE,
+
+                                          Local_Equipamento: Concat(
+                                              ComboBox2_3.SelectedItems,
+                                              Value,
+                                              ", "
+                                          ),
+
+                                          Usuario: User().FullName,
+                                          Data_Registro: Now(),
+                                          Tipo_Registro: "Novo_Equipamento",
+
+                                          Local_Veiculo: If(
+                                              IsEmpty(ComboBox2_4.SelectedItems),
+                                              Blank(),
+                                              Concat(
+                                                  ComboBox2_4.SelectedItems,
+                                                  Value,
+                                                  ", "
+                                              )
+                                          )
+                                      }
+                                  ),
+
+                                  Notify(
+                                      "Erro ao enviar os dados: " & FirstError.Message,
+                                      NotificationType.Error
+                                  ),
+
+                                  ResetForm(Form2);
+                                  NewForm(Form2);
+
+                                  UpdateContext(
+                                      {
+                                          adc_equipamento: false
+                                      }
+                                  );
+
+                                  Refresh(lstEquipamentos);
+
+                                  Set(ttAlterado, false); Set(ttValidar, false);
+                          Notify(
+                                      "Dados enviados.",
+                                      NotificationType.Success
+                                  )
+                              )
+                          ); true,
+                          Notify("Não foi possível concluir. Seus dados continuam na tela. " & FirstError.Message, NotificationType.Error); false);
+                          Set(ttSalvando, false))
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: =If(ttSalvando, "Salvando…", "Salvar equipamento")
+                        Tooltip: ="Salvar equipamento"
+                        Visible: |-
+                          =If(
+                              adc_equipamento = true,
+                              true,
+                              false
+                          )
+                        Width: =218
+                        X: =524
+                        Y: =372
+                  - Icon7:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Fechar"
+                        BorderColor: =ttTema.Azul
+                        Color: =ttTema.Azul
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        FocusedBorderColor: =ttTema.Azul
+                        FocusedBorderThickness: =3
+                        Height: =44
+                        Icon: =Icon.CancelBadge
+                        OnSelect: |-
+                          =UpdateContext({adc_equipamento:false});
+                          ResetForm(Form2)
+                        TabIndex: =0
+                        Tooltip: ="Fechar"
+                        Width: =44
+                        X: =15
+                        Y: =15
+                  - Label12_7:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =ttTema.Azul
+                        Color: =ttTema.Azul
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =82
+                        Size: =20
+                        Text: ="Adicionar Equipamento"
+                        Width: =376
+                        X: =200
+      - TT_Dialog_StatusEquipamento:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =Container2.Visible
+            Width: =Parent.Width
+          Children:
+            - TT_DialogShade_StatusEquipamento:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.AzulEscuro
+                  Fill: =If(TT_Dialog_ObservacaoEquipamento.Visible || TT_Saida_Equipamentos.Visible, RGBA(0, 0, 0, 0), RGBA(8, 4, 92, 0.32))
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - Container2:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =468
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Visible: =If(adc_registro = true, true, false)
+                  Width: =790
+                  X: =Max(0, (Parent.Width - Self.Width) / 2)
+                  Y: =Max(0, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - Label4:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =ttTema.Azul
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =60
+                        Size: =20
+                        Text: |-
+                          ="Status: " & If(vis_historico, Gallery2_1.Selected.Tipo_Equipamento, Gallery2.Selected.Tipo_Equipamento) & " " & If(vis_historico, Gallery2_1.Selected.N_Equipamento, Gallery2.Selected.N_Equipamento)
+                        Width: =690
+                        X: =28
+                        Y: =22
+                  - Icon8:
+                      Control: Classic/Button@2.2.0
+                      Group: Group2
+                      Properties:
+                        BorderColor: =RGBA(25, 112, 74, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(25, 112, 74, 1)
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =48
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =Set(VarStatus, true);
+                          Set(ttAlterado, true)
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="OK"
+                        Tooltip: ="OK"
+                        Visible: =If(vis_historico = true && Gallery2_1.Selected.Status_Equipamento = "OK", true, If( vis_historico = true, false, true))
+                        Width: =72
+                        X: =28
+                        Y: =256
+                  - Icon8_3:
+                      Control: Classic/Button@2.2.0
+                      Group: Group3
+                      Properties:
+                        BorderColor: =RGBA(181, 43, 53, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(181, 43, 53, 1)
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =48
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =Set(VarStatus, false); UpdateContext({adc_observacao:true});
+                          Set(ttAlterado, true)
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="NOK"
+                        Tooltip: ="NOK"
+                        Visible: =If(vis_historico = true && Gallery2_1.Selected.Status_Equipamento = "NOK", true, If( vis_historico = false, true, false))
+                        Width: =72
+                        X: =112
+                        Y: =256
+                  - Icon8_2:
+                      Control: Classic/Icon@2.5.0
+                      Group: Group3
+                      Properties:
+                        AccessibleLabel: ="NOK selecionado"
+                        BorderColor: =ttTema.Azul
+                        Color: =RGBA(181, 43, 53, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Height: =20
+                        Icon: =Icon.ThumbsDownFilled
+                        Tooltip: ="NOK selecionado"
+                        Visible: =If(VarStatus=false, true, false)
+                        Width: =20
+                        X: =162
+                        Y: =232
+                  - Icon8_1:
+                      Control: Classic/Icon@2.5.0
+                      Group: Group2
+                      Properties:
+                        AccessibleLabel: ="OK selecionado"
+                        BorderColor: =ttTema.Azul
+                        Color: =RGBA(25, 112, 74, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Height: =20
+                        Icon: =Icon.ThumbsUpFilled
+                        Tooltip: ="OK selecionado"
+                        Visible: =If(VarStatus = true, true, false)
+                        Width: =20
+                        X: =78
+                        Y: =232
+                  - Icon9:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =48
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =UpdateContext({adc_observacao: true})
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="Observação"
+                        Tooltip: ="Observação"
+                        Width: =154
+                        X: =230
+                        Y: =256
+                  - Icon9_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =ttTema.Azul
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =48
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |-
+                          =If(!ttSalvando,
+                          Set(ttSalvando, true); Set(ttValidar, true);
+                          IfError(If(IsBlank(VarStatus), Notify("Selecione OK ou NOK.", NotificationType.Warning),
+                          IsBlank(DatePicker5.SelectedDate), Notify("Preencha a data.", NotificationType.Warning),
+                          !VarStatus && IsBlank(Trim(TextInput2.Text)), Notify("Escreva o motivo da indisponibilidade em Observação.", NotificationType.Warning),
+                          IfError(Patch(
+                                      lstEquipamentos,
+                                      Defaults(lstEquipamentos),
+                                      {
+                                          Tipo_Equipamento: Gallery2.Selected.Tipo_Equipamento,
+                                          N_Equipamento: LookUp(
+                                              lstEquipamentos,
+                                              ID = Gallery2.Selected.ID,
+                                              N_Equipamento
+                                          ),
+                                          Local_Equipamento: Gallery2.Selected.Local_Equipameto,
+                                          Local_Veiculo: Gallery2.Selected.Local_Veiculo,
+                                          Usuario: User().FullName,
+                                          Data_Registro:
+                                              DatePicker5.SelectedDate +
+                                              Time(
+                                                  Hour(Now()),
+                                                  Minute(Now()),
+                                                  Second(Now())
+                                              ),
+                                          Tipo_Registro: "Status",
+                                          Turno_Registro: If(
+                                              Hour(Now()) >= 6 && Hour(Now()) < 14,
+                                              "06x14",
+                                              If(
+                                                  Hour(Now()) >= 14 && Hour(Now()) < 22,
+                                                  "14x22",
+                                                  "22x06"
+                                              )
+                                          ),
+                                          Status_Equipamento: If(
+                                              VarStatus = true,
+                                              "OK",
+                                              "NOK"
+                                          ),
+                                          Observacao: TextInput2.Text,
+                                          Sala_Forno: Gallery2.Selected.Sala_Forno
+                                      }
+                                  ), Notify("Não foi possível salvar: " & FirstError.Message, NotificationType.Error),
+                          UpdateContext({adc_registro: false}); Reset(TextInput2); Set(varObs, false);
+                          Set(ttAlterado, false); Set(ttValidar, false);
+                          Notify("Status enviado.", NotificationType.Success))); true,
+                          Notify("Não foi possível concluir. Seus dados continuam na tela. " & FirstError.Message, NotificationType.Error); false);
+                          Set(ttSalvando, false))
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: =If(ttSalvando, "Salvando…", "Salvar")
+                        Tooltip: ="Salvar"
+                        Visible: =If(vis_historico = true, false, true)
+                        Width: =168
+                        X: =576
+                        Y: =389
+                  - Icon11:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =48
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =If(ttAlterado, UpdateContext({ttConfirmarSaida: true, ttAcaoSaida: "Icon11"}), UpdateContext(
+                              {
+                                  adc_registro: false,
+                                  adc_observacao: false
+                              }
+                          ))
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="Voltar"
+                        Tooltip: ="Voltar"
+                        Width: =128
+                        X: =419
+                        Y: =389
+                  - Icon26:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Excluir registro"
+                        BorderColor: =ttTema.Azul
+                        Color: =RGBA(181, 43, 53, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        FocusedBorderColor: =ttTema.Azul
+                        FocusedBorderThickness: =3
+                        Height: =44
+                        Icon: =Icon.Trash
+                        OnSelect: |-
+                          =If(!ttSalvando, Set(ttExcluirEquipamento, If(vis_historico, Gallery2_1.Selected, Gallery2.Selected)); Set(ttExcluirMensagemEquipamentos, "Cancelar este registro de equipamento? O histórico será preservado." & Char(10) & "Registro: " & Text(ttExcluirEquipamento.ID) & " · " & ttExcluirEquipamento.Tipo_Equipamento); Set(ttExcluirAcaoEquipamentos, "Icon26"); Set(ttConfirmarExcluirEquipamentos, true))
+                        TabIndex: =0
+                        Tooltip: ="Excluir registro"
+                        Visible: =If( VarUsuario = "1" || User().FullName = Gallery2.Selected.Usuario ||  User().FullName = Gallery2_1.Selected.Usuario, true, false)
+                        Width: =44
+                        X: =700
+                        Y: =22
+                  - TT_AjudaEquipamento:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =42
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: |-
+                          ="Você vai salvar: " & Gallery2.Selected.Sala_Forno & " • " & Text(DatePicker5.SelectedDate, "dd/mm/yyyy") & " • " & If(VarStatus, "OK", "NOK")
+                        Visible: =!vis_historico
+                        Width: =716
+                        X: =28
+                        Y: =331
+                  - DatePicker5:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        AccessibleLabel: ="Data do histórico"
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Texto
+                        DefaultDate: =Coalesce(ttDataLancamento, Today())
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(79, 94, 120, 1)
+                        DisabledFill: =RGBA(239, 243, 247, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        FocusedBorderColor: =ttTema.Azul
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        IconBackground: =RGBA(239, 244, 255, 1)
+                        IconFill: =ttTema.Azul
+                        OnChange: |-
+                          =Set(ttDataLancamento, Self.SelectedDate); Set(ttAlterado, true);
+                          If(!ttSalvando, Set(ttAlterado, true))
+                        Visible: =!vis_historico
+                        Width: =208
+                        X: =222
+                        Y: =167
+                  - TT_DadosEquipamento:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: ="Dados do lançamento"
+                        Visible: =!vis_historico
+                        Width: =704
+                        X: =28
+                        Y: =99
+                  - TT_SalaEquipamento:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        Height: =76
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: ="Sala" & Char(10) & Gallery2.Selected.Sala_Forno
+                        Visible: =!vis_historico
+                        Width: =170
+                        X: =28
+                        Y: =137
+                  - TT_DataEquipamento:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =28
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: ="Data"
+                        Visible: =!vis_historico
+                        Width: =200
+                        X: =222
+                        Y: =137
+                  - TT_TurnoEquipamento:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        Height: =76
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: ="Turno automático" & Char(10) & If(Hour(Now()) >= 6 && Hour(Now()) < 14, "06x14", If(Hour(Now()) >= 14 && Hour(Now()) < 22, "14x22", "22x06"))
+                        Visible: =!vis_historico
+                        Width: =282
+                        X: =464
+                        Y: =137
+      - TT_Dialog_ObservacaoEquipamento:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =Container3.Visible
+            Width: =Parent.Width
+          Children:
+            - TT_DialogShade_ObservacaoEquipamento:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.AzulEscuro
+                  Fill: =If(TT_Saida_Equipamentos.Visible, RGBA(0, 0, 0, 0), RGBA(8, 4, 92, 0.32))
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - Container3:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =360
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Visible: =If(adc_observacao = true, true, false)
+                  Width: =700
+                  X: =Max(0, (Parent.Width - Self.Width) / 2)
+                  Y: =Max(0, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - Icon13:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =UpdateContext({adc_observacao: false});
+                          Reset(TextInput2)
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="Voltar"
+                        Tooltip: ="Voltar"
+                        Width: =128
+                        X: =544
+                        Y: =20
+                  - Icon13_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =ttTema.Azul
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |-
+                          =If(
+                              IsBlank(TextInput2.Text),
+                              Notify(
+                                  "Observação em branco.",
+                                  NotificationType.Warning
+                              ),
+                              Set(
+                                  varObs,
+                                  true
+                              );
+                              UpdateContext({adc_observacao: false})
+                          )
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="Confirmar"
+                        Tooltip: ="Confirmar"
+                        Visible: =If(vis_historico = true, false, true)
+                        Width: =172
+                        X: =500
+                        Y: =292
+                  - TextInput2:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Observação do equipamento"
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Texto
+                        Default: =If(vis_historico = true, Gallery2_1.Selected.Observacao, Blank())
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(79, 94, 120, 1)
+                        DisabledFill: =RGBA(239, 243, 247, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        FocusedBorderColor: =ttTema.Azul
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =184
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =ttTema.Texto
+                        HoverFill: =RGBA(249, 251, 255, 1)
+                        Mode: =TextMode.MultiLine
+                        OnChange: =If(!ttSalvando, Set(ttAlterado, true))
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =15
+                        Width: =644
+                        X: =28
+                        Y: =84
+                  - Label4_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =18
+                        Text: ="Observações:"
+                        Width: =460
+                        X: =28
+                        Y: =20
+                  - Icon14:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =Reset(TextInput2);
+                          Set(
+                              varObs,
+                              false
+                          )
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =13
+                        Text: ="Limpar"
+                        Tooltip: ="Limpar"
+                        Visible: =If(vis_historico = true, false, true)
+                        Width: =128
+                        X: =356
+                        Y: =292
+      - TT_Saida_Equipamentos:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =ttConfirmarSaida
+            Width: =Parent.Width
+          Children:
+            - TT_DialogShade_Saida_Equipamentos:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.AzulEscuro
+                  Fill: =RGBA(8, 4, 92, 0.32)
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - TT_SaidaCaixa_Equipamentos:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =284
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Width: =580
+                  X: =Max(0, (Parent.Width - Self.Width) / 2)
+                  Y: =Max(0, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - TT_SaidaTitulo_Equipamentos:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =22
+                        Text: ="Tem alterações sem salvar"
+                        Width: =524
+                        X: =28
+                        Y: =24
+                  - TT_SaidaTexto_Equipamentos:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(79, 94, 120, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =72
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =16
+                        Text: ="Quer continuar o lançamento ou descartar as alterações desta tela?"
+                        Width: =524
+                        X: =28
+                        Y: =84
+                  - TT_Continuar_Equipamentos:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisabledColor: =RGBA(79, 94, 120, 1)
+                        DisabledFill: =RGBA(226, 232, 242, 1)
+                        Fill: =ttTema.Azul
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |-
+                          =UpdateContext({ttConfirmarSaida: false})
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Continuar lançando"
+                        Width: =266
+                        X: =28
+                        Y: =198
+                  - TT_Descartar_Equipamentos:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ttTema.Azul
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisabledColor: =RGBA(79, 94, 120, 1)
+                        DisabledFill: =RGBA(226, 232, 242, 1)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: |-
+                          =UpdateContext({ttConfirmarSaida: false}); ResetForm(Form2); Set(ttAlterado, false); Set(ttValidar, false); Switch(ttAcaoSaida, "BotaoVoltar_2", If(adc_observacao, UpdateContext({adc_observacao: false}),
+                          adc_registro || adc_equipamento, UpdateContext({adc_registro: false, adc_equipamento: false}); ResetForm(Form2); Reset(TextInput2),
+                          vis_historico, UpdateContext({vis_historico: false}),
+                          Navigate(TelaInicial, ScreenTransition.UnCover)); true,
+                          "Icon11", UpdateContext(
+                              {
+                                  adc_registro: false,
+                                  adc_observacao: false
+                              }
+                          ); true, false)
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Descartar e sair"
+                        Width: =238
+                        X: =314
+                        Y: =198
+      - TT_Confirmar_Equipamentos_0:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(211, 220, 233, 1)
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Visible: =ttConfirmarExcluirEquipamentos
+            Width: =Parent.Width
+          Children:
+            - TT_Confirmar_Equipamentos_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =ttTema.AzulEscuro
+                  Fill: =RGBA(8, 4, 92, 0.32)
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+            - TT_Confirmar_Equipamentos_2:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(211, 220, 233, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =Max(208, TT_Confirmar_Equipamentos_3.Height + 108)
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Visible: =ttConfirmarExcluirEquipamentos
+                  X: =Max(0, (Parent.Width - Self.Width) / 2)
+                  Y: =Max(0, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - TT_Confirmar_Equipamentos_3:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Justify
+                        AutoHeight: =true
+                        BorderColor: =ttTema.Azul
+                        Color: =ttTema.Texto
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =80
+                        Size: =16
+                        Text: =ttExcluirMensagemEquipamentos
+                        Width: =444
+                        X: =28
+                        Y: =20
+                  - TT_Confirmar_Equipamentos_4:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(211, 220, 233, 1)
+                        BorderThickness: =1
+                        Color: =ttTema.Azul
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =RGBA(239, 244, 255, 1)
+                        OnSelect: =If(!ttSalvando, Set(ttConfirmarExcluirEquipamentos, false))
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =RGBA(225, 234, 252, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Voltar"
+                        X: =70
+                        Y: =Parent.Height - 68
+                  - TT_Confirmar_Equipamentos_5:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(181, 43, 53, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(197, 207, 227, 1)
+                        DisabledColor: =RGBA(86, 100, 116, 1)
+                        DisabledFill: =RGBA(226, 232, 239, 1)
+                        DisplayMode: |-
+                          =If(ttSalvando, DisplayMode.Disabled, (DisplayMode.Edit
+                          ))
+                        Fill: =RGBA(181, 43, 53, 1)
+                        FocusedBorderColor: =ttTema.Ciano
+                        FocusedBorderThickness: =3
+                        Font: =Font.'Segoe UI'
+                        Height: =44
+                        HoverBorderColor: =ttTema.Azul
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -8%)
+                        OnSelect: |-
+                          =If(!ttSalvando, Set(ttConfirmarExcluirEquipamentos, false); Switch(ttExcluirAcaoEquipamentos,
+                          "Icon26",
+                          If(!ttSalvando,
+                              With({alvo: ttExcluirEquipamento},
+                                  If(IsBlank(alvo.ID), Notify("Selecione um registro.", NotificationType.Warning),
+                                      !(VarUsuario = "1" || alvo.Usuario = User().FullName), Notify("Você não tem autorização para cancelar este registro.", NotificationType.Warning),
+                                      Set(ttSalvando, true);
+                                      IfError(
+                                          Patch(lstEquipamentos, LookUp(lstEquipamentos, ID = alvo.ID), {Cancelado: true, Send_Cancelamento_SQL: Blank(), Send_SQL: Blank()}),
+                                          Notify("Não foi possível cancelar. " & FirstError.Message, NotificationType.Error),
+                                          Refresh(lstEquipamentos); UpdateContext({adc_registro: false}); Notify("Registro cancelado. O histórico foi preservado.", NotificationType.Success)
+                                      );
+                                      Set(ttSalvando, false)
+                                  )
+                              )
+                          ); true, false))
+                        PressedBorderColor: =RGBA(0, 34, 183, 1)
+                        PressedFill: =ColorFade(Self.Fill, -14%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =14
+                        Text: ="Confirmar exclusão"
+                        X: =270
+                        Y: =Parent.Height - 68

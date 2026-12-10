@@ -1,0 +1,235 @@
+Salas geral =
+DATATABLE(
+    "Ordem", INTEGER,
+    "Ordem_Separada", INTEGER,
+    "Sala_Real", STRING,
+    "Sala_Exibicao", STRING,
+    "Sala_Exibicao_Separada", STRING,
+    {
+        {1, 1, "S02",       "S02/S04", "S02"},
+        {1, 2, "S04",       "S02/S04", "S04"},
+        {1, 1, "S02/S04", "S02/S04", "S02/S04"},
+        {2, 3, "S03",       "S03",       "S03"},
+        {3, 4, "S05",       "S05",       "S05"},
+        {4, 5, "S06",       "S06",       "S06"},
+        {5, 6, "S07",       "S07",       "S07"}
+    }
+)
+
+Turnos geral =
+DATATABLE("Ordem",INTEGER,"Turno",STRING,{{1,"22x06"},{2,"06x14"},{3,"14x22"},{4,"ADM"}})
+
+Calendario geral =
+VAR Datas=FILTER(UNION(ROW("D",MIN('lstAtividades'[Data_Registro])),
+ROW("D",MAX('lstAtividades'[Data_Registro])),
+ROW("D",MIN('lstEquipamentos'[Data_Registro])),
+ROW("D",MAX('lstEquipamentos'[Data_Registro])),
+ROW("D",MIN('lstGestaoPessoal'[Data_Registro])),
+ROW("D",MAX('lstGestaoPessoal'[Data_Registro])),
+ROW("D",MIN('lstPontes'[Data_Registro])),
+ROW("D",MAX('lstPontes'[Data_Registro])),
+ROW("D",MIN('lstVeiculos'[Data_Registro])),
+ROW("D",MAX('lstVeiculos'[Data_Registro])),
+ROW("D",MIN('Produção'[DATA])),
+ROW("D",MAX('Produção'[DATA])),
+ROW("D",MIN('Vazamentos'[Dt_Ocorrencia])),
+ROW("D",MAX('Vazamentos'[Dt_Ocorrencia])),
+ROW("D",MIN('Operação'[Data_Exec])),
+ROW("D",MAX('Operação'[Data_Exec])),
+ROW("D",MIN('Fim_EA'[Dt_Ev])),
+ROW("D",MAX('Fim_EA'[Dt_Ev])),
+ROW("D",MIN('Inicio_EA'[Data])),
+ROW("D",MAX('Inicio_EA'[Data])),
+ROW("D",MIN('DB'[Data])),
+ROW("D",MAX('DB'[Data]))),NOT ISBLANK([D]))
+VAR Inicio=COALESCE(MINX(Datas,[D]),INT(MAX('Indicadores'[Atualizacao]))-365)
+VAR Fim=MAX(INT(MAX('Indicadores'[Atualizacao])),COALESCE(MAXX(Datas,[D]),INT(MAX('Indicadores'[Atualizacao]))))
+RETURN CALENDAR(DATE(YEAR(Inicio),1,1),DATE(YEAR(Fim),12,31))
+
+Linhas_Distribuicao_Equipe =
+DATATABLE(
+    "Ordem", INTEGER,
+    "Area_Atuacao", STRING,
+    {
+        {1, "Supervisor"},
+        {2, "Técnicos"},
+        {3, "Limpeza sob sala"},
+        {4, "Ponte Rolante"},
+        {5, "Bobcat"},
+        {6, "Op. Ânodo"},
+        {7, "Op. Piso"},
+        {8, "Rodão"},
+        {9, "Alimentador"},
+        {10, "Encostamento"},
+        {11, "CQC"},
+        {12, "Empilhadeira"},
+        {13, "Medição"},
+        {14, "Assopração"},
+        {15, "Treinamento"},
+        {16, "Operador Grupo A"},
+        {17, "Operador Grupo B"},
+        {18, "Operador Grupo C"},
+        {19, "Operador Grupo DE"},
+        {20, "Alimentador Silo"},
+        {21, "Folgas"},
+        {22, "Férias"},
+        {23, "Faltas"},
+        {24, "Afastados"},
+        {25, "TOTAL DISPONÍVEL"},
+        {26, "TOTAL EQUIPE"}
+    }
+)
+
+Status_Equipe =
+DATATABLE(
+    "Status", STRING,
+    {
+        {"Disponíveis"},
+        {"Indisponíveis"}
+    }
+)
+
+Motivos_Indisponibilidade =
+DATATABLE(
+    "Ordem", INTEGER,
+    "Motivo", STRING,
+    {
+        {1, "Faltas"},
+        {2, "Folgas"},
+        {3, "Férias"},
+        {4, "Afastados"}
+    }
+)
+
+Status_Equipamentos =
+DATATABLE(
+    "Status", STRING,
+    {
+        {"OK"},
+        {"NOK"}
+    }
+)
+
+Calendario Tendencia =
+SELECTCOLUMNS('Calendario geral',"Data",'Calendario geral'[Date])
+
+Silos_S03 =
+DATATABLE(
+"Turno", STRING,
+"Forno", STRING,
+"Ordem", INTEGER,
+"Linha", INTEGER,
+"Coluna", INTEGER,
+{
+ {"06x14", "301 AO 302 EXT", 1, 1, 1},
+ {"06x14", "308 AO 310 EXT", 2, 1, 2},
+ {"06x14", "401 AO 402 EXT", 3, 1, 3},
+ {"06x14", "408 AO 410 EXT", 4, 1, 4},
+ {"06x14", "315 AO 317 EXT", 5, 1, 5},
+ {"06x14", "415 AO 417 EXT", 6, 1, 6},
+ {"06x14", "303 AO 305 EXT", 7, 2, 1},
+ {"06x14", "310 AO 312 EXT", 8, 2, 2},
+ {"06x14", "403 AO 405 EXT", 9, 2, 3},
+ {"06x14", "410 AO 412 EXT", 10, 2, 4},
+ {"06x14", "317 AO 319 EXT", 11, 2, 5},
+ {"06x14", "417 AO 419 EXT", 12, 2, 6},
+ {"06x14", "305 AO 307 EXT", 13, 3, 1},
+ {"06x14", "313 AO 315 EXT", 14, 3, 2},
+ {"06x14", "405 AO 407 EXT", 15, 3, 3},
+ {"06x14", "413 AO 415 EXT", 16, 3, 4},
+ {"06x14", "320 AO 322 EXT", 17, 3, 5},
+ {"06x14", "420 AO 422 EXT", 18, 3, 6},
+ {"14x22", "301 AO 302 INT", 1, 1, 1},
+ {"14x22", "308 AO 310 INT", 2, 1, 2},
+ {"14x22", "401 AO 402 INT", 3, 1, 3},
+ {"14x22", "408 AO 410 INT", 4, 1, 4},
+ {"14x22", "315 AO 317 INT", 5, 1, 5},
+ {"14x22", "415 AO 417 INT", 6, 1, 6},
+ {"14x22", "303 AO 305 INT", 7, 2, 1},
+ {"14x22", "310 AO 312 INT", 8, 2, 2},
+ {"14x22", "403 AO 405 INT", 9, 2, 3},
+ {"14x22", "410 AO 412 INT", 10, 2, 4},
+ {"14x22", "317 AO 319 INT", 11, 2, 5},
+ {"14x22", "417 AO 419 INT", 12, 2, 6},
+ {"14x22", "305 AO 307 INT", 13, 3, 1},
+ {"14x22", "313 AO 315 INT", 14, 3, 2},
+ {"14x22", "405 AO 407 INT", 15, 3, 3},
+ {"14x22", "413 AO 415 INT", 16, 3, 4},
+ {"14x22", "320 AO 322 INT", 17, 3, 5},
+ {"14x22", "420 AO 422 INT", 18, 3, 6},
+ {"22x06", "322 AO 324 EXT", 1, 1, 1},
+ {"22x06", "325 AO 327 EXT", 2, 1, 2},
+ {"22x06", "327 AO 330 EXT", 3, 1, 3},
+ {"22x06", "422 AO 424 EXT", 4, 1, 4},
+ {"22x06", "425 AO 427 EXT", 5, 1, 5},
+ {"22x06", "427 AO 430 EXT", 6, 1, 6},
+ {"22x06", "322 AO 324 INT", 7, 2, 1},
+ {"22x06", "325 AO 327 INT", 8, 2, 2},
+ {"22x06", "327 AO 330 INT", 9, 2, 3},
+ {"22x06", "422 AO 424 INT", 10, 2, 4},
+ {"22x06", "425 AO 427 INT", 11, 2, 5},
+ {"22x06", "427 AO 430 INT", 12, 2, 6}
+})
+
+AG Faixas Pendencias =
+DATATABLE("Ordem", INTEGER, "Faixa", STRING, "MinDias", INTEGER, "MaxDias", INTEGER, {
+    {1, "Na data", 0, 0},
+    {2, "1–2 dias", 1, 2},
+    {3, "3–7 dias", 3, 7},
+    {4, "8+ dias", 8, 2147483647}
+})
+
+AG Modulos =
+DATATABLE("Ordem", INTEGER, "Modulo", STRING, {
+    {1, "Seg."},
+    {2, "Ativ."},
+    {3, "Efet."},
+    {4, "Equip."},
+    {5, "Pont."},
+    {6, "Veíc."}
+})
+
+AG Comparacao =
+DATATABLE("Ordem", INTEGER, "Indicador", STRING, {
+    {1, "Pontes"},
+    {2, "Veículos"},
+    {3, "Efetivo"},
+    {4, "Atividades NOK"}
+})
+
+AG_QP_Resumo =
+DATATABLE(
+    "Situacao", STRING,
+    {
+        {"Aberta"},
+        {"Feito"}
+    }
+)
+
+AG_QP_Historico =
+VAR BaseQP =
+    FILTER(
+        'lstAtividades',
+        'lstAtividades'[Tipo_Registro] = "Fornos_QP"
+            && 'lstAtividades'[Sala_Forno] = "S03"
+            && NOT (
+                LOWER ( TRIM ( 'lstAtividades'[Cancelado] & "" ) ) IN { "true", "1" }
+            )
+    )
+RETURN
+    SELECTCOLUMNS(
+        BaseQP,
+        "ID", 'lstAtividades'[ID],
+        "Data_Registro", 'lstAtividades'[Data_Registro],
+        "Turno_Registro", 'lstAtividades'[Turno_Registro],
+        "Forno", 'lstAtividades'[Forno],
+        "QP_Status", 'lstAtividades'[QP_Status],
+        "Nota_QP", 'lstAtividades'[Nota_QP],
+        "Data_QP", 'lstAtividades'[Data_QP],
+        "Responsavel_QP", 'lstAtividades'[Responsavel_QP],
+        "Motivo_QP", 'lstAtividades'[Motivo_QP],
+        "Usuario", 'lstAtividades'[Usuario],
+        "QP_Atualizado_Em", 'lstAtividades'[QP_Atualizado_Em],
+        "QP_Atualizado_Por", 'lstAtividades'[QP_Atualizado_Por],
+        "QP_Turno_Confirmacao", 'lstAtividades'[QP_Turno_Confirmacao]
+    )
