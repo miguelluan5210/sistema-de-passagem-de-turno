@@ -4,6 +4,8 @@ Sistema de troca de turno para a área de fornos de uma planta industrial. Desen
 
 > Este repositório é uma versão de portfólio. O app está em uso numa empresa, então nada aqui é arquivo original: nomes, áreas, servidores, listas e dados foram trocados ou removidos. Os dados de exemplo são fictícios, e nas imagens a marca da empresa e os nomes das salas foram borrados.
 
+**In English:** Shift handover system for the furnace area of an industrial plant. I built the Power Apps entry app, 8 Power Automate flows that move the history from SharePoint to SQL Server with reconciliation checks, and the management report in Power BI. Portfolio version: names, data sources and data were replaced or removed.
+
 ![Tela inicial do app](assets/screenshots/01-app-inicio.png)
 
 
