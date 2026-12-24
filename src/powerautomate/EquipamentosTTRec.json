@@ -334,7 +334,7 @@
           }
         },
         "Aplicar_a_cada_1": {
-          "foreach": "@outputs('Obter_itens_para_exclusao')?['body/value']",
+          "foreach": "@body('Guardar_lancamento_com_anexo')",
           "actions": {
             "Excluir_Item_Com_Protecao": {
               "type": "OpenApiConnection",
@@ -358,7 +358,7 @@
             }
           },
           "runAfter": {
-            "Obter_itens_para_exclusao": [
+            "Guardar_lancamento_com_anexo": [
               "Succeeded"
             ]
           },
@@ -635,6 +635,18 @@
             ]
           },
           "type": "If"
+        },
+        "Guardar_lancamento_com_anexo": {
+          "runAfter": {
+            "Obter_itens_para_exclusao": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Obter_itens_para_exclusao')?['body/value']",
+            "where": "@or(not(equals(item()?['{HasAttachments}'], true)), less(ticks(coalesce(item()?['Data_Registro'], utcNow())), ticks(addDays(utcNow(), -90))))"
+          }
         }
       }
     },

@@ -73,8 +73,20 @@ IF(
     BLANK()
 )
 
+// lstAtividades[Foto]
+// link da foto do lançamento. Com mais de uma, abre o lançamento no SharePoint, q mostra todas
+VAR Registro = 'lstAtividades'[Id_Lista]
+VAR Dele = FILTER('VG Fotos', 'VG Fotos'[Lista] = "Atividades" && NOT ISBLANK('VG Fotos'[ID]) && 'VG Fotos'[ID] = Registro)
+RETURN IF(COUNTROWS(Dele) = 1, MAXX(Dele, 'VG Fotos'[URL]), MAXX(Dele, 'VG Fotos'[Lancamento]))
+
+// lstEquipamentos[Foto]
+// link da foto do lançamento. Com mais de uma, abre o lançamento no SharePoint, q mostra todas
+VAR Registro = 'lstEquipamentos'[Id_Lista]
+VAR Dele = FILTER('VG Fotos', 'VG Fotos'[Lista] = "Equipamentos" && NOT ISBLANK('VG Fotos'[ID]) && 'VG Fotos'[ID] = Registro)
+RETURN IF(COUNTROWS(Dele) = 1, MAXX(Dele, 'VG Fotos'[URL]), MAXX(Dele, 'VG Fotos'[Lancamento]))
+
 // lstGestaoPessoal[Total_Equipe_Disponivel]
-COALESCE([QTD_Supervisor],0) + COALESCE([QTD_Tecnico],0) + COALESCE([QTD_Limpeza_sob_sala],0) + COALESCE([QTD_Ponte],0) + COALESCE([QTD_Bobcat],0) + COALESCE([QTD_Op_anodo],0) + COALESCE([QTD_Op_piso],0) + COALESCE([QTD_Rodao],0) + COALESCE([QTD_Alimentador],0) + COALESCE([QTD_Encostamento],0) + COALESCE([QTD_cqc],0) + COALESCE([QTD_Empilhadeira],0) + COALESCE([QTD_Medicao],0) + COALESCE([QTD_Assopracao],0) + COALESCE([QTD_Treinamento],0) + COALESCE([QTD_Operador_Grupo_A],0) + COALESCE([QTD_Operador_Grupo_B],0) + COALESCE([QTD_Operador_Grupo_C],0) + COALESCE([QTD_Operador_Grupo_DE],0) + COALESCE([QTD_Alimentador_Silo],0)
+COALESCE([QTD_Supervisor],0) + COALESCE([QTD_Tecnico],0) + COALESCE([QTD_Limpeza_sob_sala],0) + COALESCE([QTD_Ponte],0) + COALESCE([QTD_Minicarregadeira],0) + COALESCE([QTD_Op_anodo],0) + COALESCE([QTD_Op_piso],0) + COALESCE([QTD_Rodao],0) + COALESCE([QTD_Alimentador],0) + COALESCE([QTD_Encostamento],0) + COALESCE([QTD_cqc],0) + COALESCE([QTD_Empilhadeira],0) + COALESCE([QTD_Medicao],0) + COALESCE([QTD_Assopracao],0) + COALESCE([QTD_Treinamento],0) + COALESCE([QTD_Operador_Grupo_A],0) + COALESCE([QTD_Operador_Grupo_B],0) + COALESCE([QTD_Operador_Grupo_C],0) + COALESCE([QTD_Operador_Grupo_DE],0) + COALESCE([QTD_Alimentador_Silo],0)
 
 // lstGestaoPessoal[Total_Equipe]
 [Total_Equipe_Disponivel] + COALESCE([Faltas],0)+COALESCE([Ferias],0)+COALESCE([Folgas],0)+COALESCE([Afastados],0)
@@ -82,8 +94,20 @@ COALESCE([QTD_Supervisor],0) + COALESCE([QTD_Tecnico],0) + COALESCE([QTD_Limpeza
 // lstPontes[Situacao_Registro]
 IF([Hora1]="NOK" || [Hora2]="NOK" || [Hora3]="NOK" || [Hora4]="NOK" || [Hora5]="NOK" || [Hora6]="NOK" || [Hora7]="NOK" || [Hora8]="NOK" || [Hora9]="NOK" || [Hora10]="NOK" || [Hora11]="NOK" || [Hora12]="NOK" || [Hora13]="NOK" || [Hora14]="NOK" || [Hora15]="NOK" || [Hora16]="NOK" || [Hora17]="NOK","NOK","OK")
 
+// lstPontes[Foto]
+// link da foto do lançamento. Com mais de uma, abre o lançamento no SharePoint, q mostra todas
+VAR Registro = 'lstPontes'[Id_Lista]
+VAR Dele = FILTER('VG Fotos', 'VG Fotos'[Lista] = "Pontes" && NOT ISBLANK('VG Fotos'[ID]) && 'VG Fotos'[ID] = Registro)
+RETURN IF(COUNTROWS(Dele) = 1, MAXX(Dele, 'VG Fotos'[URL]), MAXX(Dele, 'VG Fotos'[Lancamento]))
+
 // lstVeiculos[Situacao_Registro]
 IF([Hora1]="NOK" || [Hora2]="NOK" || [Hora3]="NOK" || [Hora4]="NOK" || [Hora5]="NOK" || [Hora6]="NOK" || [Hora7]="NOK" || [Hora8]="NOK" || [Hora9]="NOK" || [Hora10]="NOK" || [Hora11]="NOK" || [Hora12]="NOK" || [Hora13]="NOK" || [Hora14]="NOK" || [Hora15]="NOK" || [Hora16]="NOK" || [Hora17]="NOK","NOK","OK")
+
+// lstVeiculos[Foto]
+// link da foto do lançamento. Com mais de uma, abre o lançamento no SharePoint, q mostra todas
+VAR Registro = 'lstVeiculos'[Id_Lista]
+VAR Dele = FILTER('VG Fotos', 'VG Fotos'[Lista] = "Veículos" && NOT ISBLANK('VG Fotos'[ID]) && 'VG Fotos'[ID] = Registro)
+RETURN IF(COUNTROWS(Dele) = 1, MAXX(Dele, 'VG Fotos'[URL]), MAXX(Dele, 'VG Fotos'[Lancamento]))
 
 // Pontes[Sala_Exibicao]
 IF([Sala_Forno] IN {"S02", "S04", "S02/S04"}, "S02/S04", [Sala_Forno])
@@ -124,7 +148,7 @@ IF(ISBLANK([Dt_Exec]),BLANK(),DATE(YEAR([Dt_Exec]),MONTH([Dt_Exec]),DAY([Dt_Exec
 // Operação[Data_Programada]
 IF(ISBLANK([Dt_Prog]),BLANK(),DATE(YEAR([Dt_Prog]),MONTH([Dt_Prog]),DAY([Dt_Prog])))
 
-// Fim_EA[Painel_Trat]
+// Fim_EA[SF_Trat]
 [Cd_Sala]
 
 // Fim_EA[Turno]
@@ -133,13 +157,13 @@ VAR H=HOUR([Hr_Ev]) RETURN IF(ISBLANK([Hr_Ev]),BLANK(),SWITCH(TRUE(),H>=6 && H<1
 // Inicio_EA[Dt_Completa]
 [Data]+[Hr_Ev]
 
-// Inicio_EA[Painel_Trat]
+// Inicio_EA[SF_Trat]
 [Cd_Sala]
 
 // Inicio_EA[Turno]
 VAR H=HOUR([Hr_Ev]) RETURN IF(ISBLANK([Hr_Ev]),BLANK(),SWITCH(TRUE(),H>=6 && H<14,"06x14",H>=14 && H<22,"14x22","22x06"))
 
-// DB[Painel_Trat]
+// DB[SF_Trat]
 [Cd_Sala]
 
 // DB[Turno]

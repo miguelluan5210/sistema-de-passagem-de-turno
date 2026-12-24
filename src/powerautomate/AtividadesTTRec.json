@@ -805,7 +805,7 @@
                 "parameters": {
                   "emailMessage/To": "usuario4@empresa.com.br",
                   "emailMessage/Subject": "TT Atividades: linhas duplicadas no SQL (limpeza não executada)",
-                  "emailMessage/Body": "<p>Mais de uma linha no SQL para os Id_Lista abaixo. O fluxo parou antes dos cancelamentos e da limpeza, como já fazia.</p><p>@{join(variables('Atividades_Duplicadas_SQL'), ', ')}</p><p><a href=\"@{concat('https://make.powerautomate.com workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Abrir esta execução</a></p>",
+                  "emailMessage/Body": "<p>Mais de uma linha no SQL para os Id_Lista abaixo. O fluxo parou antes dos cancelamentos e da limpeza, como já fazia.</p><p>@{join(variables('Atividades_Duplicadas_SQL'), ', ')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Abrir esta execução</a></p>",
                   "emailMessage/Importance": "High"
                 },
                 "host": {
@@ -1056,7 +1056,7 @@
                 "parameters": {
                   "emailMessage/To": "usuario4@empresa.com.br",
                   "emailMessage/Subject": "TT Atividades: cancelamentos pendentes no SQL (limpeza não executada)",
-                  "emailMessage/Body": "<p>Cancelamentos não confirmados no SQL. O fluxo parou antes da limpeza, como já fazia.</p><p>@{join(variables('Cancelamentos_Pendentes_SQL'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Abrir esta execução</a></p>",
+                  "emailMessage/Body": "<p>Cancelamentos não confirmados no SQL. O fluxo parou antes da limpeza, como já fazia.</p><p>@{join(variables('Cancelamentos_Pendentes_SQL'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Abrir esta execução</a></p>",
                   "emailMessage/Importance": "High"
                 },
                 "host": {
@@ -1117,13 +1117,13 @@
         },
         "TT3_Separar_limpeza_legada": {
           "runAfter": {
-            "Obter_itens_para_exclusao": [
+            "Guardar_lancamento_com_anexo": [
               "Succeeded"
             ]
           },
           "type": "Query",
           "inputs": {
-            "from": "@outputs('Obter_itens_para_exclusao')?['body/value']",
+            "from": "@body('Guardar_lancamento_com_anexo')",
             "where": "@not(or(startsWith(coalesce(item()?['Tipo_Registro'], ''), 'TT3_'), or(equals(item()?['Tipo_Registro'], 'Fornos_QP'),equals(item()?['Tipo_Registro'], 'EA_Consumo'),or(equals(item()?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(item()?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(item()?['Status'], ''), 'G'))))))"
           }
         },
@@ -1135,7 +1135,7 @@
           },
           "type": "Query",
           "inputs": {
-            "from": "@outputs('Obter_itens_para_exclusao')?['body/value']",
+            "from": "@body('Guardar_lancamento_com_anexo')",
             "where": "@or(startsWith(coalesce(item()?['Tipo_Registro'], ''), 'TT3_'), or(equals(item()?['Tipo_Registro'], 'Fornos_QP'),equals(item()?['Tipo_Registro'], 'EA_Consumo'),or(equals(item()?['Tipo_Registro'], 'Medicao_Excecao'), and(equals(item()?['Tipo_Registro'], 'Alimentacao_Silos'), startsWith(coalesce(item()?['Status'], ''), 'G')))))"
           }
         },
@@ -1604,7 +1604,7 @@
                 "parameters": {
                   "emailMessage/To": "usuario4@empresa.com.br",
                   "emailMessage/Subject": "TT Atividades: limpeza retida em @{length(variables('TT3_Pendencias'))} grupo(s)",
-                  "emailMessage/Body": "<p>O fluxo terminou o envio e a limpeza normal, mas reteve grupos porque a cópia SQL não conferiu. Nada desses grupos foi apagado.</p><p>@{join(variables('TT3_Pendencias'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Abrir esta execução</a></p>",
+                  "emailMessage/Body": "<p>O fluxo terminou o envio e a limpeza normal, mas reteve grupos porque a cópia SQL não conferiu. Nada desses grupos foi apagado.</p><p>@{join(variables('TT3_Pendencias'), '<br>')}</p><p><a href=\"@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])}\">Abrir esta execução</a></p>",
                   "emailMessage/Importance": "High"
                 },
                 "host": {
@@ -2014,6 +2014,18 @@
           "inputs": {
             "name": "TT3_Pendencias",
             "value": "A limpeza de pendências não terminou. Confira TT5_Pendencias_um_mes. O histórico SQL foi preservado."
+          }
+        },
+        "Guardar_lancamento_com_anexo": {
+          "runAfter": {
+            "Obter_itens_para_exclusao": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Obter_itens_para_exclusao')?['body/value']",
+            "where": "@or(not(equals(item()?['{HasAttachments}'], true)), less(ticks(coalesce(item()?['Data_Registro'], utcNow())), ticks(addDays(utcNow(), -90))))"
           }
         }
       }

@@ -1,0 +1,25 @@
+(Base as table, nome as text, campos as list) as table =>
+    let
+        Nomes = Table.ColumnNames(Base),
+        Obrigatorios = List.Distinct(List.Combine({{"Id_Lista", "Data_Registro", "Sala_Forno", "Cancelado"},campos})),
+        Faltantes = List.Select(Obrigatorios, (c) => not List.Contains(Nomes,c,Comparer.OrdinalIgnoreCase)),
+        Conferida = if List.IsEmpty(Faltantes) then Base else error Error.Record("Estrutura SQL incompatível", "Faltam colunas em dbo." & nome, Faltantes),
+        CamposAlvo = List.Distinct(List.Combine({campos,{"Cancelado", "ID", "Id_Lista", "Send_SQL", "Dt_Insert", "Modificado", "Modificado_por"}})),
+        Pares = List.RemoveNulls(List.Transform(CamposAlvo, (c) => let origem = List.First(List.Select(Nomes,(n) => Text.Upper(n)=Text.Upper(c)),null) in if origem = null or origem = c then null else {origem,c})),
+        Padrao = Table.RenameColumns(Conferida,Pares,MissingField.Ignore),
+        Selecionada = Table.SelectColumns(Padrao,CamposAlvo,MissingField.UseNull),
+        Renomeada = Table.RenameColumns(Selecionada,{{"ID","ID_SQL"},{"Data_Registro","Data_Hora_Registro"}}),
+        Datas = Table.TransformColumns(Renomeada,{{"Data_Hora_Registro",fxDataHora,type nullable datetime},{"Send_SQL",fxDataHora,type nullable datetime},{"Dt_Insert",fxDataHora,type nullable datetime},{"Modificado",fxDataHora,type nullable datetime}}),
+        IDs = Table.TransformColumns(Datas,{{"ID_SQL",each try Int64.From(_) otherwise null,Int64.Type},{"Id_Lista",each try Int64.From(_) otherwise null,Int64.Type}}),
+        Cancelamento = Table.TransformColumns(IDs,{{"Cancelado",fxCancelado,type logical}}),
+    Indice = Table.AddIndexColumn(Cancelamento,"__Ordem",1,1,Int64.Type),
+        Chave = Table.AddColumn(Indice,"__Chave",each if [Id_Lista] <> null then "SP:" & Text.From([Id_Lista]) else if [ID_SQL] <> null then "SQL:" & Text.From([ID_SQL]) else error Error.Record("Registro sem chave", "Id_Lista e ID_SQL estão vazios.", nome),type text),
+        Recencia = Table.AddColumn(Chave,"__Recencia",each let instantes = List.RemoveNulls({[Modificado],[Send_SQL]}) in if not List.IsEmpty(instantes) then List.Max(instantes) else List.First(List.RemoveNulls({fxDataHora(Record.FieldOrDefault(_,"Data_Alteracao",null)),[Dt_Insert],[Data_Hora_Registro]}),null),type nullable datetime),
+        Grupos = Table.Group(Recencia,{"__Chave"},{{"Registro",each Table.First(Table.Sort(_,{{"__Recencia",Order.Descending},{"ID_SQL",Order.Descending},{"__Ordem",Order.Descending}})),type record},{"Copias_SQL",each Table.RowCount(_),Int64.Type},{"__Cancelado",each List.AnyTrue([Cancelado]),type logical}}),
+        Expandida = Table.ExpandRecordColumn(Grupos,"Registro",List.RemoveItems(Table.ColumnNames(Recencia),{"__Chave"})),
+        Ativos = Table.SelectRows(Expandida,each not [__Cancelado]),
+    ComID = Table.AddColumn(Ativos,"ID",each if [Id_Lista] <> null then [Id_Lista] else [ID_SQL],Int64.Type),
+        Data = Table.AddColumn(ComID,"Data_Registro",each if [Data_Hora_Registro] = null then null else Date.From([Data_Hora_Registro]),type nullable date),
+        Sala = Table.TransformColumns(Data,{{"Sala_Forno",fxSala,type text}}),
+        Final = Table.RemoveColumns(Sala,{"__Chave","__Ordem","__Recencia","__Cancelado"})
+    in Final

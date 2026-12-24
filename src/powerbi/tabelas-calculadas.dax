@@ -55,7 +55,7 @@ DATATABLE(
         {2, "Técnicos"},
         {3, "Limpeza sob sala"},
         {4, "Ponte Rolante"},
-        {5, "Bobcat"},
+        {5, "Minicarregadeira"},
         {6, "Op. Ânodo"},
         {7, "Op. Piso"},
         {8, "Rodão"},
@@ -232,4 +232,376 @@ RETURN
         "QP_Atualizado_Em", 'lstAtividades'[QP_Atualizado_Em],
         "QP_Atualizado_Por", 'lstAtividades'[QP_Atualizado_Por],
         "QP_Turno_Confirmacao", 'lstAtividades'[QP_Turno_Confirmacao]
+    )
+
+VG Turnos =
+VAR Agora = MAX('Indicadores'[Atualizacao])
+VAR Hoje = INT(Agora)
+VAR Hora = HOUR(Agora)
+// último turno q já terminou
+VAR Ultimo = Hoje * 3 + SWITCH(TRUE(), Hora >= 22, 2, Hora >= 14, 1, Hora >= 6, 0, -1)
+RETURN
+    SELECTCOLUMNS(
+        GENERATESERIES(Ultimo - 1100, Ultimo, 1),
+        "Seq", [Value],
+        "Data", CONVERT(INT([Value] / 3), DATETIME),
+        "Turno", SWITCH(MOD([Value], 3), 0, "22x06", 1, "06x14", "14x22")
+    )
+
+VG Periodo =
+VAR Agora = MAX('Indicadores'[Atualizacao])
+VAR Hoje = INT(Agora)
+VAR Hora = HOUR(Agora)
+// último turno q já terminou
+VAR Ultimo = Hoje * 3 + SWITCH(TRUE(), Hora >= 22, 2, Hora >= 14, 1, Hora >= 6, 0, -1)
+VAR UltimoDia = INT((Ultimo - 2) / 3)
+// produção e eficiência chegam depois: guardo quantos dias o último dia fechado (6 salas) tá atrás
+VAR DiasProd = FILTER(SUMMARIZE('Produção', 'Produção'[DATA], "@Salas", COUNTROWS('Produção')), [@Salas] >= 6)
+VAR DiasEfic = FILTER(SUMMARIZE('Produção', 'Produção'[DATA], "@Salas", COUNT('Produção'[EFICIENCIA])), [@Salas] >= 6)
+VAR Dias =
+    SELECTCOLUMNS(
+        GENERATESERIES(UltimoDia - 180, UltimoDia, 1),
+        "Periodo", FORMAT([Value], "dd/MM/yyyy"),
+        "Ordem", UltimoDia - [Value] + 1,
+        "Fim", [Value] * 3 + 2
+    )
+VAR Tudo = UNION(ROW("Periodo", "Últimas 24 h", "Ordem", 0, "Fim", Ultimo), Dias)
+RETURN
+    ADDCOLUMNS(
+        Tudo,
+        "Atraso_Producao", VAR D = INT([Fim] / 3) RETURN D - INT(MAXX(FILTER(DiasProd, 'Produção'[DATA] <= D), 'Produção'[DATA])),
+        "Atraso_Eficiencia", VAR D = INT([Fim] / 3) RETURN D - INT(MAXX(FILTER(DiasEfic, 'Produção'[DATA] <= D), 'Produção'[DATA]))
+    )
+
+VG Indicadores =
+DATATABLE(
+    "Ordem", INTEGER,
+    "Indicador", STRING,
+    "Unidade", STRING,
+    "Sentido", INTEGER,
+    "Bloco", INTEGER,
+    "Folga", DOUBLE,
+    "Coluna", INTEGER,
+    "Curto", STRING,
+    {
+        {1, "Equipe presente", "%", 1, 1, 0.01, 1, "Equipe"},
+        {2, "Equipamentos OK", "%", 1, 1, 0.01, 2, "Equip."},
+        {3, "Pontes disponíveis", "%", 1, 1, 0.03, 3, "Pontes"},
+        {4, "Veículos disponíveis", "%", 1, 1, 0.02, 4, "Veículos"},
+        {5, "Vazamentos", "n", -1, 2, 0, 5, "Vazam."},
+        {6, "EA por forno-dia", "d", -1, 2, 0.08, 6, "EA/forno"},
+        {7, "Produção", "t", 1, 2, 0.01, 0, ""},
+        {8, "Eficiência", "e", 1, 2, 0.007, 9, "Eficiência"},
+        {9, "DBs", "n", -1, 3, 0.15, 7, "DBs"},
+        {10, "Produção por cuba", "c", 1, 3, 0.01, 8, "t/cuba"}
+    }
+)
+
+VG Resumo =
+// um resumo por turno e sala: junta as fontes numa tabela só, pra página geral ficar leve
+// Seq = dia * 3 + turno (0 = 22x06, 1 = 06x14 e ADM, 2 = 14x22). O 22x06 vale pro dia em q termina
+VAR Ativ =
+    ADDCOLUMNS(
+        SUMMARIZE('lstAtividades', 'lstAtividades'[Data_Registro], 'lstAtividades'[Turno_Registro], 'lstAtividades'[Sala_Forno]),
+        "@Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1),
+        "@0", CALCULATE(COUNTROWS('lstAtividades'), 'lstAtividades'[Tipo_Registro] = "Seguranca", 'lstAtividades'[Status] = "NOK"),
+        "@1", CALCULATE(COUNTROWS('lstAtividades'), 'lstAtividades'[Tipo_Registro] = "Seguranca", NOT ('lstAtividades'[Status] IN {"OK", "NOK"})),
+        "@2", CALCULATE(COUNTROWS('lstAtividades'), 'lstAtividades'[Tipo_Registro] = "Seguranca"),
+        "@3", CALCULATE(COUNTROWS('lstAtividades'), 'lstAtividades'[Tipo_Registro] <> "Seguranca"),
+        "@4", CALCULATE(COUNTROWS('lstAtividades'), 'lstAtividades'[Tipo_Registro] = "Medicao_Excecao"),
+        "@5", CALCULATE(COUNTROWS('lstAtividades'), 'lstAtividades'[Tipo_Registro] = "EA_Consumo", 'lstAtividades'[Tempo_EA_Min] >= 10, 'lstAtividades'[Potencia_kW] >= 500),
+        "@6", CALCULATE(SUM('lstAtividades'[Quantidade]), 'lstAtividades'[Tipo_Registro] = "Deslig_Linha", 'lstAtividades'[Ocorrencia] = "Minutos"),
+        "@7", CALCULATE(COUNTROWS('lstAtividades'), 'lstAtividades'[Status] = "NOK", NOT ('lstAtividades'[Tipo_Registro] IN {"Silos", "Alimentacao_Silos"})),
+        "@8", CALCULATE(COUNTROWS('lstAtividades'), 'lstAtividades'[Tipo_Registro] = "Pendencia")
+    )
+VAR Silo =
+    ADDCOLUMNS(
+        SUMMARIZE('Silos_Alimentacao_Faixas', 'Silos_Alimentacao_Faixas'[Data_Registro], 'Silos_Alimentacao_Faixas'[Turno_Registro], 'Silos_Alimentacao_Faixas'[Sala_Forno]),
+        "@Seq", INT('Silos_Alimentacao_Faixas'[Data_Registro]) * 3 + SWITCH('Silos_Alimentacao_Faixas'[Turno_Registro], "22x06", 0, "14x22", 2, 1),
+        "@0", CALCULATE(DISTINCTCOUNT('Silos_Alimentacao_Faixas'[ID]), 'Silos_Alimentacao_Faixas'[Status_Faixa] = "NOK")
+    )
+VAR Pess =
+    ADDCOLUMNS(
+        ADDCOLUMNS(SUMMARIZE('lstGestaoPessoal', 'lstGestaoPessoal'[Data_Registro], 'lstGestaoPessoal'[Turno_Registro], 'lstGestaoPessoal'[Sala_Forno]), "@Vale", [VG_Efet_Vale]),
+        "@Seq", INT('lstGestaoPessoal'[Data_Registro]) * 3 + SWITCH('lstGestaoPessoal'[Turno_Registro], "22x06", 0, "14x22", 2, 1),
+        "@0", VAR Vale = [@Vale] RETURN CALCULATE(SUM('lstGestaoPessoal'[Total_Equipe_Disponivel]), 'lstGestaoPessoal'[ID_SQL] = Vale),
+        "@1", VAR Vale = [@Vale] RETURN CALCULATE(SUM('lstGestaoPessoal'[Faltas]), 'lstGestaoPessoal'[ID_SQL] = Vale),
+        "@2", VAR Vale = [@Vale] RETURN CALCULATE(SUM('lstGestaoPessoal'[Folgas]), 'lstGestaoPessoal'[ID_SQL] = Vale),
+        "@3", VAR Vale = [@Vale] RETURN CALCULATE(SUM('lstGestaoPessoal'[Ferias]), 'lstGestaoPessoal'[ID_SQL] = Vale),
+        "@4", VAR Vale = [@Vale] RETURN CALCULATE(SUM('lstGestaoPessoal'[Afastados]), 'lstGestaoPessoal'[ID_SQL] = Vale),
+        "@5", CALCULATE(COUNTROWS('lstGestaoPessoal'))
+    )
+VAR Equip =
+    ADDCOLUMNS(
+        SUMMARIZE(FILTER('lstEquipamentos', 'lstEquipamentos'[Tipo_Registro] = "Status"), 'lstEquipamentos'[Data_Registro], 'lstEquipamentos'[Turno_Registro], 'lstEquipamentos'[Sala_Forno]),
+        "@Seq", INT('lstEquipamentos'[Data_Registro]) * 3 + SWITCH('lstEquipamentos'[Turno_Registro], "22x06", 0, "14x22", 2, 1),
+        "@0", [Equipamentos_Indisponiveis],
+        "@1", CALCULATE(COUNTROWS('lstEquipamentos'), 'lstEquipamentos'[Tipo_Registro] = "Status")
+    )
+VAR Pont =
+    ADDCOLUMNS(
+        SUMMARIZE('Pontes_Status_Horario', 'Pontes_Status_Horario'[Data_Registro], 'Pontes_Status_Horario'[Turno], 'Pontes_Status_Horario'[Sala_Forno]),
+        "@Seq", INT('Pontes_Status_Horario'[Data_Registro]) * 3 + SWITCH('Pontes_Status_Horario'[Turno], "22x06", 0, "14x22", 2, 1),
+        "@0", CALCULATE(SUM('Pontes_Status_Horario'[Duracao_Horas]), 'Pontes_Status_Horario'[Status_Horario] = "NOK"),
+        "@1", CALCULATE(DISTINCTCOUNT('Pontes_Status_Horario'[Chave_Ponte]), 'Pontes_Status_Horario'[Status_Horario] = "NOK", 'Pontes_Status_Horario'[Hora_Numero] IN {16, 17}),
+        "@2", CALCULATE(DISTINCTCOUNT('Pontes_Status_Horario'[Chave_Ponte]))
+    )
+VAR Veic =
+    ADDCOLUMNS(
+        SUMMARIZE('Veiculos_Status_Horario', 'Veiculos_Status_Horario'[Data_Registro], 'Veiculos_Status_Horario'[Turno_Registro], 'Veiculos_Status_Horario'[Sala_Forno]),
+        "@Seq", INT('Veiculos_Status_Horario'[Data_Registro]) * 3 + SWITCH('Veiculos_Status_Horario'[Turno_Registro], "22x06", 0, "14x22", 2, 1),
+        "@0", CALCULATE(SUM('Veiculos_Status_Horario'[Duracao_Horas]), 'Veiculos_Status_Horario'[Status_Horario] = "NOK"),
+        "@1", CALCULATE(DISTINCTCOUNT('Veiculos_Status_Horario'[Chave_Veiculo]), 'Veiculos_Status_Horario'[Status_Horario] = "NOK", 'Veiculos_Status_Horario'[Hora_Numero] IN {16, 17}),
+        "@2", CALCULATE(DISTINCTCOUNT('Veiculos_Status_Horario'[Chave_Veiculo]))
+    )
+VAR Ea =
+    GROUPBY(
+        ADDCOLUMNS('Fim_EA', "@Seq", (INT('Fim_EA'[Dt_Ev]) + IF(HOUR('Fim_EA'[Hr_Ev]) >= 22, 1, 0)) * 3 + SWITCH('Fim_EA'[Turno], "22x06", 0, "14x22", 2, 1),
+            "@Conta", IF(RELATED('Fornos'[Elegivel_Frequencia]), 1, 0),
+            "@Dez", IF('Fim_EA'[Duracao_Minutos] >= 10, 1, 0)),
+        [@Seq], 'Fim_EA'[Turno], 'Fim_EA'[Cd_Sala],
+        "@Eleg", SUMX(CURRENTGROUP(), [@Conta]),
+        "@Todos", SUMX(CURRENTGROUP(), 1),
+        "@Min", SUMX(CURRENTGROUP(), 'Fim_EA'[Duracao_Minutos]),
+        "@Longo", SUMX(CURRENTGROUP(), [@Dez])
+    )
+VAR Deriv =
+    GROUPBY(
+        ADDCOLUMNS('DB', "@Seq", (INT('DB'[Data]) + IF(HOUR('DB'[Hr_Ev]) >= 22, 1, 0)) * 3 + SWITCH('DB'[Turno], "22x06", 0, "14x22", 2, 1)),
+        [@Seq], 'DB'[Turno], 'DB'[Cd_Sala],
+        "@Qt", SUMX(CURRENTGROUP(), 'DB'[Incremento_DB])
+    )
+VAR Vaz =
+    GROUPBY(
+        ADDCOLUMNS('Vazamentos', "@Seq", (INT('Vazamentos'[Dt_Ocorrencia]) + IF(HOUR('Vazamentos'[Hr_Ocorrencia]) >= 22, 1, 0)) * 3 + SWITCH('Vazamentos'[Turno], "22x06", 0, "14x22", 2, 1)),
+        [@Seq], 'Vazamentos'[Turno], 'Vazamentos'[Ds_Sala],
+        "@Qt", SUMX(CURRENTGROUP(), 1)
+    )
+VAR Oper =
+    GROUPBY(
+        ADDCOLUMNS('Operação', "@Seq", (INT('Operação'[Data_Exec]) + IF(HOUR('Operação'[Dt_Exec]) >= 22, 1, 0)) * 3 + SWITCH('Operação'[Turno], "22x06", 0, "14x22", 2, 1)),
+        [@Seq], 'Operação'[Turno], 'Operação'[Sala_Forno],
+        "@Qt", SUMX(CURRENTGROUP(), 1)
+    )
+// Data_Alteracao é a hora em q a pendência foi resolvida (UTC)
+VAR Resolv =
+    GROUPBY(
+        ADDCOLUMNS(
+            FILTER('lstAtividades', 'lstAtividades'[Tipo_Registro] = "Pendencia" && 'lstAtividades'[Status] = "OK" && NOT ISBLANK('lstAtividades'[Data_Alteracao])),
+            "@Seq", VAR Quando = 'lstAtividades'[Data_Alteracao] - 3 / 24 VAR Hr = HOUR(Quando) RETURN (INT(Quando) + IF(Hr >= 22, 1, 0)) * 3 + SWITCH(TRUE(), Hr >= 22 || Hr < 6, 0, Hr < 14, 1, 2)
+        ),
+        [@Seq], 'lstAtividades'[Sala_Forno],
+        "@Qt", SUMX(CURRENTGROUP(), 1)
+    )
+VAR Junto =
+    UNION(
+        SELECTCOLUMNS(Ativ, "Seq", [@Seq], "Turno", 'lstAtividades'[Turno_Registro], "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "Segurança NOK", "Valor", [@0]),
+        SELECTCOLUMNS(Ativ, "Seq", [@Seq], "Turno", 'lstAtividades'[Turno_Registro], "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "Segurança sem status", "Valor", [@1]),
+        SELECTCOLUMNS(Ativ, "Seq", [@Seq], "Turno", 'lstAtividades'[Turno_Registro], "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "Lanç. Segurança", "Valor", [@2]),
+        SELECTCOLUMNS(Ativ, "Seq", [@Seq], "Turno", 'lstAtividades'[Turno_Registro], "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "Lanç. Atividades", "Valor", [@3]),
+        SELECTCOLUMNS(Ativ, "Seq", [@Seq], "Turno", 'lstAtividades'[Turno_Registro], "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "Medições fora", "Valor", [@4]),
+        SELECTCOLUMNS(Ativ, "Seq", [@Seq], "Turno", 'lstAtividades'[Turno_Registro], "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "EA crítico", "Valor", [@5]),
+        SELECTCOLUMNS(Ativ, "Seq", [@Seq], "Turno", 'lstAtividades'[Turno_Registro], "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "Linha parada min", "Valor", [@6]),
+        SELECTCOLUMNS(Ativ, "Seq", [@Seq], "Turno", 'lstAtividades'[Turno_Registro], "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "Atividades NOK", "Valor", [@7]),
+        SELECTCOLUMNS(Ativ, "Seq", [@Seq], "Turno", 'lstAtividades'[Turno_Registro], "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "Pendências novas", "Valor", [@8]),
+        SELECTCOLUMNS(Silo, "Seq", [@Seq], "Turno", 'Silos_Alimentacao_Faixas'[Turno_Registro], "Sala", 'Silos_Alimentacao_Faixas'[Sala_Forno], "Indicador", "Silos NOK", "Valor", [@0]),
+        SELECTCOLUMNS(Pess, "Seq", [@Seq], "Turno", 'lstGestaoPessoal'[Turno_Registro], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Indicador", "Equipe disponível", "Valor", [@0]),
+        SELECTCOLUMNS(Pess, "Seq", [@Seq], "Turno", 'lstGestaoPessoal'[Turno_Registro], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Indicador", "Faltas", "Valor", [@1]),
+        SELECTCOLUMNS(Pess, "Seq", [@Seq], "Turno", 'lstGestaoPessoal'[Turno_Registro], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Indicador", "Folgas", "Valor", [@2]),
+        SELECTCOLUMNS(Pess, "Seq", [@Seq], "Turno", 'lstGestaoPessoal'[Turno_Registro], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Indicador", "Férias", "Valor", [@3]),
+        SELECTCOLUMNS(Pess, "Seq", [@Seq], "Turno", 'lstGestaoPessoal'[Turno_Registro], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Indicador", "Afastados", "Valor", [@4]),
+        SELECTCOLUMNS(Pess, "Seq", [@Seq], "Turno", 'lstGestaoPessoal'[Turno_Registro], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Indicador", "Lanç. Efetivo", "Valor", [@5]),
+        SELECTCOLUMNS(Equip, "Seq", [@Seq], "Turno", 'lstEquipamentos'[Turno_Registro], "Sala", 'lstEquipamentos'[Sala_Forno], "Indicador", "Equipamentos NOK", "Valor", [@0]),
+        SELECTCOLUMNS(Equip, "Seq", [@Seq], "Turno", 'lstEquipamentos'[Turno_Registro], "Sala", 'lstEquipamentos'[Sala_Forno], "Indicador", "Lanç. Equipamentos", "Valor", [@1]),
+        SELECTCOLUMNS(Pont, "Seq", [@Seq], "Turno", 'Pontes_Status_Horario'[Turno], "Sala", 'Pontes_Status_Horario'[Sala_Forno], "Indicador", "Pontes h paradas", "Valor", [@0]),
+        SELECTCOLUMNS(Pont, "Seq", [@Seq], "Turno", 'Pontes_Status_Horario'[Turno], "Sala", 'Pontes_Status_Horario'[Sala_Forno], "Indicador", "Pontes paradas no fim", "Valor", [@1]),
+        SELECTCOLUMNS(Pont, "Seq", [@Seq], "Turno", 'Pontes_Status_Horario'[Turno], "Sala", 'Pontes_Status_Horario'[Sala_Forno], "Indicador", "Lanç. Pontes", "Valor", [@2]),
+        SELECTCOLUMNS(Veic, "Seq", [@Seq], "Turno", 'Veiculos_Status_Horario'[Turno_Registro], "Sala", 'Veiculos_Status_Horario'[Sala_Forno], "Indicador", "Veículos h parados", "Valor", [@0]),
+        SELECTCOLUMNS(Veic, "Seq", [@Seq], "Turno", 'Veiculos_Status_Horario'[Turno_Registro], "Sala", 'Veiculos_Status_Horario'[Sala_Forno], "Indicador", "Veículos parados no fim", "Valor", [@1]),
+        SELECTCOLUMNS(Veic, "Seq", [@Seq], "Turno", 'Veiculos_Status_Horario'[Turno_Registro], "Sala", 'Veiculos_Status_Horario'[Sala_Forno], "Indicador", "Lanç. Veículos", "Valor", [@2]),
+        SELECTCOLUMNS(Ea, "Seq", [@Seq], "Turno", 'Fim_EA'[Turno], "Sala", 'Fim_EA'[Cd_Sala], "Indicador", "EA em forno ativo", "Valor", [@Eleg]),
+        SELECTCOLUMNS(Ea, "Seq", [@Seq], "Turno", 'Fim_EA'[Turno], "Sala", 'Fim_EA'[Cd_Sala], "Indicador", "EA", "Valor", [@Todos]),
+        SELECTCOLUMNS(Ea, "Seq", [@Seq], "Turno", 'Fim_EA'[Turno], "Sala", 'Fim_EA'[Cd_Sala], "Indicador", "EA minutos", "Valor", [@Min]),
+        SELECTCOLUMNS(Ea, "Seq", [@Seq], "Turno", 'Fim_EA'[Turno], "Sala", 'Fim_EA'[Cd_Sala], "Indicador", "EA longo", "Valor", [@Longo]),
+        SELECTCOLUMNS(Deriv, "Seq", [@Seq], "Turno", 'DB'[Turno], "Sala", 'DB'[Cd_Sala], "Indicador", "DBs", "Valor", [@Qt]),
+        SELECTCOLUMNS(Vaz, "Seq", [@Seq], "Turno", 'Vazamentos'[Turno], "Sala", 'Vazamentos'[Ds_Sala], "Indicador", "Vazamentos", "Valor", [@Qt]),
+        SELECTCOLUMNS(Oper, "Seq", [@Seq], "Turno", 'Operação'[Turno], "Sala", 'Operação'[Sala_Forno], "Indicador", "Operações", "Valor", [@Qt]),
+        SELECTCOLUMNS(Resolv, "Seq", [@Seq], "Turno", SWITCH(MOD([@Seq], 3), 0, "22x06", 1, "06x14", "14x22"), "Sala", 'lstAtividades'[Sala_Forno], "Indicador", "Pendências resolvidas", "Valor", [@Qt])
+    )
+// cada linha entra em 3 janelas de 24 h: a q termina no próprio turno e as dos 2 seguintes
+VAR Janelas = SELECTCOLUMNS(GENERATESERIES(0, 2, 1), "Volta", [Value])
+RETURN
+    SELECTCOLUMNS(
+        CROSSJOIN(FILTER(Junto, NOT ISBLANK([Seq]) && [Valor] > 0), Janelas),
+        "Fim", [Seq] + [Volta],
+        "Volta", [Volta],
+        "Turno", [Turno],
+        "Sala", [Sala],
+        "Indicador", [Indicador],
+        "Valor", CONVERT([Valor], DOUBLE)
+    )
+
+VG Escolha =
+VAR Agora = MAX('Indicadores'[Atualizacao])
+VAR Hoje = INT(Agora)
+VAR Hora = HOUR(Agora)
+// último turno q já terminou
+VAR Ultimo = Hoje * 3 + SWITCH(TRUE(), Hora >= 22, 2, Hora >= 14, 1, Hora >= 6, 0, -1)
+// opções do filtro Turno: o último q terminou e os 89 anteriores (30 dias)
+RETURN
+    SELECTCOLUMNS(
+        GENERATESERIES(0, 89, 1),
+        "Turno_Texto", VAR Sq = Ultimo - [Value] RETURN IF([Value] = 0, "Último turno", FORMAT(INT(Sq / 3), "dd/MM") & " · " & SWITCH(MOD(Sq, 3), 0, "22x06", 1, "06x14", "14x22")),
+        "Ordem", [Value],
+        "Seq", Ultimo - [Value]
+    )
+
+VG Paradas =
+// uma linha por ponte, veículo ou equipamento parado em cada turno. Sem lançamento = OK, então só entra o q foi lançado como NOK
+// No_Fim = 1 quando terminou o turno parado (última meia hora). Equipamento não tem hora: NOK vale o turno inteiro
+VAR Linhas =
+    UNION(
+        SELECTCOLUMNS(
+            FILTER('Pontes_Status_Horario', 'Pontes_Status_Horario'[Status_Horario] = "NOK"),
+            "@Seq", INT('Pontes_Status_Horario'[Data_Registro]) * 3 + SWITCH('Pontes_Status_Horario'[Turno], "22x06", 0, "14x22", 2, 1),
+            "@Recurso", "Ponte",
+            "@Classe", "Ponte",
+            "@Sala", LEFT('Pontes_Status_Horario'[Chave_Ponte], 5),
+            "@Nome", MID('Pontes_Status_Horario'[Chave_Ponte], 7, 30),
+            "@Chave", "P|" & 'Pontes_Status_Horario'[Chave_Ponte],
+            "@Horas", 'Pontes_Status_Horario'[Duracao_Horas],
+            "@Fim", IF('Pontes_Status_Horario'[Hora_Numero] >= 16, 1, 0),
+            "@Motivo", "",
+            "@Foto", ""
+        ),
+        SELECTCOLUMNS(
+            FILTER('Veiculos_Status_Horario', 'Veiculos_Status_Horario'[Status_Horario] = "NOK"),
+            "@Seq", INT('Veiculos_Status_Horario'[Data_Registro]) * 3 + SWITCH('Veiculos_Status_Horario'[Turno_Registro], "22x06", 0, "14x22", 2, 1),
+            "@Recurso", "Veículo",
+            "@Classe", COALESCE(RELATED('Veiculos'[Tipo_Veiculo]), "Outro"),
+            "@Sala", LEFT('Veiculos_Status_Horario'[Chave_Veiculo], 5),
+            "@Nome", MID('Veiculos_Status_Horario'[Chave_Veiculo], 7, 30),
+            "@Chave", "V|" & 'Veiculos_Status_Horario'[Chave_Veiculo],
+            "@Horas", 'Veiculos_Status_Horario'[Duracao_Horas],
+            "@Fim", IF('Veiculos_Status_Horario'[Hora_Numero] >= 16, 1, 0),
+            "@Motivo", "",
+            "@Foto", ""
+        ),
+        SELECTCOLUMNS(
+            FILTER('lstPontes', 'lstPontes'[Observacao] <> "" && NOT CONTAINSSTRING('lstPontes'[Observacao], "como indispon")),
+            "@Seq", INT('lstPontes'[Data_Registro]) * 3 + SWITCH('lstPontes'[Turno], "22x06", 0, "14x22", 2, 1),
+            "@Recurso", "Ponte",
+            "@Classe", "Ponte",
+            "@Sala", LEFT('lstPontes'[Chave_Ponte], 5),
+            "@Nome", MID('lstPontes'[Chave_Ponte], 7, 30),
+            "@Chave", "P|" & 'lstPontes'[Chave_Ponte],
+            "@Horas", CONVERT(0, DOUBLE),
+            "@Fim", 0,
+            "@Motivo", 'lstPontes'[Observacao],
+            "@Foto", 'lstPontes'[Foto] & ""
+        ),
+        SELECTCOLUMNS(
+            FILTER('lstVeiculos', 'lstVeiculos'[Tipo_Registro] = "Status" && 'lstVeiculos'[Observacao] <> "" && NOT CONTAINSSTRING('lstVeiculos'[Observacao], "como indispon")),
+            "@Seq", INT('lstVeiculos'[Data_Registro]) * 3 + SWITCH('lstVeiculos'[Turno_Registro], "22x06", 0, "14x22", 2, 1),
+            "@Recurso", "Veículo",
+            "@Classe", COALESCE(RELATED('Veiculos'[Tipo_Veiculo]), "Outro"),
+            "@Sala", LEFT('lstVeiculos'[Chave_Veiculo], 5),
+            "@Nome", MID('lstVeiculos'[Chave_Veiculo], 7, 30),
+            "@Chave", "V|" & 'lstVeiculos'[Chave_Veiculo],
+            "@Horas", CONVERT(0, DOUBLE),
+            "@Fim", 0,
+            "@Motivo", 'lstVeiculos'[Observacao],
+            "@Foto", 'lstVeiculos'[Foto] & ""
+        )
+    )
+VAR Juntas =
+    GROUPBY(
+        Linhas,
+        [@Seq], [@Recurso], [@Classe], [@Sala], [@Nome], [@Chave],
+        "@H", SUMX(CURRENTGROUP(), [@Horas]),
+        "@F", MAXX(CURRENTGROUP(), [@Fim]),
+        "@M", MAXX(CURRENTGROUP(), [@Motivo]),
+        "@A", MAXX(CURRENTGROUP(), [@Foto])
+    )
+VAR Equi =
+    ADDCOLUMNS(
+        SUMMARIZE(FILTER('lstEquipamentos', 'lstEquipamentos'[Tipo_Registro] = "Status" && 'lstEquipamentos'[Status_Equipamento] = "NOK"), 'lstEquipamentos'[Data_Registro], 'lstEquipamentos'[Turno_Registro], 'lstEquipamentos'[Sala_Forno], 'lstEquipamentos'[Chave_Equipamento], 'lstEquipamentos'[Tipo_Equipamento], 'lstEquipamentos'[N_Equipamento]),
+        "@Seq", INT('lstEquipamentos'[Data_Registro]) * 3 + SWITCH('lstEquipamentos'[Turno_Registro], "22x06", 0, "14x22", 2, 1),
+        "@Nok", [Equipamentos_Indisponiveis],
+        "@M", CALCULATE(MAX('lstEquipamentos'[Observacao]), 'lstEquipamentos'[Status_Equipamento] = "NOK"),
+        "@A", CALCULATE(MAX('lstEquipamentos'[Foto]), 'lstEquipamentos'[Status_Equipamento] = "NOK")
+    )
+RETURN
+    UNION(
+        SELECTCOLUMNS(FILTER(Juntas, [@H] > 0 || [@F] > 0), "Seq", [@Seq], "Recurso", [@Recurso], "Classe", [@Classe], "Sala", [@Sala], "Nome", [@Nome], "Chave", [@Chave], "Horas", [@H], "No_Fim", [@F], "Motivo", TRIM([@M] & ""), "Foto", [@A] & ""),
+        SELECTCOLUMNS(FILTER(Equi, [@Nok] > 0), "Seq", [@Seq], "Recurso", "Equipamento", "Classe", 'lstEquipamentos'[Tipo_Equipamento], "Sala", 'lstEquipamentos'[Sala_Forno], "Nome", VAR Ch = 'lstEquipamentos'[Chave_Equipamento] VAR Onde = SEARCH("LOCAL:", Ch, 1, 0) RETURN TRIM('lstEquipamentos'[Tipo_Equipamento] & " " & IF(Onde > 0, MID(Ch, Onde + 6, 40), 'lstEquipamentos'[N_Equipamento])), "Chave", "E|" & 'lstEquipamentos'[Chave_Equipamento], "Horas", CONVERT(8, DOUBLE), "No_Fim", 1, "Motivo", TRIM([@M] & ""), "Foto", [@A] & "")
+    )
+
+VG Equipe =
+VAR Agora = MAX('Indicadores'[Atualizacao])
+VAR Hoje = INT(Agora)
+VAR Hora = HOUR(Agora)
+// último turno q já terminou
+VAR Ultimo = Hoje * 3 + SWITCH(TRUE(), Hora >= 22, 2, Hora >= 14, 1, Hora >= 6, 0, -1)
+// quantas pessoas cada sala teve em cada função, turno a turno (últimos 60 dias). Lançado duas vezes = vale o último
+VAR Base =
+    FILTER(
+        ADDCOLUMNS(
+            SUMMARIZE('lstGestaoPessoal', 'lstGestaoPessoal'[Data_Registro], 'lstGestaoPessoal'[Turno_Registro], 'lstGestaoPessoal'[Sala_Forno]),
+            "@Seq", INT('lstGestaoPessoal'[Data_Registro]) * 3 + SWITCH('lstGestaoPessoal'[Turno_Registro], "22x06", 0, "14x22", 2, 1),
+            "@Vale", [VG_Efet_Vale]
+        ),
+        'lstGestaoPessoal'[Turno_Registro] <> "ADM" && [@Seq] > Ultimo - 180 && [@Seq] <= Ultimo
+    )
+RETURN
+    UNION(
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Supervisor", "Ordem", 1, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Supervisor]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Técnico", "Ordem", 2, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Tecnico]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Ponte", "Ordem", 3, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Ponte]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Minicarregadeira", "Ordem", 4, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Minicarregadeira]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Op. ânodo", "Ordem", 5, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Op_anodo]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Op. piso", "Ordem", 6, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Op_piso]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Rodão", "Ordem", 7, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Rodao]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Alimentador", "Ordem", 8, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Alimentador]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Encostamento", "Ordem", 9, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Encostamento]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "CQC", "Ordem", 10, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_cqc]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Empilhadeira", "Ordem", 11, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Empilhadeira]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Medição", "Ordem", 12, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Medicao]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Grupo A", "Ordem", 13, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Operador_Grupo_A]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Grupo B", "Ordem", 14, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Operador_Grupo_B]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Grupo C", "Ordem", 15, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Operador_Grupo_C]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Grupo DE", "Ordem", 16, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Operador_Grupo_DE]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0)),
+        SELECTCOLUMNS(Base, "Seq", [@Seq], "Sala", 'lstGestaoPessoal'[Sala_Forno], "Funcao", "Alim. silo", "Ordem", 17, "Qtd", VAR Vale = [@Vale] RETURN COALESCE(CALCULATE(SUM('lstGestaoPessoal'[QTD_Alimentador_Silo]), 'lstGestaoPessoal'[ID_SQL] = Vale), 0))
+    )
+
+VG Recados =
+VAR Agora = MAX('Indicadores'[Atualizacao])
+VAR Hoje = INT(Agora)
+VAR Hora = HOUR(Agora)
+// último turno q já terminou
+VAR Ultimo = Hoje * 3 + SWITCH(TRUE(), Hora >= 22, 2, Hora >= 14, 1, Hora >= 6, 0, -1)
+// tudo q os turnos escreveram nos últimos 30 dias, num lugar só. Fica de fora o q não diz nada (vazio, OK, 0)
+VAR Ativ = FILTER('lstAtividades', 'lstAtividades'[Data_Registro] >= INT(Ultimo / 3) - 30 && 'lstAtividades'[Data_Registro] <= INT(Ultimo / 3) && INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1) > Ultimo - 90 && INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1) <= Ultimo)
+VAR Tudo =
+    UNION(
+        SELECTCOLUMNS(FILTER(Ativ, 'lstAtividades'[Tipo_Registro] = "Seguranca" && ('lstAtividades'[Status] = "NOK" || (LEN(TRIM('lstAtividades'[Observacao] & "")) > 24 && NOT CONTAINSSTRING(TRIM('lstAtividades'[Observacao] & ""), "parada de seg")))), "Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1), "Sala", 'lstAtividades'[Sala_Forno], "Assunto", "Segurança", "Ordem", 1, "Recado", IF('lstAtividades'[Status] = "NOK", "NOK. ", "") & TRIM('lstAtividades'[Observacao] & ""), "Foto", 'lstAtividades'[Foto] & ""),
+        SELECTCOLUMNS(FILTER(Ativ, 'lstAtividades'[Tipo_Registro] = "Pendencia" && (NOT TRIM('lstAtividades'[Ocorrencia] & "") IN {"", "OK", "0", "-", ".", "N/A"})), "Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1), "Sala", 'lstAtividades'[Sala_Forno], "Assunto", "Pendência", "Ordem", 2, "Recado", TRIM('lstAtividades'[Ocorrencia] & "") & IF('lstAtividades'[Status] = "OK", " (resolvida)", ""), "Foto", 'lstAtividades'[Foto] & ""),
+        SELECTCOLUMNS(FILTER(Ativ, 'lstAtividades'[Tipo_Registro] = "Deslig_Linha" && ('lstAtividades'[Quantidade] > 0)), "Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1), "Sala", 'lstAtividades'[Sala_Forno], "Assunto", "Linha parada", "Ordem", 6, "Recado", IF('lstAtividades'[Quantidade] > 0, FORMAT('lstAtividades'[Quantidade], "0") & " min. ", "") & TRIM('lstAtividades'[Observacao] & ""), "Foto", 'lstAtividades'[Foto] & ""),
+        SELECTCOLUMNS(FILTER(Ativ, 'lstAtividades'[Tipo_Registro] = "Atividades" && (NOT (TRIM('lstAtividades'[Ocorrencia] & "") & TRIM('lstAtividades'[Observacao] & "")) IN {"", "OK", "0", "-", ".", "N/A"})), "Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1), "Sala", 'lstAtividades'[Sala_Forno], "Assunto", "Atividade", "Ordem", 7, "Recado", TRIM('lstAtividades'[Ocorrencia] & "") & IF(TRIM('lstAtividades'[Ocorrencia] & "") <> "" && TRIM('lstAtividades'[Observacao] & "") <> "", ": ", "") & TRIM('lstAtividades'[Observacao] & ""), "Foto", 'lstAtividades'[Foto] & ""),
+        SELECTCOLUMNS(FILTER(Ativ, 'lstAtividades'[Tipo_Registro] = "Pontes_Rolantes" && (NOT TRIM('lstAtividades'[Observacao] & "") IN {"", "OK", "0", "-", ".", "N/A"})), "Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1), "Sala", 'lstAtividades'[Sala_Forno], "Assunto", "Ponte rolante", "Ordem", 8, "Recado", TRIM('lstAtividades'[Ocorrencia] & "") & " (" & FORMAT('lstAtividades'[Quantidade], "0") & "): " & TRIM('lstAtividades'[Observacao] & ""), "Foto", 'lstAtividades'[Foto] & ""),
+        SELECTCOLUMNS(FILTER(Ativ, 'lstAtividades'[Tipo_Registro] = "Topos_Assoprados" && (NOT TRIM('lstAtividades'[Observacao] & "") IN {"", "OK", "0", "-", ".", "N/A"})), "Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1), "Sala", 'lstAtividades'[Sala_Forno], "Assunto", "Topo assoprado", "Ordem", 9, "Recado", FORMAT('lstAtividades'[Quantidade], "0") & " topos: " & TRIM('lstAtividades'[Observacao] & ""), "Foto", 'lstAtividades'[Foto] & ""),
+        SELECTCOLUMNS(FILTER(Ativ, 'lstAtividades'[Tipo_Registro] = "Consumo_Especifico" && (NOT TRIM('lstAtividades'[Observacao] & "") IN {"", "OK", "0", "-", ".", "N/A"} && NOT CONTAINSSTRING(TRIM('lstAtividades'[Observacao] & ""), "FOI UTILIZADO BA"))), "Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1), "Sala", 'lstAtividades'[Sala_Forno], "Assunto", "Consumo", "Ordem", 10, "Recado", TRIM('lstAtividades'[Ocorrencia] & "") & " (" & FORMAT('lstAtividades'[Quantidade], "0") & "): " & TRIM('lstAtividades'[Observacao] & ""), "Foto", 'lstAtividades'[Foto] & ""),
+        SELECTCOLUMNS(FILTER(Ativ, 'lstAtividades'[Tipo_Registro] = "Medicao_Excecao" && (NOT TRIM('lstAtividades'[Observacao] & "") IN {"", "OK", "0", "-", ".", "N/A"})), "Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1), "Sala", 'lstAtividades'[Sala_Forno], "Assunto", "Medição", "Ordem", 11, "Recado", "Forno " & 'lstAtividades'[Forno] & ": " & TRIM('lstAtividades'[Observacao] & ""), "Foto", 'lstAtividades'[Foto] & ""),
+        SELECTCOLUMNS(FILTER(Ativ, 'lstAtividades'[Tipo_Registro] = "EA_Consumo" && (NOT TRIM('lstAtividades'[Observacao] & "") IN {"", "OK", "0", "-", ".", "N/A"})), "Seq", INT('lstAtividades'[Data_Registro]) * 3 + SWITCH('lstAtividades'[Turno_Registro], "22x06", 0, "14x22", 2, 1), "Sala", 'lstAtividades'[Sala_Forno], "Assunto", "EA de consumo", "Ordem", 12, "Recado", "Forno " & 'lstAtividades'[Forno] & ": " & TRIM('lstAtividades'[Observacao] & ""), "Foto", 'lstAtividades'[Foto] & ""),
+        SELECTCOLUMNS(FILTER('VG Paradas', 'VG Paradas'[Motivo] <> "" && 'VG Paradas'[Seq] > Ultimo - 90 && 'VG Paradas'[Seq] <= Ultimo), "Seq", 'VG Paradas'[Seq], "Sala", 'VG Paradas'[Sala], "Assunto", 'VG Paradas'[Recurso], "Ordem", SWITCH('VG Paradas'[Recurso], "Ponte", 3, "Veículo", 4, 5), "Recado", 'VG Paradas'[Nome] & ": " & 'VG Paradas'[Motivo], "Foto", 'VG Paradas'[Foto])
+    )
+RETURN
+    SELECTCOLUMNS(
+        Tudo,
+        "Seq", [Seq],
+        "Sala", [Sala],
+        "Assunto", [Assunto],
+        "Ordem", [Ordem],
+        "Recado", SUBSTITUTE(SUBSTITUTE([Recado], UNICHAR(13), " "), UNICHAR(10), " "),
+        "Foto", IF([Foto] <> "", [Foto])
     )

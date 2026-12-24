@@ -1,17 +1,1076 @@
 # ************************************************************************************************
-# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
-# Use the maker portal to create and edit your Power Apps.
-# 
-# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
-# 
-# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# Relatório TT 4.0 · gerado pelo build (fonte em ttbuild/src)
 # ************************************************************************************************
 App:
   Properties:
-    ConfirmExit: =ttAlterado || ttSalvando
-    ConfirmExitMessage: ="Você tem alterações sem salvar. Quer sair do Relatório Troca de Turno?"
+    Formulas: |-
+      =// ===== Relatório TT · fórmulas nomeadas =====
+      // --- Paleta da empresa ---
+      nfAzul = ColorValue("#113CEA");
+      nfAzulEscuro = ColorValue("#0A2BB5");
+      nfAzulClaro = ColorValue("#EAF0FF");
+      nfAzulClaroHover = ColorValue("#DEE7FF");
+      nfAzulClaroForte = ColorValue("#CFDCFF");
+      nfMarinho = ColorValue("#000064");
+      nfCiano = ColorValue("#0FD3E8");
+      // menu lateral: azul escuro da paleta, item aberto em azul claro
+      nfMenuFundo = nfAzulEscuro;
+      nfMenuAtivo = nfAzulClaro;
+      nfMenuTexto = nfAzulClaro;
+      nfMenuTextoAtivo = nfAzul;
+      // --- Neutros ---
+      nfFundo = ColorValue("#F2F4F8");
+      nfSuperficie = ColorValue("#FFFFFF");
+      nfTexto = ColorValue("#11163D");
+      nfTextoSec = ColorValue("#5F6680");
+      nfTextoTer = ColorValue("#8A90A6");
+      nfLinha = ColorValue("#E6E9F0");
+      nfCampo = ColorValue("#EEF1F6");
+      nfCampoHover = ColorValue("#E5E9F0");
+      nfCampoForte = ColorValue("#DADFE8");
+      nfDesab = ColorValue("#E9ECF3");
+      nfVeu = RGBA(11, 15, 58, 0.42);
+      // --- Situação (sempre junto com texto, nunca só a cor) ---
+      nfVermelho = ColorValue("#C4291C");
+      nfVermelhoTexto = ColorValue("#A3241A");
+      nfVermelhoFundo = ColorValue("#FDECEA");
+      nfAmbar = ColorValue("#D98A00");
+      nfAmbarTexto = ColorValue("#9A5B00");
+      nfAmbarFundo = ColorValue("#FFF4E0");
+      nfVerde = ColorValue("#1A7A43");
+      nfVerdeFundo = ColorValue("#E7F5EC");
+      // --- Fonte e tamanhos de tela (celular < 600, tablet 600-1099, PC >= 1100: igual ao meu app de estoque) ---
+      nfFonte = Font.'Segoe UI';
+      nfCelular = App.Width < 600;
+      nfBaixo = App.Width >= 600 && App.Height < 700; // janela baixa (navegador em notebook): aperta títulos e margens
+      nfMenuLargo = App.Width >= 1100;
+      nfLargMenu = If(App.Width < 600, 0, App.Width >= 1100, 232, 92);
+      // altura do item do menu: no tablet o nome vai embaixo do ícone; em janela baixa aperta pra caber tudo
+      nfAltItemMenu = If(App.Height < 640 || (App.Width < 1100 && App.Height < 720), 47, App.Width >= 1100, 52, 60);
+      nfMargem = If(App.Width < 400, 16, App.Width < 600, 20, App.Width < 1100, 24, 32);
+      nfAltTopo = If(App.Width < 600, 60, 72);
+      nfAltRodape = If(App.Width < 600, 68, 0);
+      nfLargConteudo = App.Width - nfLargMenu - 2 * nfMargem;
+      nfAltConteudo = App.Height - nfAltTopo - nfAltRodape;
+      // --- Usuário (vem da base de funcionários e do cadastro do TT) ---
+      nfEmail = Lower(User().Email);
+      nfNomeBase = Coalesce(VarLinhaFuncionario.denominacao_do_funcionario, VarLinhaUsuario.Nome_Usuario, User().FullName, nfEmail);
+      nfPrimeiroNome = Proper(First(Split(Trim(nfNomeBase), " ")).Value);
+      // primeiro e último nome (o nome inteiro vai na dica)
+      nfNomeCurto = With({p: Split(Trim(nfNomeBase), " ")}, Proper(If(CountRows(p) > 1, First(p).Value & " " & Last(p).Value, nfNomeBase)));
+      nfIniciais = With({p: Split(Trim(nfNomeBase), " ")}, Upper(Left(First(p).Value, 1) & If(CountRows(p) > 1, Left(Last(p).Value, 1), "")));
+      // se a leitura do usuário der erro, cai em consulta e sem sala (o erro aparece escrito no Início, não derruba o menu)
+      nfNaBase = IfError(!IsBlank(VarLinhaFuncionario), false);
+      nfCadastrado = IfError(!IsBlank(VarLinhaUsuario), false);
+      nfAdmin = IfError(VarUsuario = "1", false);
+      nfPerfil = If(nfAdmin, "ADMIN", nfCadastrado, "LANCADOR", "CONSULTA");
+      // antes do login terminar ninguém tem perfil ainda: não pode aparecer "Consulta" pra quem é administrador
+      nfNomePerfil = If(!ttSessaoPronta, "Entrando…", Switch(nfPerfil, "ADMIN", "Administrador", "LANCADOR", "Lançador", "Consulta"));
+      // cargo q pode ver nome de quem faltou
+      nfVeNomesFaltas = nfAdmin || VarCargo in ["SUPERVISOR", "COORDENADOR"];
+      // cada sala cuida dos cadastros dela: administrador, supervisor e coordenador
+      nfPodeCad = nfAdmin || VarCargo in ["SUPERVISOR", "COORDENADOR"];
+      nfSaudacao = With({h: Hour(varAgora)}, If(h < 12, "Bom dia", h < 18, "Boa tarde", "Boa noite"));
+      // --- Sala ---
+      nfSalaDupla = IfError(VarSala = "S02/S04", false);
+      nfSalaCod = IfError(If(nfSalaDupla, If(ttSalaLancamento in ["S02", "S04"], ttSalaLancamento, "S02"), Coalesce(VarSala, "")), "");
+      nfSalaForno = LookUp(colSalasForno, CodigoSeparado = nfSalaCod, Sala_Forno);
+      nfSalaGestao = LookUp(colSalasForno, CodigoSeparado = nfSalaCod, CodigoGestaoPessoal);
+      // --- Turno do relógio (o 22x06 é do dia em q termina) ---
+      nfTurnoAgora = With({h: Hour(varAgora)}, If(h >= 6 && h < 14, "06x14", h >= 14 && h < 22, "14x22", "22x06"));
+      nfDataOp = With({d: Date(Year(varAgora), Month(varAgora), Day(varAgora))}, If(Hour(varAgora) >= 22, DateAdd(d, 1, TimeUnit.Days), d));
+      nfTurnoAnt = Switch(nfTurnoAgora, "06x14", "22x06", "14x22", "06x14", "14x22");
+      nfDataAnt = If(nfTurnoAgora = "22x06", DateAdd(nfDataOp, -1, TimeUnit.Days), nfDataOp);
+      // janela de busca: 06x14 e 14x22 = o dia; 22x06 = das 21h do dia anterior às 21h do dia (mesma conta do BI, em UTC)
+      nfJanIni = If(nfTurnoAgora = "22x06", DateAdd(DateTime(Year(nfDataOp), Month(nfDataOp), Day(nfDataOp), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(nfDataOp), Month(nfDataOp), Day(nfDataOp), 0, 0, 0));
+      nfJanFim = If(nfTurnoAgora = "22x06", DateTime(Year(nfDataOp), Month(nfDataOp), Day(nfDataOp), 21, 0, 0), DateAdd(DateTime(Year(nfDataOp), Month(nfDataOp), Day(nfDataOp), 0, 0, 0), 1, TimeUnit.Days));
+      nfAntIni = If(nfTurnoAnt = "22x06", DateAdd(DateTime(Year(nfDataAnt), Month(nfDataAnt), Day(nfDataAnt), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(nfDataAnt), Month(nfDataAnt), Day(nfDataAnt), 0, 0, 0));
+      nfAntFim = If(nfTurnoAnt = "22x06", DateTime(Year(nfDataAnt), Month(nfDataAnt), Day(nfDataAnt), 21, 0, 0), DateAdd(DateTime(Year(nfDataAnt), Month(nfDataAnt), Day(nfDataAnt), 0, 0, 0), 1, TimeUnit.Days));
+      nfBuscaIni = If(nfAntIni < nfJanIni, nfAntIni, nfJanIni);
+      nfBuscaFim = If(nfAntFim > nfJanFim, nfAntFim, nfJanFim);
+      // quanto já foi do turno e quanto falta (cada turno tem 480 min)
+      nfMinTurno = Mod(Hour(varAgora) * 60 + Minute(varAgora) - Switch(nfTurnoAgora, "06x14", 360, "14x22", 840, 1320) + 1440, 1440);
+      nfFaltaTurno = 480 - nfMinTurno;
+      nfFimTurno = Switch(nfTurnoAgora, "06x14", "14h", "14x22", "22h", "6h");
+      nfFaltaTexto = If(
+          nfFaltaTurno >= 60,
+          If(nfFaltaTurno < 120, "falta ", "faltam ") & RoundDown(nfFaltaTurno / 60, 0) & " h" & If(Mod(nfFaltaTurno, 60) = 0, "", " " & Mod(nfFaltaTurno, 60) & " min"),
+          If(nfFaltaTurno = 1, "falta ", "faltam ") & nfFaltaTurno & " min"
+      );
+      nfTurnoTexto = Substitute(nfTurnoAgora, "x", "×") & " · " & Text(nfDataOp, "dd/mm");
+      nfTurnoAntTexto = Substitute(nfTurnoAnt, "x", "×");
+      // --- Pontes (coleções lidas no Início) ---
+      nfPontesTurno = Filter(colIniPontes, Turno = nfTurnoAgora && Data_Registro >= nfJanIni && Data_Registro < nfJanFim);
+      nfPontesAntReg = Filter(colIniPontes, Turno = nfTurnoAnt && Data_Registro >= nfAntIni && Data_Registro < nfAntFim);
+      nfPontesSit = AddColumns(
+          AddColumns(
+              Filter(colIniBasePontes, !(Value in nfPontesOff.N)) As bp,
+              UltTurno, First(Sort(Filter(nfPontesTurno, Ponte = bp.Value), ID, SortOrder.Descending)),
+              UltAnt, First(Sort(Filter(nfPontesAntReg, Ponte = bp.Value), ID, SortOrder.Descending))
+          ),
+          FimAnt, With({r: UltAnt}, Last(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), !IsBlank(h))).h),
+          Lancada, !IsBlank(UltTurno),
+          // regra do app: só se lança o q não tá OK; ponte sem lançamento no turno = OK
+          ParouTurno, With({r: UltTurno}, !IsEmpty(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), h = "NOK")))
+      );
+      nfQtdPontes = CountRows(nfPontesSit);
+      nfQtdPontesLanc = CountRows(Filter(nfPontesSit, Lancada));
+      nfQtdPontesParadas = CountRows(Filter(nfPontesSit, ParouTurno));
+      nfHoraPontes = First(Sort(nfPontesTurno, Data_Registro, SortOrder.Descending)).Data_Registro;
+      // --- Veículos (S02 e S04 dividem os veículos) ---
+      nfVeicTurno = Filter(colIniVeic, Turno_Registro = nfTurnoAgora && Data_Registro >= nfJanIni && Data_Registro < nfJanFim);
+      nfVeicAntReg = Filter(colIniVeic, Turno_Registro = nfTurnoAnt && Data_Registro >= nfAntIni && Data_Registro < nfAntFim);
+      nfVeicSit = AddColumns(
+          AddColumns(
+              Distinct(Sort(colIniVeicCad, ID, SortOrder.Ascending), N_Veiculo) As vc,
+              Tipo, LookUp(colIniVeicCad, N_Veiculo = vc.Value).Tipo_Veiculo,
+              UltTurno, First(Sort(Filter(nfVeicTurno, N_Veiculo = vc.Value), ID, SortOrder.Descending)),
+              UltAnt, First(Sort(Filter(nfVeicAntReg, N_Veiculo = vc.Value), ID, SortOrder.Descending))
+          ),
+          FimAnt, With({r: UltAnt}, Last(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), !IsBlank(h))).h),
+          Lancado, !IsBlank(UltTurno),
+          ParouTurno, With({r: UltTurno}, !IsEmpty(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), h = "NOK")))
+      );
+      nfQtdVeic = CountRows(nfVeicSit);
+      nfQtdVeicLanc = CountRows(Filter(nfVeicSit, Lancado));
+      nfQtdVeicNOK = CountRows(Filter(nfVeicSit, ParouTurno));
+      nfHoraVeic = First(Sort(nfVeicTurno, Data_Registro, SortOrder.Descending)).Data_Registro;
+      // --- Equipamentos (último status de cada um; portas e carrinho são por local) ---
+      nfEquipTurno = Filter(colIniEquip, Turno_Registro = nfTurnoAgora && Data_Registro >= nfJanIni && Data_Registro < nfJanFim);
+      // chave do app antigo: portas e carrinho por local, o resto por número (cadastro repetido conta 1 vez)
+      nfEquipStK = AddColumns(colIniEquip, K, If(Tipo_Equipamento in ["PORTAS DE ACESSO", "CARRINHO DE DESLIGAMENTO"], Tipo_Equipamento & "|" & Local_Equipamento, Tipo_Equipamento & "|" & N_Equipamento), Ord, (Value(Text(DateAdd(Data_Registro, If(Turno_Registro = "22x06" && Hour(Data_Registro) >= 21, 1, 0), TimeUnit.Days), "yyyymmdd")) * 10 + Switch(Turno_Registro, "22x06", 1, "14x22", 3, 2)));
+      // agrupa uma vez só por equipamento: antes varria todos os lançamentos pra cada um, e a sala grande passa de 700 na semana
+      nfEquipUlt = AddColumns(
+          GroupBy(nfEquipStK, K, Lanc) As gu,
+          Ult, First(SortByColumns(gu.Lanc, "Ord", SortOrder.Descending, "ID", SortOrder.Descending)),
+          Cur, First(Sort(Filter(gu.Lanc, Turno_Registro = nfTurnoAgora && Data_Registro >= nfJanIni && Data_Registro < nfJanFim), ID, SortOrder.Descending))
+      );
+      nfEquipSit = AddColumns(
+          AddColumns(
+              GroupBy(AddColumns(colIniEquipCad, K, If(Tipo_Equipamento in ["PORTAS DE ACESSO", "CARRINHO DE DESLIGAMENTO"], Tipo_Equipamento & "|" & Local_Equipamento, Tipo_Equipamento & "|" & N_Equipamento)), K, Regs) As gk,
+              Tipo_Equipamento, First(gk.Regs).Tipo_Equipamento,
+              N_Equipamento, First(gk.Regs).N_Equipamento,
+              Local_Equipamento, First(gk.Regs).Local_Equipamento
+          ) As ek,
+          Ult, LookUp(nfEquipUlt, K = ek.K).Ult,
+          Cur, LookUp(nfEquipUlt, K = ek.K).Cur
+      );
+      // NOK agora = lançado NOK no turno; sem lançamento no turno conta como OK
+      nfEquipNOK = Filter(nfEquipSit, Cur.Status_Equipamento = "NOK");
+      nfQtdEquipNOK = CountRows(nfEquipNOK);
+      // tava NOK antes e ninguém lançou nada no turno: pede pra confirmar se continua
+      nfEquipConf = Filter(nfEquipSit, IsBlank(Cur) && Ult.Status_Equipamento = "NOK");
+      nfQtdEquipConf = CountRows(nfEquipConf);
+      nfHoraEquip = First(Sort(nfEquipTurno, Data_Registro, SortOrder.Descending)).Data_Registro;
+      // --- Atividades do turno, segurança, silos e pendências ---
+      nfAtivTurno = Filter(colIniAtiv, Turno_Registro = nfTurnoAgora);
+      nfQtdAtiv = CountRows(Filter(nfAtivTurno, Tipo_Registro = "Atividades"));
+      nfSegTurno = Sort(Filter(nfAtivTurno, Tipo_Registro = "Seguranca"), ID, SortOrder.Descending);
+      nfQtdSegNOK = CountRows(Filter(nfSegTurno, Status = "NOK"));
+      nfHoraSeg = First(nfSegTurno).Criado;
+      nfSilosReg = First(Sort(Filter(nfAtivTurno, Tipo_Registro = "Alimentacao_Silos"), ID, SortOrder.Descending));
+      nfHoraSilos = nfSilosReg.Criado;
+      // o registro de silos guarda "n OK / m NÃO OK" na observação
+      nfSilosNOK = IfError(Value(Trim(Substitute(Last(Split(Coalesce(nfSilosReg.Observacao, "0 / 0"), "/")).Value, "NÃO OK", ""))), 0);
+      nfQtdPend = CountRows(colIniPend);
+      // --- Efetivo do turno (Gestão grava a data como texto dd/mm/aaaa) ---
+      nfGestaoTurno = Filter(colIniGestao, Turno_Registro = nfTurnoAgora && (Data_Registro = Text(nfDataOp, "dd/mm/yyyy", "pt-BR") || (nfTurnoAgora = "22x06" && Data_Registro = Text(DateAdd(nfDataOp, -1, TimeUnit.Days), "dd/mm/yyyy", "pt-BR") && Criado >= nfJanIni)));
+      nfHoraGestao = First(Sort(nfGestaoTurno, ID, SortOrder.Descending)).Criado;
+      // --- Cartões do Início, na ordem de lançar: só se lança o q não tá OK, o q não foi lançado conta como OK ---
+      // Estado: NOK (vermelho, com número), ATENCAO (âmbar, com número), OK (verde) ou NEUTRO (sem selo)
+      // desenho de cada área (24 x 24, só traço). A cor entra no controle
+      nfDes = {INICIO: "<path d='M3.5 11 12 4l8.5 7'/><path d='M5.5 9.5V20h13V9.5'/><path d='M10 20v-5.5h4V20'/>", PESSOAL: "<path d='M7 9.2a5 5 0 0 1 10 0'/><path d='M5.5 9.2h13'/><path d='M12 4.2V6.6'/><path d='M8 9.4v1.3a4 4 0 0 0 8 0V9.4'/><path d='M4.5 20.5c.5-3.4 3.5-5 7.5-5s7 1.6 7.5 5'/>", EQUIPAMENTOS: "<rect x='7' y='7.5' width='10' height='13.5' rx='2'/><path d='M9.5 7.5V2.5'/><path d='M14 7.5V5.5'/><rect x='9.5' y='10' width='5' height='3.5' rx='.6'/><path d='M10 16.5h4M10 18.5h4'/>", PONTES: "<path d='M2.5 4v4M21.5 4v4'/><path d='M2.5 5.2h19M2.5 7.2h19'/><rect x='8.5' y='7.2' width='7' height='3.3' rx='.8'/><path d='M12 10.5v4'/><path d='M12 14.5v1.3a2.6 2.6 0 1 1-2.6 2.6'/>", VEICULOS: "<path d='M15.5 3.5v14.7h6'/><path d='M4 16.5v-5h3.5V5.5h5l2 6v5'/><path d='M4 11.5h10.5'/><circle cx='5.8' cy='18' r='2'/><circle cx='12.2' cy='18' r='2'/><path d='M7.8 18h2.4'/>", ATIVIDADES: "<rect x='5' y='4.5' width='14' height='16.5' rx='2'/><path d='M9 4.5V3h6v1.5V6H9z'/><path d='m8 11 1.2 1.2L11.3 10M13.5 11H16M8 16l1.2 1.2L11.3 15M13.5 16H16'/>", SILOS: "<path d='M6.5 6v8l3.8 4.5h3.4L17.5 14V6'/><ellipse cx='12' cy='6' rx='5.5' ry='2.5'/><path d='M6.5 10.5c1 1.2 3 1.8 5.5 1.8s4.5-.6 5.5-1.8'/><path d='M6.5 14v7M17.5 14v7M12 18.5V21'/>", HISTORICO: "<path d='M4.2 9.5A8.3 8.3 0 1 1 3.7 13'/><path d='M4 4.8v4.9h4.9'/><path d='M12 7.5V12l3.2 2'/>", USUARIOS: "<rect x='5' y='6.5' width='14' height='14.5' rx='2'/><path d='M10 6.5V3h4v3.5'/><circle cx='12' cy='12' r='2'/><path d='M8.5 18c.3-1.7 1.7-2.5 3.5-2.5s3.2.8 3.5 2.5'/>", CADASTROS: "<path d='M19 11V6.5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h6'/><path d='M3 9h16'/><path d='M6.5 12.8h5M6.5 16h3.5'/><path d='M17.5 14v7M14 17.5h7'/>", MAIS: "<path d='M5 6h.01M12 6h.01M19 6h.01M5 12h.01M12 12h.01M19 12h.01M5 18h.01M12 18h.01M19 18h.01' stroke-width='2.6'/>", SEGURANCA: "<path d='M4.5 16v-1.5a7.5 7.5 0 0 1 15 0V16'/><path d='M2.5 16h19v2.5h-19z'/><path d='M10 7.3V12M14 7.3V12M10 7.2V6h4v1.2'/>", ATIVIDADE: "<path d='M14.2 6.3a4.2 4.2 0 0 1 5.4-1.5l-2.7 2.7.4 1.7 1.7.4 1.9-2.3a4.2 4.2 0 0 1-5.7 4.7L7.7 19.5a2.1 2.1 0 0 1-3-3l7.5-7.5a4.2 4.2 0 0 1 2-2.7z'/>", ANOMALIA: "<path d='M12 2.5v6'/><path d='M7 12V8.5h10V12'/><path d='M12 8.5V12'/><rect x='4' y='12' width='16' height='8.5' rx='1.2'/><path d='m13 12-1.8 3 2.2 1.8L12 20.5'/>", CONSUMO: "<path d='M8 3.5h8l-1.3 3.3H9.3z'/><path d='M9.3 6.8C6 9.5 4.5 12.5 4.5 16c0 3 1.5 4.5 4 4.5h7c2.5 0 4-1.5 4-4.5 0-3.5-1.5-6.5-4.8-9.2'/><path d='M9 14.5h6'/>", DESLIG: "<path d='M12 3v8.5'/><path d='M7 6.5a7.7 7.7 0 1 0 10 0'/>", TOPOS: "<path d='M3 8.5h10a2.5 2.5 0 1 0-2.5-2.5'/><path d='M3 12h14.5a2.5 2.5 0 1 1-2.5 2.5'/><path d='M4 20.5h16M6 20.5V17h5v3.5'/>", QP: "<path d='M9.5 2.5h5V9L12 13 9.5 9z'/><path d='M9.5 6h5'/><path d='M3 14h5l2 2.5L12 15l2.2 2.5L16 14h5'/><path d='M3 14v6.5h18V14'/>", QPACOMP: "<path d='M20.5 10.5V6a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 6v13A1.5 1.5 0 0 0 5 20.5h5'/><path d='M3.5 9.5h17M8 3v3M16 3v3'/><path d='m13 17 2.7 2.7L21 14.5'/>", EA: "<path d='M13.5 2.5 5 13.5h6l-1 8 9-11.5h-6.3z'/>", MED: "<path d='M9 13.8V5a2.5 2.5 0 0 1 5 0v8.8a4.3 4.3 0 1 1-5 0z'/><path d='M11.5 9v7.5'/><circle cx='11.5' cy='17.5' r='1'/><path d='M17 5h3M17 8.5h2M17 12h3'/>", PONTAS: "<path d='M6 4v16M12 4v16M18 4v16' stroke-width='2.4'/>", PEND: "<path d='M19.5 10V6A1.5 1.5 0 0 0 18 4.5H5A1.5 1.5 0 0 0 3.5 6v12A1.5 1.5 0 0 0 5 19.5h5'/><path d='M7 9h9M7 13h3.5'/><circle cx='16.5' cy='16.5' r='4.5'/><path d='M16.5 14v2.7l1.7 1'/>"};
+      nfModulos = Filter(
+          Table(
+              {Id: "PESSOAL", Pronto: nfProntoPessoal, Titulo: "Pessoal", Icone: nfDes.PESSOAL, Estado: "NEUTRO", Qtd: 0,
+                Sub: If(IsBlank(nfHoraGestao), "Não lançado", "Lançado " & Text(nfHoraGestao, "hh:mm")), Mostra: true},
+              {Id: "EQUIPAMENTOS", Pronto: nfProntoEquip, Titulo: "Equipamentos", Icone: nfDes.EQUIPAMENTOS, Estado: If(nfQtdEquipNOK > 0, "NOK", nfQtdEquipConf > 0, "ATENCAO", "OK"), Qtd: If(nfQtdEquipNOK > 0, nfQtdEquipNOK, nfQtdEquipConf),
+                Sub: If(nfQtdEquipNOK > 0, nfQtdEquipNOK & " NOK" & If(nfQtdEquipConf > 0, " · " & nfQtdEquipConf & " confirmar", ""), nfQtdEquipConf > 0, nfQtdEquipConf & " pra confirmar", "Nenhum NOK"), Mostra: true},
+              {Id: "PONTES", Pronto: nfProntoPontes, Titulo: "Pontes", Icone: nfDes.PONTES, Estado: If(nfQtdPontesParadas > 0, "NOK", "OK"), Qtd: nfQtdPontesParadas,
+                Sub: If(nfQtdPontes = 0, "Sem cadastro na sala", nfQtdPontesParadas = 0, "Nenhuma parada", nfQtdPontesParadas = 1, "1 com parada", nfQtdPontesParadas & " com parada"), Mostra: true},
+              {Id: "VEICULOS", Pronto: nfProntoVeic, Titulo: "Veículos", Icone: nfDes.VEICULOS, Estado: If(nfQtdVeicNOK > 0, "NOK", "OK"), Qtd: nfQtdVeicNOK,
+                Sub: If(nfQtdVeic = 0, "Sem cadastro na sala", nfQtdVeicNOK = 0, "Nenhum parado", nfQtdVeicNOK = 1, "1 parado", nfQtdVeicNOK & " parados"), Mostra: true},
+              {Id: "ATIVIDADES", Pronto: nfProntoAtiv, Titulo: "Atividades", Icone: nfDes.ATIVIDADES, Estado: "NEUTRO", Qtd: 0,
+                Sub: If(nfQtdAtiv = 0, "Nenhuma", nfQtdAtiv = 1, "1 no turno", nfQtdAtiv & " no turno"), Mostra: true},
+              {Id: "SEGURANCA", Pronto: nfProntoAtiv, Titulo: "Segurança", Icone: nfDes.SEGURANCA, Estado: If(nfQtdSegNOK > 0, "NOK", "OK"), Qtd: nfQtdSegNOK,
+                Sub: If(nfQtdSegNOK = 1, "1 ocorrência", nfQtdSegNOK > 1, nfQtdSegNOK & " ocorrências", !IsBlank(nfHoraSeg), "OK às " & Text(nfHoraSeg, "hh:mm"), "Sem ocorrência"), Mostra: true},
+              {Id: "SILOS", Pronto: nfProntoAtiv, Titulo: "Silos", Icone: nfDes.SILOS, Estado: If(nfSilosNOK > 0, "NOK", "OK"), Qtd: nfSilosNOK,
+                Sub: If(IsBlank(nfSilosReg.ID), "Tudo abastecido", nfSilosNOK = 1, "1 faixa NÃO OK", nfSilosNOK > 1, nfSilosNOK & " faixas NÃO OK", "OK às " & Text(nfHoraSilos, "hh:mm")), Mostra: nfSalaCod = "S03"}
+          ),
+          Mostra
+      );
+      // só tem o q mostrar depois q leu as listas e sabendo a sala da pessoa
+      nfIniTemSala = !IsBlank(nfSalaCod);
+      // cada cartão aparece quando a leitura dele chega, sem esperar as outras
+      nfProntoPontes = nfIniTemSala && varIniDe0 = nfSalaCod && varIniDe1 = nfSalaCod && varIniDe9 = nfSalaCod;
+      nfProntoVeic = nfIniTemSala && varIniDe2 = nfSalaCod && varIniDe3 = nfSalaCod;
+      nfProntoEquip = nfIniTemSala && varIniDe4 = nfSalaCod && varIniDe5 = nfSalaCod;
+      nfProntoAtiv = nfIniTemSala && varIniDe6 = nfSalaCod;
+      nfProntoPend = nfIniTemSala && varIniDe7 = nfSalaCod;
+      nfProntoPessoal = nfIniTemSala && varIniDe8 = nfSalaCod;
+      nfIniDados = nfProntoPontes && nfProntoVeic && nfProntoEquip && nfProntoAtiv && nfProntoPend && nfProntoPessoal;
+      // progresso de verdade: quantas das 10 leituras já chegaram, e o q falta (aparece se passar de 10 s)
+      // antes do login a sala ainda tá vazia: não conta nada como lido
+      nfIniLidas = If(!nfIniTemSala, 0, If(varIniDe0 = nfSalaCod, 1, 0) + If(varIniDe1 = nfSalaCod, 1, 0) + If(varIniDe2 = nfSalaCod, 1, 0) + If(varIniDe3 = nfSalaCod, 1, 0) + If(varIniDe4 = nfSalaCod, 1, 0) + If(varIniDe5 = nfSalaCod, 1, 0) + If(varIniDe6 = nfSalaCod, 1, 0) + If(varIniDe7 = nfSalaCod, 1, 0) + If(varIniDe8 = nfSalaCod, 1, 0) + If(varIniDe9 = nfSalaCod, 1, 0));
+      nfIniFalta = Concat(Filter(Table({N: "Pessoal", P: nfProntoPessoal}, {N: "Equipamentos", P: nfProntoEquip}, {N: "Pontes", P: nfProntoPontes}, {N: "Veículos", P: nfProntoVeic}, {N: "Atividades", P: nfProntoAtiv}, {N: "Pendências", P: nfProntoPend}), !P), N, ", ");
+      nfIniSemSala = ttSessaoPronta && IsBlank(varSesErro) && IsBlank(nfSalaCod);
+      nfIniFalhou = !nfIniDados && (varIniErro || !IsBlank(varSesErro));
+      // primeira abertura: cartão grande pedindo pra esperar. Conta o login e as 10 leituras
+      nfIniEspera = !varIniCarregado && !varIniPular && !nfIniDados && !nfIniSemSala && !nfIniFalhou;
+      nfIniPct = RoundDown((If(ttSessaoPronta, 1, 0) + nfIniLidas) / 11 * 100, 0);
+      // quanto tem fora do normal no turno (pro resumo do Início)
+      nfQtdFora = nfQtdPontesParadas + nfQtdVeicNOK + nfQtdEquipNOK + nfQtdSegNOK + If(nfSalaCod = "S03", nfSilosNOK, 0);
+      // --- O q o turno anterior deixou e ainda não foi lançado no turno de agora (parada, NOK, pendência) ---
+      // fonte sem nada vira uma linha vazia no Ungroup, por isso o filtro
+      nfPassagem = Sort(
+          Filter(Ungroup(
+              Table(
+              {t: ForAll(Filter(nfPontesSit, nfProntoPontes && FimAnt = "NOK" && !Lancada) As px, {Ordem: 1, Id: "PONTES", Item: px.Value, Titulo: px.Value, Sub: "Parada no fim do " & nfTurnoAntTexto & If(IsBlank(px.UltAnt.Observacao), "", " · " & px.UltAnt.Observacao), Cor: nfVermelho})},
+              {t: ForAll(Filter(nfVeicSit, nfProntoVeic && FimAnt = "NOK" && !Lancado) As vx, {Ordem: 2, Id: "VEICULOS", Item: vx.Value, Titulo: If(StartsWith(vx.Value, vx.Tipo), vx.Value, vx.Tipo & " " & vx.Value), Sub: "Parado no fim do " & nfTurnoAntTexto & If(IsBlank(vx.UltAnt.Observacao), "", " · " & vx.UltAnt.Observacao), Cor: nfVermelho})},
+              {t: ForAll(Filter(nfEquipConf, nfProntoEquip) As ex, {Ordem: 3, Id: "EQUIPAMENTOS", Item: "", Titulo: Switch(ex.Tipo_Equipamento, "BALANÇAS", "Balança", "RÁDIOS MODELO B", "Rádio MODELO B", "RÁDIOS MODELO A", "Rádio MODELO A", "SILOS", "Silo", "PORTAS DE ACESSO", "Porta de acesso", "CARRINHO DE DESLIGAMENTO", "Carrinho de desligamento", ex.Tipo_Equipamento) & " · " & Coalesce(ex.N_Equipamento, ex.Local_Equipamento), Sub: "NOK no " & Substitute(ex.Ult.Turno_Registro, "x", "×") & " de " & Text(DateAdd(ex.Ult.Data_Registro, If(ex.Ult.Turno_Registro = "22x06" && Hour(ex.Ult.Data_Registro) >= 21, 1, 0), TimeUnit.Days), "dd/mm") & If(IsBlank(ex.Ult.Observacao), "", " · " & ex.Ult.Observacao), Cor: nfAmbar})},
+              {t: ForAll(Filter(colIniPend, nfProntoPend) As pd, {Ordem: 4, Id: "PENDENCIAS", Item: "", Titulo: pd.Ocorrencia, Sub: "Pendência aberta " & With({d: DateDiff(pd.Data_Registro, varAgora, TimeUnit.Days)}, If(d <= 0, "hoje", d = 1, "há 1 dia", "há " & d & " dias")) & If(IsBlank(pd.Usuario), "", " · " & pd.Usuario), Cor: nfAmbar})}
+              ),
+              t
+          ), !IsBlank(Id)),
+          Ordem
+      );
+      // --- Menu, na ordem do app antigo: pessoal, equipamentos, pontes, veículos, atividades e GS. Usuários fica no fim, antes de Cadastros (cada tela entra aqui; Aviso = número no menu; Grave = vermelho, senão âmbar) ---
+      // o número vem da leitura mais nova: a da tela aberta ou a do Início
+      nfMenu = Filter(
+          Table(
+              {Id: "INICIO", Texto: "Início", Icone: nfDes.INICIO, Tela: TelaInicial, Aviso: 0, Grave: false, Mostra: true},
+              {Id: "PESSOAL", Texto: "Pessoal", Icone: nfDes.PESSOAL, Tela: scrPessoal, Aviso: 0, Grave: false, Mostra: true},
+              {Id: "EQUIPAMENTOS", Texto: "Equipamentos", Icone: nfDes.EQUIPAMENTOS, Tela: scrEquip, Aviso: If(varEqCarregado && varEqUltima > varIniUltima && gEqTurno = nfTurnoAgora && gEqDataOp = nfDataOp, nfEqSalvoNOK + nfEqSalvoConf, nfQtdEquipNOK + nfQtdEquipConf), Grave: If(varEqCarregado && varEqUltima > varIniUltima && gEqTurno = nfTurnoAgora && gEqDataOp = nfDataOp, nfEqSalvoNOK, nfQtdEquipNOK) > 0, Mostra: true},
+              {Id: "PONTES", Texto: "Pontes", Icone: nfDes.PONTES, Tela: scrPontes, Aviso: If(varPonCarregado && varPonUltima > varIniUltima && gPonTurno = nfTurnoAgora && gPonDataOp = nfDataOp, nfPonQtdParada, nfQtdPontesParadas), Grave: true, Mostra: true},
+              {Id: "VEICULOS", Texto: "Veículos", Icone: nfDes.VEICULOS, Tela: scrVeiculos, Aviso: If(varVeiCarregado && varVeiUltima > varIniUltima && gVeiTurno = nfTurnoAgora && gVeiDataOp = nfDataOp, nfVeiQtdParada, nfQtdVeicNOK), Grave: true, Mostra: true},
+              {Id: "ATIVIDADES", Texto: "Atividades", Icone: nfDes.ATIVIDADES, Tela: scrAtiv, Aviso: If(varAtCarregado && varAtUltima > varIniUltima, CountRows(colAtPend), nfQtdPend), Grave: false, Mostra: true},
+              {Id: "SILOS", Texto: "Silos · GS", Icone: nfDes.SILOS, Tela: scrSilos, Aviso: 0, Grave: false, Mostra: nfSalaCod = "S03"},
+              {Id: "HISTORICO", Texto: "Histórico", Icone: nfDes.HISTORICO, Tela: scrHistorico, Aviso: 0, Grave: false, Mostra: true},
+              {Id: "USUARIOS", Texto: "Usuários", Icone: nfDes.USUARIOS, Tela: scrUsuarios, Aviso: 0, Grave: false, Mostra: true},
+              {Id: "CADASTROS", Texto: "Cadastros", Icone: nfDes.CADASTROS, Tela: scrCadastros, Aviso: 0, Grave: false, Mostra: nfPodeCad}
+          ),
+          Mostra
+      );
+      // rodapé do celular: a sequência de lançar + Mais
+      nfMenuCel = Table(
+          {Id: "INICIO", Texto: "Início", Icone: nfDes.INICIO, Tela: TelaInicial},
+          {Id: "EQUIPAMENTOS", Texto: "Equip.", Icone: nfDes.EQUIPAMENTOS, Tela: scrEquip},
+          {Id: "PONTES", Texto: "Pontes", Icone: nfDes.PONTES, Tela: scrPontes},
+          {Id: "VEICULOS", Texto: "Veículos", Icone: nfDes.VEICULOS, Tela: scrVeiculos},
+          {Id: "ATIVIDADES", Texto: "Ativ.", Icone: nfDes.ATIVIDADES, Tela: scrAtiv},
+          {Id: "MAIS", Texto: "Mais", Icone: nfDes.MAIS, Tela: TelaInicial}
+      );
+      // --- Cadastros por sala: padrão do app + o q a sala mudou na lstCadastros ---
+      nfCadPadrao = Table(
+          {T: "MOTIVO_PONTE", N: "Preventiva", V: "", S: "", O: 1, R: ""},
+          {T: "MOTIVO_PONTE", N: "Reforma de fornos", V: "", S: "", O: 2, R: ""},
+          {T: "MOTIVO_PONTE", N: "Carro sacador", V: "", S: "", O: 3, R: ""},
+          {T: "MOTIVO_PONTE", N: "Sem tração", V: "", S: "", O: 4, R: ""},
+          {T: "MOTIVO_PONTE", N: "Sobe e desce", V: "", S: "", O: 5, R: ""},
+          {T: "MOTIVO_PONTE", N: "Chavinha", V: "", S: "", O: 6, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Preventiva", V: "", S: "", O: 1, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Na oficina externa", V: "Alimentador;CQC;Rodão;Alimentador de Silo GS", S: "", O: 2, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Na locadora", V: "Minicarregadeira", S: "", O: 3, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Ar condicionado", V: "Rodão", S: "", O: 4, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Escova travada", V: "Minicarregadeira", S: "", O: 5, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Bica travada", V: "Alimentador", S: "", O: 6, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Reforma", V: "Alimentador", S: "", O: 7, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Manta", V: "Alimentador de Silo GS", S: "", O: 8, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Trocar broca", V: "CQC", S: "", O: 9, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Braço", V: "CQC;Alimentador de Silo GS", S: "", O: 10, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Não sai óxido", V: "Alimentador;Alimentador de Silo GS", S: "", O: 11, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Motor", V: "Alimentador;Minicarregadeira;Empilhadeira", S: "", O: 12, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Vazamento de óleo", V: "Minicarregadeira;CQC;Empilhadeira;Rodão;Alimentador de Silo GS", S: "", O: 13, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Sem partida", V: "Empilhadeira;Rodão", S: "", O: 14, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Hidráulico", V: "Minicarregadeira;CQC;Empilhadeira", S: "", O: 15, R: ""},
+          {T: "MOTIVO_VEICULO", N: "Pneu", V: "Rodão;Empilhadeira", S: "", O: 16, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Em manutenção", V: "", S: "", O: 1, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Quebrado", V: "", S: "", O: 2, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Não liga", V: "RÁDIOS MODELO A;RÁDIOS MODELO B;BALANÇAS", S: "", O: 3, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Na automação", V: "BALANÇAS", S: "", O: 4, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Trocar tela", V: "BALANÇAS", S: "", O: 5, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Desligando", V: "RÁDIOS MODELO A;RÁDIOS MODELO B", S: "", O: 6, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Fora de operação", V: "RÁDIOS MODELO A;RÁDIOS MODELO B", S: "", O: 7, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Não carrega", V: "RÁDIOS MODELO A;RÁDIOS MODELO B", S: "", O: 8, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Não sai óxido", V: "SILOS", S: "", O: 9, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Válvula travada", V: "SILOS", S: "", O: 10, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Não fecha", V: "PORTAS DE ACESSO", S: "", O: 11, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Travada aberta", V: "PORTAS DE ACESSO", S: "", O: 12, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Não abre", V: "PORTAS DE ACESSO", S: "", O: 13, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Trocar lona", V: "PORTAS DE ACESSO", S: "", O: 14, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Sem mangueira", V: "CARRINHO DE DESLIGAMENTO", S: "", O: 15, R: ""},
+          {T: "MOTIVO_EQUIPAMENTO", N: "Mangueira furada", V: "CARRINHO DE DESLIGAMENTO", S: "", O: 16, R: ""},
+          {T: "TIPO_VEICULO", N: "Alimentador", V: "", S: "", O: 1, R: ""},
+          {T: "TIPO_VEICULO", N: "Minicarregadeira", V: "", S: "", O: 2, R: ""},
+          {T: "TIPO_VEICULO", N: "CQC", V: "", S: "", O: 3, R: ""},
+          {T: "TIPO_VEICULO", N: "Empilhadeira", V: "", S: "", O: 4, R: ""},
+          {T: "TIPO_VEICULO", N: "Rodão", V: "", S: "", O: 5, R: ""},
+          {T: "TIPO_VEICULO", N: "Alimentador de Silo GS", V: "", S: "", O: 6, R: ""},
+          {T: "TIPO_EQUIPAMENTO", N: "BALANÇAS", V: "", S: "", O: 1, R: ""},
+          {T: "TIPO_EQUIPAMENTO", N: "RÁDIOS MODELO B", V: "", S: "", O: 2, R: ""},
+          {T: "TIPO_EQUIPAMENTO", N: "RÁDIOS MODELO A", V: "", S: "", O: 3, R: ""},
+          {T: "TIPO_EQUIPAMENTO", N: "SILOS", V: "", S: "", O: 4, R: ""},
+          {T: "TIPO_EQUIPAMENTO", N: "PORTAS DE ACESSO", V: "", S: "", O: 5, R: ""},
+          {T: "TIPO_EQUIPAMENTO", N: "CARRINHO DE DESLIGAMENTO", V: "", S: "", O: 6, R: ""},
+          {T: "ITEM_ANOMALIA", N: "Manobras Inversas", V: "", S: "", O: 1, R: ""},
+          {T: "ITEM_ANOMALIA", N: "Hastes Retiradas", V: "", S: "", O: 2, R: ""},
+          {T: "ITEM_ANOMALIA", N: "Camisa Colada", V: "", S: "", O: 3, R: ""},
+          {T: "ITEM_ANOMALIA", N: "Fogo no Topo", V: "", S: "", O: 4, R: ""},
+          {T: "ITEM_PONTA", N: "Cinturada", V: "", S: "", O: 1, R: ""},
+          {T: "ITEM_PONTA", N: "Corroida", V: "", S: "", O: 2, R: ""},
+          {T: "ITEM_PONTA", N: "Curta", V: "", S: "", O: 3, R: ""},
+          {T: "ITEM_PONTA", N: "Haste torta", V: "", S: "", O: 4, R: ""},
+          {T: "ITEM_PONTA", N: "Haste trincada", V: "", S: "", O: 5, R: ""},
+          {T: "ITEM_PONTA", N: "Sem haste", V: "", S: "", O: 6, R: ""},
+          {T: "ITEM_CONSUMO", N: "Banho Eletrolítico (Bag)", V: "", S: "", O: 1, R: ""},
+          {T: "ITEM_CONSUMO", N: "Barrilha (Sacos)", V: "", S: "", O: 2, R: ""},
+          {T: "ITEM_CONSUMO", N: "Banho Recuperado", V: "", S: "", O: 3, R: ""},
+          {T: "ITEM_PR", N: "Levantamento", V: "", S: "", O: 1, R: ""},
+          {T: "ITEM_PR", N: "Manobra", V: "", S: "", O: 2, R: ""},
+          {T: "LOCAL_VEICULO", N: "RAMPA 1", V: "", S: "", O: 1, R: ""},
+          {T: "LOCAL_VEICULO", N: "RAMPA 2", V: "", S: "", O: 2, R: ""},
+          {T: "LOCAL_VEICULO", N: "RAMPA 3", V: "CADASTRO", S: "", O: 3, R: ""},
+          {T: "LOCAL_VEICULO", N: "RAMPA 1A", V: "CADASTRO", S: "", O: 4, R: ""},
+          {T: "LOCAL_VEICULO", N: "RAMPA 2A", V: "CADASTRO", S: "", O: 5, R: ""},
+          {T: "LOCAL_VEICULO", N: "RAMPA 3A", V: "CADASTRO", S: "", O: 6, R: ""},
+          {T: "LOCAL_VEICULO", N: "RAMPA 1B", V: "CADASTRO", S: "", O: 7, R: ""},
+          {T: "LOCAL_VEICULO", N: "RAMPA 2B", V: "CADASTRO", S: "", O: 8, R: ""},
+          {T: "LOCAL_VEICULO", N: "RAMPA 3B", V: "CADASTRO", S: "", O: 9, R: ""},
+          {T: "LOCAL_VEICULO", N: "INÍCIO DE SALA", V: "", S: "", O: 10, R: ""},
+          {T: "LOCAL_VEICULO", N: "MEIO DE SALA", V: "", S: "", O: 11, R: ""},
+          {T: "LOCAL_VEICULO", N: "FINAL DE SALA", V: "", S: "", O: 12, R: ""},
+          {T: "LOCAL_VEICULO", N: "SALA A E SALA B", V: "LANCAR", S: "", O: 13, R: ""},
+          {T: "LOCAL_VEICULO", N: "SALA C, SALA D E SALA E", V: "LANCAR", S: "", O: 14, R: ""},
+          {T: "LOCAL_VEICULO", N: "PÁTIO EXTERNO", V: "LANCAR", S: "", O: 15, R: ""},
+          {T: "LOCAL_VEICULO", N: "A; B", V: "CADASTRO", S: "", O: 16, R: ""},
+          {T: "LOCAL_VEICULO", N: "C; D; E", V: "CADASTRO", S: "", O: 17, R: ""},
+          {T: "LOCAL_VEICULO", N: "E; F", V: "CADASTRO", S: "", O: 18, R: ""},
+          {T: "LOCAL_VEICULO", N: "G; H", V: "CADASTRO", S: "", O: 19, R: ""},
+          {T: "LOCAL_VEICULO", N: "OFICINA EXTERNA", V: "CADASTRO", S: "", O: 20, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "A", V: "BALANÇAS", S: "", O: 1, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "B", V: "BALANÇAS", S: "", O: 2, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "C", V: "BALANÇAS", S: "", O: 3, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "D", V: "BALANÇAS", S: "", O: 4, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "E", V: "BALANÇAS", S: "", O: 5, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RESERVA", V: "BALANÇAS", S: "", O: 6, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PR 76", V: "RÁDIOS MODELO B", S: "", O: 7, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PR 100", V: "RÁDIOS MODELO B", S: "", O: 8, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PR 101", V: "RÁDIOS MODELO B", S: "", O: 9, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PR 153", V: "RÁDIOS MODELO B", S: "", O: 10, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "SALA DOS TÉCNICOS", V: "RÁDIOS MODELO B", S: "", O: 11, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "ALIMENTADOR", V: "RÁDIOS MODELO A", S: "", O: 12, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RODÃO", V: "RÁDIOS MODELO A", S: "", O: 13, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "EMPILHADEIRA", V: "RÁDIOS MODELO A", S: "", O: 14, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RESERVA", V: "RÁDIOS MODELO A", S: "", O: 15, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "837", V: "CARRINHO DE DESLIGAMENTO", S: "", O: 16, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "MEIO DA SALA II", V: "PORTAS DE ACESSO", S: "S02", O: 17, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RAMPA 1 SALA II", V: "PORTAS DE ACESSO", S: "S02", O: 18, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RAMPA 2 SALA II", V: "PORTAS DE ACESSO", S: "S02", O: 19, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RAMPA 3 SALA II", V: "PORTAS DE ACESSO", S: "S02", O: 20, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "MEIO DA SALA IV", V: "PORTAS DE ACESSO", S: "S04", O: 21, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RAMPA 2 SALA IV", V: "PORTAS DE ACESSO", S: "S04", O: 22, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RAMPA 3 SALA IV", V: "PORTAS DE ACESSO", S: "S04", O: 23, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RAMPA 1", V: "PORTAS DE ACESSO", S: "S03", O: 24, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RAMPA 2", V: "PORTAS DE ACESSO", S: "S03", O: 25, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "RAMPA 3", V: "PORTAS DE ACESSO", S: "S03", O: 26, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "INÍCIO DE SALA", V: "PORTAS DE ACESSO", S: "S03", O: 27, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "MEIO DE SALA", V: "PORTAS DE ACESSO", S: "S03", O: 28, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "FINAL DE SALA", V: "PORTAS DE ACESSO", S: "S03", O: 29, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PASSAGEM 18", V: "PORTAS DE ACESSO", S: "S03", O: 30, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PASSAGEM 54", V: "PORTAS DE ACESSO", S: "S03", O: 31, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 1A", V: "PORTAS DE ACESSO", S: "S05", O: 32, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 2A", V: "PORTAS DE ACESSO", S: "S05", O: 33, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 3A", V: "PORTAS DE ACESSO", S: "S05", O: 34, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA MEIO A", V: "PORTAS DE ACESSO", S: "S05", O: 35, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 1B", V: "PORTAS DE ACESSO", S: "S05", O: 36, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 2B", V: "PORTAS DE ACESSO", S: "S05", O: 37, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 3B", V: "PORTAS DE ACESSO", S: "S05", O: 38, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 1A", V: "PORTAS DE ACESSO", S: "S06", O: 39, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 2A", V: "PORTAS DE ACESSO", S: "S06", O: 40, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 2A PORTA 2", V: "PORTAS DE ACESSO", S: "S06", O: 41, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 1B", V: "PORTAS DE ACESSO", S: "S06", O: 42, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 1B PORTA 2", V: "PORTAS DE ACESSO", S: "S06", O: 43, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 1A", V: "PORTAS DE ACESSO", S: "S07", O: 44, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 2A", V: "PORTAS DE ACESSO", S: "S07", O: 45, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 3A", V: "PORTAS DE ACESSO", S: "S07", O: 46, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 1B", V: "PORTAS DE ACESSO", S: "S07", O: 47, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 2B", V: "PORTAS DE ACESSO", S: "S07", O: 48, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA RAMPA 3B", V: "PORTAS DE ACESSO", S: "S07", O: 49, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA MEIO A", V: "PORTAS DE ACESSO", S: "S07", O: 50, R: ""},
+          {T: "LOCAL_EQUIPAMENTO", N: "PORTA DE LONA MEIO B", V: "PORTAS DE ACESSO", S: "S07", O: 51, R: ""},
+          {T: "LANCAMENTO", N: "ATIVIDADE", V: "", S: "", O: 1, R: "Atividade"},
+          {T: "LANCAMENTO", N: "ANOMALIA", V: "", S: "", O: 2, R: "Anomalias de anodo"},
+          {T: "LANCAMENTO", N: "CONSUMO", V: "", S: "", O: 3, R: "Consumo específico"},
+          {T: "LANCAMENTO", N: "DESLIG", V: "", S: "", O: 4, R: "Desligamento de linha"},
+          {T: "LANCAMENTO", N: "PR", V: "", S: "", O: 5, R: "Pontes rolantes"},
+          {T: "LANCAMENTO", N: "TOPOS", V: "", S: "", O: 7, R: "Topos assoprados"},
+          {T: "LANCAMENTO", N: "QP", V: "", S: "S03", O: 8, R: "Fornos em QP"},
+          {T: "LANCAMENTO", N: "QPACOMP", V: "", S: "S03", O: 9, R: "Acompanhar QPs"},
+          {T: "LANCAMENTO", N: "EA", V: "", S: "", O: 10, R: "EA ≥ 10 min e 500 kW"},
+          {T: "LANCAMENTO", N: "MED", V: "", S: "", O: 11, R: "Medições · exceções"},
+          {T: "LANCAMENTO", N: "PONTAS", V: "", S: "", O: 12, R: "Segregação de pontas"},
+          {T: "FUNCAO", N: "QTD_Assopracao", V: "", S: "S03", O: 1, R: "Assopração"},
+          {T: "FUNCAO", N: "QTD_Alimentador", V: "", S: "S03", O: 2, R: "Alimentador"},
+          {T: "FUNCAO", N: "QTD_Minicarregadeira", V: "", S: "S03", O: 3, R: "Minicarregadeira"},
+          {T: "FUNCAO", N: "QTD_Empilhadeira", V: "", S: "S03", O: 4, R: "Empilhadeira"},
+          {T: "FUNCAO", N: "QTD_Op_anodo", V: "", S: "S03", O: 5, R: "Operador de ânodo"},
+          {T: "FUNCAO", N: "QTD_Ponte", V: "", S: "S03", O: 6, R: "Ponte"},
+          {T: "FUNCAO", N: "QTD_Supervisor", V: "", S: "S03", O: 7, R: "Supervisor"},
+          {T: "FUNCAO", N: "QTD_Tecnico", V: "", S: "S03", O: 8, R: "Técnico"},
+          {T: "FUNCAO", N: "QTD_Treinamento", V: "", S: "S03", O: 9, R: "Treinamento"},
+          {T: "FUNCAO", N: "QTD_Operador_Grupo_A", V: "", S: "S03", O: 10, R: "Operador Grupo A"},
+          {T: "FUNCAO", N: "QTD_Operador_Grupo_B", V: "", S: "S03", O: 11, R: "Operador Grupo B"},
+          {T: "FUNCAO", N: "QTD_Operador_Grupo_C", V: "", S: "S03", O: 12, R: "Operador Grupo C"},
+          {T: "FUNCAO", N: "QTD_Operador_Grupo_DE", V: "", S: "S03", O: 13, R: "Operador Grupo DE"},
+          {T: "FUNCAO", N: "QTD_Alimentador_Silo", V: "", S: "S03", O: 14, R: "Alimentador Silo"},
+          {T: "FUNCAO", N: "QTD_Alimentador", V: "", S: "-S03", O: 1, R: "Alimentador"},
+          {T: "FUNCAO", N: "QTD_Assopracao", V: "", S: "-S03", O: 2, R: "Assopração"},
+          {T: "FUNCAO", N: "QTD_Minicarregadeira", V: "", S: "-S03", O: 3, R: "Minicarregadeira"},
+          {T: "FUNCAO", N: "QTD_cqc", V: "", S: "-S03", O: 4, R: "CQC"},
+          {T: "FUNCAO", N: "QTD_Empilhadeira", V: "", S: "-S03", O: 5, R: "Empilhadeira"},
+          {T: "FUNCAO", N: "QTD_Encostamento", V: "", S: "-S03", O: 6, R: "Encostamento"},
+          {T: "FUNCAO", N: "QTD_Limpeza_sob_sala", V: "", S: "-S03", O: 7, R: "Limpeza sob sala"},
+          {T: "FUNCAO", N: "QTD_Medicao", V: "", S: "-S03", O: 8, R: "Medição"},
+          {T: "FUNCAO", N: "QTD_Op_anodo", V: "", S: "-S03", O: 9, R: "Operador de ânodo"},
+          {T: "FUNCAO", N: "QTD_Op_piso", V: "", S: "-S03", O: 10, R: "Operador de piso"},
+          {T: "FUNCAO", N: "QTD_Ponte", V: "", S: "-S03", O: 11, R: "Ponte"},
+          {T: "FUNCAO", N: "QTD_Rodao", V: "", S: "-S03", O: 12, R: "Rodão"},
+          {T: "FUNCAO", N: "QTD_Supervisor", V: "", S: "-S03", O: 13, R: "Supervisor"},
+          {T: "FUNCAO", N: "QTD_Tecnico", V: "", S: "-S03", O: 14, R: "Técnico"},
+          {T: "FUNCAO", N: "QTD_Treinamento", V: "", S: "-S03", O: 15, R: "Treinamento"},
+          {T: "PARAMETRO", N: "QUEBRA_VEICULOS", V: "3-6;11-14", S: "-S03", O: 1, R: "Quebra dos veículos"}
+      );
+      nfCadG = With(
+          {
+              linhas: Filter(Ungroup(
+                  Table(
+                      {L: ForAll(Filter(nfCadPadrao, S = "" || S = nfSalaCod || (S = "-S03" && nfSalaCod <> "S03") || (nfSalaCod = "S02/S04" && S in ["S02", "S04"])) As p, {T: p.T, K: Lower(p.N) & If(p.T = "LOCAL_EQUIPAMENTO", "|" & Lower(p.V), ""), N: p.N, V: p.V, O: p.O, P: 1, At: true, ID: 0, R: p.R})},
+                      {L: ForAll(Filter(colCad, IsBlank(Sala_Forno) || Sala_Forno = nfSalaCod || (Sala_Forno = "S02/S04" && nfSalaCod in ["S02", "S04"])) As c, {T: c.Tipo_Cad & "", K: Lower(Trim(c.'Título')) & If(c.Tipo_Cad = "LOCAL_EQUIPAMENTO", "|" & Lower(c.Valor), ""), N: Trim(c.'Título') & "", V: c.Valor & "", O: Coalesce(c.Ordem, 0), P: If(IsBlank(c.Sala_Forno), 2, c.Sala_Forno = nfSalaCod, 4, 3), At: Coalesce(c.Ativo, true), ID: c.ID, R: ""})}
+                  ),
+                  L
+              ), !IsBlank(T))
+          },
+          AddColumns(
+              AddColumns(
+                  GroupBy(linhas, T, K, Regs) As g,
+                  W, First(SortByColumns(g.Regs, "P", SortOrder.Descending, "ID", SortOrder.Descending))
+              ) As h,
+              Rot, With({r0: LookUp(h.Regs, P = 1).R}, If(IsBlank(r0), h.W.N, r0)),
+              Padrao, !IsBlank(LookUp(h.Regs, P = 1).N)
+          )
+      );
+      // só o q tá ligado na sala, na ordem
+      nfCad = SortByColumns(ForAll(Filter(nfCadG, W.At) As g, {T: g.T, N: g.W.N, V: g.W.V, O: g.W.O, R: g.Rot}), "O", SortOrder.Ascending);
+      nfPontesOff = ForAll(Filter(nfCadG, T = "PONTE" && !W.At) As g, {N: g.W.N});
+      // --- Histórico (coleções colHis* lidas na tela Histórico) ---
+      nfHisAtivRows = Filter(Ungroup(
+          ForAll(
+              Sort(colHisAtiv, ID, SortOrder.Descending) As registro,
+              {Faixas: With(
+                  {
+                      wTit: Switch(registro.Tipo_Registro, "Alimentacao_Silos", "Silos", "Anomalias de Anodo", "Anomalia de anodo", "Atividades", "Atividade", "Consumo_Especifico", "Consumo específico", "Deslig_Linha", "Desligamento de linha", "EA_Consumo", "EA ≥ 10 min", "Fornos_QP", "Fornos em QP", "Medicao_Excecao", "Medição · exceção", "Limpeza_Sala", "Limpeza de sala", "Pendencia", "Pendência", "Pontes_Rolantes", "Pontes rolantes", "Seg_Pontas", "Segregação de pontas", "Seguranca", "Segurança", "Topos_Assoprados", "Topos assoprados", "Novo_Equipamento", "Novo equipamento", "Novo_Veiculo", "Novo veículo", Substitute(registro.Tipo_Registro, "_", " ")),
+                      wAutor: If(nfCelular, With({pn: Split(Trim(registro.Usuario), " ")}, If(CountRows(pn) > 1, First(pn).Value & " " & Last(pn).Value, Trim(registro.Usuario))), registro.Usuario) & " · " & Text(registro.Criado, If(nfCelular, "dd/mm hh:mm", "dd/mm/yyyy hh:mm")),
+                      wCor: If(registro.Tipo_Registro = "Pendencia" && registro.Status = "PENDENTE", nfAmbar, nfAzul)
+                  },
+                  If(
+                      registro.Tipo_Registro = "Alimentacao_Silos" && !IsBlank(registro.Alimentacao_Silos_JSON),
+                      // silos: uma linha por faixa (igual ao resumo do app antigo)
+                      IfError(
+                          ForAll(Table(ParseJSON(registro.Alimentacao_Silos_JSON)) As silo, {Titulo: wTit & " • Forno " & Text(silo.Value.faixa), Detalhe: Coalesce(Text(silo.Value.status), "Lançamento registrado"), Autor: wAutor, Tag: "", Cor: wCor, RID: registro.ID, Foto: registro.'Tem anexos'}),
+                          Table({Titulo: wTit, Detalhe: "Não foi possível ler as faixas deste lançamento.", Autor: wAutor, Tag: "", Cor: wCor, RID: registro.ID, Foto: registro.'Tem anexos'})
+                      ),
+                      Table({Titulo: wTit & If(!IsBlank(registro.Forno), " • Forno " & registro.Forno, ""), Detalhe: Coalesce(registro.Ocorrencia, registro.Observacao, registro.Status, "Lançamento registrado"), Autor: wAutor, Tag: If(registro.Tipo_Registro = "Pendencia", registro.Status, ""), Cor: wCor, RID: registro.ID, Foto: registro.'Tem anexos'})
+                  )
+              )}
+          ),
+          Faixas
+      ), !IsBlank(Titulo));
+      nfHisEquipRows = ForAll(Sort(colHisEquip, ID, SortOrder.Descending) As e, {Titulo: If(nfCelular, Switch(e.Tipo_Equipamento, "BALANÇAS", "Balança", "RÁDIOS MODELO B", "Rádio B", "RÁDIOS MODELO A", "Rádio A", "SILOS", "Silo", "PORTAS DE ACESSO", "Porta", "CARRINHO DE DESLIGAMENTO", "Carrinho", e.Tipo_Equipamento), Switch(e.Tipo_Equipamento, "BALANÇAS", "Balança", "RÁDIOS MODELO B", "Rádio MODELO B", "RÁDIOS MODELO A", "Rádio MODELO A", "SILOS", "Silo", "PORTAS DE ACESSO", "Porta de acesso", "CARRINHO DE DESLIGAMENTO", "Carrinho de desligamento", e.Tipo_Equipamento)) & " " & e.N_Equipamento, Detalhe: Coalesce(e.Local_Equipamento, "") & If(IsBlank(e.Observacao), "", If(IsBlank(e.Local_Equipamento), "", " • ") & e.Observacao), Autor: If(nfCelular, With({pn: Split(Trim(e.Usuario), " ")}, If(CountRows(pn) > 1, First(pn).Value & " " & Last(pn).Value, Trim(e.Usuario))), e.Usuario) & " · " & Text(e.Criado, If(nfCelular, "dd/mm hh:mm", "dd/mm/yyyy hh:mm")), Tag: e.Status_Equipamento, Cor: If(e.Status_Equipamento = "NOK", nfVermelho, nfVerde), RID: e.ID, Foto: e.'Tem anexos'});
+      nfHisPontesRows = ForAll(Sort(colHisPontes, ID, SortOrder.Descending) As p, {Titulo: "Ponte " & p.Ponte, Detalhe: CountRows(Filter(Table({h: p.Hora1}, {h: p.Hora2}, {h: p.Hora3}, {h: p.Hora4}, {h: p.Hora5}, {h: p.Hora6}, {h: p.Hora7}, {h: p.Hora8}, {h: p.Hora9}, {h: p.Hora10}, {h: p.Hora11}, {h: p.Hora12}, {h: p.Hora13}, {h: p.Hora14}, {h: p.Hora15}, {h: p.Hora16}, {h: p.Hora17}), h = "OK")) & " horários OK · " & CountRows(Filter(Table({h: p.Hora1}, {h: p.Hora2}, {h: p.Hora3}, {h: p.Hora4}, {h: p.Hora5}, {h: p.Hora6}, {h: p.Hora7}, {h: p.Hora8}, {h: p.Hora9}, {h: p.Hora10}, {h: p.Hora11}, {h: p.Hora12}, {h: p.Hora13}, {h: p.Hora14}, {h: p.Hora15}, {h: p.Hora16}, {h: p.Hora17}), h = "NOK")) & " NOK" & If(IsBlank(p.Observacao), "", " • " & p.Observacao), Autor: If(nfCelular, With({pn: Split(Trim(p.Usuario), " ")}, If(CountRows(pn) > 1, First(pn).Value & " " & Last(pn).Value, Trim(p.Usuario))), p.Usuario) & " · " & Text(p.Criado, If(nfCelular, "dd/mm hh:mm", "dd/mm/yyyy hh:mm")), Tag: If(CountRows(Filter(Table({h: p.Hora1}, {h: p.Hora2}, {h: p.Hora3}, {h: p.Hora4}, {h: p.Hora5}, {h: p.Hora6}, {h: p.Hora7}, {h: p.Hora8}, {h: p.Hora9}, {h: p.Hora10}, {h: p.Hora11}, {h: p.Hora12}, {h: p.Hora13}, {h: p.Hora14}, {h: p.Hora15}, {h: p.Hora16}, {h: p.Hora17}), h = "NOK")) > 0, "Teve NOK", "OK"), Cor: If(CountRows(Filter(Table({h: p.Hora1}, {h: p.Hora2}, {h: p.Hora3}, {h: p.Hora4}, {h: p.Hora5}, {h: p.Hora6}, {h: p.Hora7}, {h: p.Hora8}, {h: p.Hora9}, {h: p.Hora10}, {h: p.Hora11}, {h: p.Hora12}, {h: p.Hora13}, {h: p.Hora14}, {h: p.Hora15}, {h: p.Hora16}, {h: p.Hora17}), h = "NOK")) > 0, nfVermelho, nfVerde), RID: p.ID, Foto: p.'Tem anexos'});
+      nfHisVeicRows = ForAll(Sort(colHisVeic, ID, SortOrder.Descending) As v, {Titulo: If(StartsWith(v.N_Veiculo, v.Tipo_Veiculo), v.N_Veiculo, v.Tipo_Veiculo & " " & v.N_Veiculo), Detalhe: CountRows(Filter(Table({h: v.Hora1}, {h: v.Hora2}, {h: v.Hora3}, {h: v.Hora4}, {h: v.Hora5}, {h: v.Hora6}, {h: v.Hora7}, {h: v.Hora8}, {h: v.Hora9}, {h: v.Hora10}, {h: v.Hora11}, {h: v.Hora12}, {h: v.Hora13}, {h: v.Hora14}, {h: v.Hora15}, {h: v.Hora16}, {h: v.Hora17}), h = "OK")) & " horários OK · " & CountRows(Filter(Table({h: v.Hora1}, {h: v.Hora2}, {h: v.Hora3}, {h: v.Hora4}, {h: v.Hora5}, {h: v.Hora6}, {h: v.Hora7}, {h: v.Hora8}, {h: v.Hora9}, {h: v.Hora10}, {h: v.Hora11}, {h: v.Hora12}, {h: v.Hora13}, {h: v.Hora14}, {h: v.Hora15}, {h: v.Hora16}, {h: v.Hora17}), h = "NOK")) & " NOK" & If(IsBlank(v.Local_Veiculo), "", " • " & v.Local_Veiculo) & If(IsBlank(v.Observacao), "", " • " & v.Observacao), Autor: If(nfCelular, With({pn: Split(Trim(v.Usuario), " ")}, If(CountRows(pn) > 1, First(pn).Value & " " & Last(pn).Value, Trim(v.Usuario))), v.Usuario) & " · " & Text(v.Criado, If(nfCelular, "dd/mm hh:mm", "dd/mm/yyyy hh:mm")), Tag: If(CountRows(Filter(Table({h: v.Hora1}, {h: v.Hora2}, {h: v.Hora3}, {h: v.Hora4}, {h: v.Hora5}, {h: v.Hora6}, {h: v.Hora7}, {h: v.Hora8}, {h: v.Hora9}, {h: v.Hora10}, {h: v.Hora11}, {h: v.Hora12}, {h: v.Hora13}, {h: v.Hora14}, {h: v.Hora15}, {h: v.Hora16}, {h: v.Hora17}), h = "NOK")) > 0, "Teve NOK", "OK"), Cor: If(CountRows(Filter(Table({h: v.Hora1}, {h: v.Hora2}, {h: v.Hora3}, {h: v.Hora4}, {h: v.Hora5}, {h: v.Hora6}, {h: v.Hora7}, {h: v.Hora8}, {h: v.Hora9}, {h: v.Hora10}, {h: v.Hora11}, {h: v.Hora12}, {h: v.Hora13}, {h: v.Hora14}, {h: v.Hora15}, {h: v.Hora16}, {h: v.Hora17}), h = "NOK")) > 0, nfVermelho, nfVerde), RID: v.ID, Foto: v.'Tem anexos'});
+      nfHisPendRows = ForAll(Sort(colHisPend, ID, SortOrder.Descending) As pd, {Titulo: pd.Ocorrencia, Detalhe: With({d: DateDiff(pd.Data_Registro, varAgora, TimeUnit.Days)}, If(d <= 0, "Aberta hoje", d = 1, "Aberta há 1 dia", "Aberta há " & d & " dias")), Autor: If(nfCelular, With({pn: Split(Trim(pd.Usuario), " ")}, If(CountRows(pn) > 1, First(pn).Value & " " & Last(pn).Value, Trim(pd.Usuario))), pd.Usuario) & " · " & Text(pd.Criado, If(nfCelular, "dd/mm hh:mm", "dd/mm/yyyy hh:mm")) & If(nfCelular || IsBlank(pd.Turno_Registro), "", " · " & Substitute(pd.Turno_Registro, "x", "×")), Tag: "Pendente", Cor: nfAmbar, RID: pd.ID, Foto: pd.'Tem anexos'});
+      // --- Pontes ---
+      nfPonTurnoIni = If(gPonTurno = "22x06", DateAdd(DateTime(Year(gPonDataOp), Month(gPonDataOp), Day(gPonDataOp), 22, 0, 0), -1, TimeUnit.Days), gPonTurno = "06x14", DateTime(Year(gPonDataOp), Month(gPonDataOp), Day(gPonDataOp), 6, 0, 0), gPonTurno = "14x22", DateTime(Year(gPonDataOp), Month(gPonDataOp), Day(gPonDataOp), 14, 0, 0), DateTime(Year(gPonDataOp), Month(gPonDataOp), Day(gPonDataOp), 0, 0, 0));
+      nfPonFuturo = nfPonTurnoIni > varAgora;
+      nfPonJanIni = If(gPonTurno = "22x06", DateAdd(DateTime(Year(gPonDataOp), Month(gPonDataOp), Day(gPonDataOp), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(gPonDataOp), Month(gPonDataOp), Day(gPonDataOp), 0, 0, 0));
+      nfPonJanFim = If(gPonTurno = "22x06", DateTime(Year(gPonDataOp), Month(gPonDataOp), Day(gPonDataOp), 21, 0, 0), DateAdd(DateTime(Year(gPonDataOp), Month(gPonDataOp), Day(gPonDataOp), 0, 0, 0), 1, TimeUnit.Days));
+      nfPonTurnoTexto = Substitute(gPonTurno, "x", "×") & " · " & Text(gPonDataOp, "dd/mm");
+      nfPonLista = AddColumns(
+          AddColumns(
+              Filter(colPonBase, !(Value in nfPontesOff.N)) As b,
+              Reg, First(Sort(Filter(colPonReg, Ponte = b.Value && Sala_Forno = nfSalaCod && Turno = gPonTurno && Data_Registro >= nfPonJanIni && Data_Registro < nfPonJanFim), ID, SortOrder.Descending)),
+              AntReg, First(Sort(Filter(colPonReg, Ponte = b.Value && Sala_Forno = nfSalaCod && Turno = nfPonTurnoAnt && Data_Registro >= If(nfPonTurnoAnt = "22x06", DateAdd(DateTime(Year(nfPonDataAnt), Month(nfPonDataAnt), Day(nfPonDataAnt), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(nfPonDataAnt), Month(nfPonDataAnt), Day(nfPonDataAnt), 0, 0, 0)) && Data_Registro < If(nfPonTurnoAnt = "22x06", DateTime(Year(nfPonDataAnt), Month(nfPonDataAnt), Day(nfPonDataAnt), 21, 0, 0), DateAdd(DateTime(Year(nfPonDataAnt), Month(nfPonDataAnt), Day(nfPonDataAnt), 0, 0, 0), 1, TimeUnit.Days))), ID, SortOrder.Descending)),
+              Ult, First(Sort(Filter(colPonReg, Ponte = b.Value), ID, SortOrder.Descending))
+          ),
+          Lancado, !IsBlank(Reg),
+          Disp, With({r: Reg}, With({ap: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), !IsBlank(h))), ok: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), h = "OK"))}, If(ap = 0, 1, ok / ap))),
+          // só se lança o q teve parada: sem lançamento no turno = OK
+          TemNOK, !IsBlank(Reg) && With({r: Reg}, !IsEmpty(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), h = "NOK"))),
+          Parada, If(IsBlank(Reg), 0, With({r: Reg}, CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), h = "NOK"))) * 0.5),
+          FimAnt, With({r: AntReg}, Last(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), !IsBlank(h))).h),
+          Agora, With({r: Ult}, Last(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), !IsBlank(h))).h)
+      );
+      nfPonVis = nfPonLista;
+      nfPonQtdTotal = CountRows(nfPonLista);
+      nfPonQtdLanc = CountRows(Filter(nfPonLista, Lancado));
+      nfPonQtdParada = CountRows(Filter(nfPonLista, TemNOK));
+      nfPonLinha = LookUp(nfPonLista, Value = gPonSel);
+      nfPonReg = nfPonLinha.Reg;
+      nfPonPodeMexer = !IsBlank(nfPonReg) && (VarUsuario = "1" || nfPonReg.Usuario = User().FullName);
+      nfPonEdita = gPonModo = "NOVO" || gPonModo = "EDITAR";
+      // horários: no lançamento vem do rascunho; lançado vem do registro (sempre o mais novo da lista)
+      nfPonSlotsVer = ForAll(Sequence(17) As q, {N: q.Value, S: Coalesce(Switch(q.Value, 1, nfPonReg.Hora1, 2, nfPonReg.Hora2, 3, nfPonReg.Hora3, 4, nfPonReg.Hora4, 5, nfPonReg.Hora5, 6, nfPonReg.Hora6, 7, nfPonReg.Hora7, 8, nfPonReg.Hora8, 9, nfPonReg.Hora9, 10, nfPonReg.Hora10, 11, nfPonReg.Hora11, 12, nfPonReg.Hora12, 13, nfPonReg.Hora13, 14, nfPonReg.Hora14, 15, nfPonReg.Hora15, 16, nfPonReg.Hora16, 17, nfPonReg.Hora17), "OK")});
+      nfPonSlots = If(nfPonEdita, colPonSlots, nfPonSlotsVer);
+      nfPonDispAtual = With({ap: CountRows(Filter(nfPonSlots, N <= 16)), ok: CountRows(Filter(nfPonSlots, N <= 16 && S = "OK"))}, If(ap = 0, 1, ok / ap));
+      nfPonParadaAtual = CountRows(Filter(nfPonSlots, N <= 16 && S = "NOK")) * 0.5;
+      nfPonTemNOK = !IsEmpty(Filter(colPonSlots, S = "NOK"));
+      nfPonTurnoAnt = Switch(gPonTurno, "06x14", "22x06", "14x22", "06x14", "22x06", "14x22", "");
+      nfPonDataAnt = If(gPonTurno = "22x06", DateAdd(gPonDataOp, -1, TimeUnit.Days), gPonDataOp);
+      nfPonAntReg = First(Sort(Filter(colPonReg, Ponte = gPonSel && Sala_Forno = nfSalaCod && Turno = nfPonTurnoAnt && Data_Registro >= If(nfPonTurnoAnt = "22x06", DateAdd(DateTime(Year(nfPonDataAnt), Month(nfPonDataAnt), Day(nfPonDataAnt), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(nfPonDataAnt), Month(nfPonDataAnt), Day(nfPonDataAnt), 0, 0, 0)) && Data_Registro < If(nfPonTurnoAnt = "22x06", DateTime(Year(nfPonDataAnt), Month(nfPonDataAnt), Day(nfPonDataAnt), 21, 0, 0), DateAdd(DateTime(Year(nfPonDataAnt), Month(nfPonDataAnt), Day(nfPonDataAnt), 0, 0, 0), 1, TimeUnit.Days))), ID, SortOrder.Descending));
+      // motivo do turno anterior: vale pra quem continua parada. A frase pronta do app antigo não é motivo
+      nfPonContinua = gPonModo = "NOVO" && nfPonLinha.FimAnt = "NOK";
+      nfPonMotivoAnt = With({ma: Trim(nfPonAntReg.Observacao & "")}, If(Lower(ma) in ["ponte marcada como indisponível.", "veículo marcado como indisponível."], "", ma));
+      nfPonParada7d = Sum(Filter(colPonReg, Ponte = gPonSel && Sala_Forno = nfSalaCod && Data_Registro >= DateAdd(varAgora, -7, TimeUnit.Days)) As r7, CountRows(Filter(Table({h: r7.Hora1}, {h: r7.Hora2}, {h: r7.Hora3}, {h: r7.Hora4}, {h: r7.Hora5}, {h: r7.Hora6}, {h: r7.Hora7}, {h: r7.Hora8}, {h: r7.Hora9}, {h: r7.Hora10}, {h: r7.Hora11}, {h: r7.Hora12}, {h: r7.Hora13}, {h: r7.Hora14}, {h: r7.Hora15}, {h: r7.Hora16}), h = "NOK"))) * 0.5;
+      nfPonSlotIni = Switch(gPonTurno, "06x14", 6, "14x22", 14, 22);
+      nfPonHist = Sort(
+          AddColumns(
+              Filter(colPonReg, Ponte = gPonSel && Sala_Forno = nfSalaCod) As hx,
+              DiaOp, DateAdd(Date(Year(hx.Data_Registro), Month(hx.Data_Registro), Day(hx.Data_Registro)), If(hx.Turno = "22x06" && Hour(hx.Data_Registro) >= 21, 1, 0), TimeUnit.Days),
+              DispR, With({r: hx}, With({ap: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), !IsBlank(h))), ok: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), h = "OK"))}, If(ap = 0, 1, ok / ap))),
+              ParadaR, CountRows(Filter(Table({h: hx.Hora1}, {h: hx.Hora2}, {h: hx.Hora3}, {h: hx.Hora4}, {h: hx.Hora5}, {h: hx.Hora6}, {h: hx.Hora7}, {h: hx.Hora8}, {h: hx.Hora9}, {h: hx.Hora10}, {h: hx.Hora11}, {h: hx.Hora12}, {h: hx.Hora13}, {h: hx.Hora14}, {h: hx.Hora15}, {h: hx.Hora16}), h = "NOK")) * 0.5
+          ),
+          ID,
+          SortOrder.Descending
+      );
+      nfPonMotivos = ForAll(Filter(nfCad, T = "MOTIVO_PONTE") As mx, {M: mx.N});
+      nfPonKpis = Filter(
+          Table(
+              {Rot: If(nfPonEdita, "Vai ficar disponível", "Disponível no turno"), Curto: If(nfPonEdita, "Vai ficar", "Disponível"), Val: Text((nfPonDispAtual) * 100, "[$-pt-BR]0,0", "pt-BR") & "%", Cor: If(nfPonDispAtual < 1, nfVermelhoTexto, nfVerde), Mostra: true},
+              {Rot: "Parada no turno", Curto: "Parada", Val: Text(nfPonParadaAtual, "[$-pt-BR]0,0", "pt-BR") & " h", Cor: If(nfPonParadaAtual > 0, nfVermelhoTexto, nfTexto), Mostra: true},
+              {Rot: "No " & If(IsBlank(nfPonTurnoAnt), "turno anterior", Substitute(nfPonTurnoAnt, "x", "×")), Curto: "No " & If(IsBlank(nfPonTurnoAnt), "turno anterior", Substitute(nfPonTurnoAnt, "x", "×")), Val: If(IsBlank(nfPonAntReg), "—", Text((With({r: nfPonAntReg}, With({ap: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), !IsBlank(h))), ok: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), h = "OK"))}, If(ap = 0, 1, ok / ap)))) * 100, "[$-pt-BR]0,0", "pt-BR") & "%"), Cor: nfTexto, Mostra: true},
+              {Rot: "Parada em 7 dias", Curto: "Em 7 dias", Val: Text(nfPonParada7d, "[$-pt-BR]0,0", "pt-BR") & " h", Cor: nfTexto, Mostra: true}
+          ),
+          Mostra
+      );
+      // --- Veículos ---
+      nfVeiTurnoIni = If(gVeiTurno = "22x06", DateAdd(DateTime(Year(gVeiDataOp), Month(gVeiDataOp), Day(gVeiDataOp), 22, 0, 0), -1, TimeUnit.Days), gVeiTurno = "06x14", DateTime(Year(gVeiDataOp), Month(gVeiDataOp), Day(gVeiDataOp), 6, 0, 0), gVeiTurno = "14x22", DateTime(Year(gVeiDataOp), Month(gVeiDataOp), Day(gVeiDataOp), 14, 0, 0), DateTime(Year(gVeiDataOp), Month(gVeiDataOp), Day(gVeiDataOp), 0, 0, 0));
+      nfVeiFuturo = nfVeiTurnoIni > varAgora;
+      nfVeiJanIni = If(gVeiTurno = "22x06", DateAdd(DateTime(Year(gVeiDataOp), Month(gVeiDataOp), Day(gVeiDataOp), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(gVeiDataOp), Month(gVeiDataOp), Day(gVeiDataOp), 0, 0, 0));
+      nfVeiJanFim = If(gVeiTurno = "22x06", DateTime(Year(gVeiDataOp), Month(gVeiDataOp), Day(gVeiDataOp), 21, 0, 0), DateAdd(DateTime(Year(gVeiDataOp), Month(gVeiDataOp), Day(gVeiDataOp), 0, 0, 0), 1, TimeUnit.Days));
+      nfVeiTurnoTexto = Substitute(gVeiTurno, "x", "×") & " · " & Text(gVeiDataOp, "dd/mm");
+      nfVeiLista = AddColumns(
+          AddColumns(
+              Distinct(Sort(colVeiCad, ID, SortOrder.Ascending), N_Veiculo) As b,
+              Reg, First(Sort(Filter(colVeiReg, N_Veiculo = b.Value && Sala_Forno = nfSalaCod && Turno_Registro = gVeiTurno && Data_Registro >= nfVeiJanIni && Data_Registro < nfVeiJanFim), ID, SortOrder.Descending)),
+              AntReg, First(Sort(Filter(colVeiReg, N_Veiculo = b.Value && Sala_Forno = nfSalaCod && Turno_Registro = nfVeiTurnoAnt && Data_Registro >= If(nfVeiTurnoAnt = "22x06", DateAdd(DateTime(Year(nfVeiDataAnt), Month(nfVeiDataAnt), Day(nfVeiDataAnt), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(nfVeiDataAnt), Month(nfVeiDataAnt), Day(nfVeiDataAnt), 0, 0, 0)) && Data_Registro < If(nfVeiTurnoAnt = "22x06", DateTime(Year(nfVeiDataAnt), Month(nfVeiDataAnt), Day(nfVeiDataAnt), 21, 0, 0), DateAdd(DateTime(Year(nfVeiDataAnt), Month(nfVeiDataAnt), Day(nfVeiDataAnt), 0, 0, 0), 1, TimeUnit.Days))), ID, SortOrder.Descending)),
+              Ult, First(Sort(Filter(colVeiReg, N_Veiculo = b.Value), ID, SortOrder.Descending)),
+              Tipo, LookUp(colVeiCad, N_Veiculo = b.Value).Tipo_Veiculo,
+              LocalPadrao, Coalesce(First(Sort(Filter(colVeiReg, N_Veiculo = b.Value), ID, SortOrder.Descending)).Local_Veiculo, LookUp(colVeiCad, N_Veiculo = b.Value).Local_Veiculo)
+          ),
+          Lancado, !IsBlank(Reg),
+          Disp, With({r: Reg}, With({ap: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), !IsBlank(h))), ok: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), h = "OK"))}, If(ap = 0, 1, ok / ap))),
+          // só se lança o q teve parada: sem lançamento no turno = OK
+          TemNOK, !IsBlank(Reg) && With({r: Reg}, !IsEmpty(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), h = "NOK"))),
+          Parada, If(IsBlank(Reg), 0, With({r: Reg}, CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), h = "NOK"))) * 0.5),
+          FimAnt, With({r: AntReg}, Last(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), !IsBlank(h))).h),
+          Agora, With({r: Ult}, Last(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}, {h: r.Hora17}), !IsBlank(h))).h)
+      );
+      // filtro por tipo, na ordem do cadastro (tinha no app antigo)
+      nfVeiVis = Filter(nfVeiLista, IsBlank(gVeiTipo) || Tipo = gVeiTipo);
+      nfVeiTipos = ForAll(Filter(Distinct(nfVeiLista, Tipo), !IsBlank(Value)) As tq, {T: tq.Value, Q: CountRows(Filter(nfVeiLista, Tipo = tq.Value))});
+      nfVeiQtdTotal = CountRows(nfVeiLista);
+      nfVeiQtdLanc = CountRows(Filter(nfVeiLista, Lancado));
+      nfVeiQtdParada = CountRows(Filter(nfVeiLista, TemNOK));
+      nfVeiLinha = LookUp(nfVeiLista, Value = gVeiSel);
+      nfVeiReg = nfVeiLinha.Reg;
+      nfVeiPodeMexer = !IsBlank(nfVeiReg) && (VarUsuario = "1" || nfVeiReg.Usuario = User().FullName);
+      nfVeiEdita = gVeiModo = "NOVO" || gVeiModo = "EDITAR";
+      // horários: no lançamento vem do rascunho; lançado vem do registro (sempre o mais novo da lista)
+      nfVeiSlotsVer = ForAll(Sequence(17) As q, {N: q.Value, S: Coalesce(Switch(q.Value, 1, nfVeiReg.Hora1, 2, nfVeiReg.Hora2, 3, nfVeiReg.Hora3, 4, nfVeiReg.Hora4, 5, nfVeiReg.Hora5, 6, nfVeiReg.Hora6, 7, nfVeiReg.Hora7, 8, nfVeiReg.Hora8, 9, nfVeiReg.Hora9, 10, nfVeiReg.Hora10, 11, nfVeiReg.Hora11, 12, nfVeiReg.Hora12, 13, nfVeiReg.Hora13, 14, nfVeiReg.Hora14, 15, nfVeiReg.Hora15, 16, nfVeiReg.Hora16, 17, nfVeiReg.Hora17), "OK")});
+      nfVeiSlots = If(nfVeiEdita, colVeiSlots, nfVeiSlotsVer);
+      nfVeiDispAtual = With({ap: CountRows(Filter(nfVeiSlots, N <= 16)), ok: CountRows(Filter(nfVeiSlots, N <= 16 && S = "OK"))}, If(ap = 0, 1, ok / ap));
+      nfVeiParadaAtual = CountRows(Filter(nfVeiSlots, N <= 16 && S = "NOK")) * 0.5;
+      nfVeiTemNOK = !IsEmpty(Filter(colVeiSlots, S = "NOK"));
+      nfVeiTurnoAnt = Switch(gVeiTurno, "06x14", "22x06", "14x22", "06x14", "22x06", "14x22", "");
+      nfVeiDataAnt = If(gVeiTurno = "22x06", DateAdd(gVeiDataOp, -1, TimeUnit.Days), gVeiDataOp);
+      nfVeiAntReg = First(Sort(Filter(colVeiReg, N_Veiculo = gVeiSel && Sala_Forno = nfSalaCod && Turno_Registro = nfVeiTurnoAnt && Data_Registro >= If(nfVeiTurnoAnt = "22x06", DateAdd(DateTime(Year(nfVeiDataAnt), Month(nfVeiDataAnt), Day(nfVeiDataAnt), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(nfVeiDataAnt), Month(nfVeiDataAnt), Day(nfVeiDataAnt), 0, 0, 0)) && Data_Registro < If(nfVeiTurnoAnt = "22x06", DateTime(Year(nfVeiDataAnt), Month(nfVeiDataAnt), Day(nfVeiDataAnt), 21, 0, 0), DateAdd(DateTime(Year(nfVeiDataAnt), Month(nfVeiDataAnt), Day(nfVeiDataAnt), 0, 0, 0), 1, TimeUnit.Days))), ID, SortOrder.Descending));
+      // motivo do turno anterior: vale pra quem continua parado. A frase pronta do app antigo não é motivo
+      nfVeiContinua = gVeiModo = "NOVO" && nfVeiLinha.FimAnt = "NOK";
+      nfVeiMotivoAnt = With({ma: Trim(nfVeiAntReg.Observacao & "")}, If(Lower(ma) in ["ponte marcada como indisponível.", "veículo marcado como indisponível."], "", ma));
+      nfVeiParada7d = Sum(Filter(colVeiReg, N_Veiculo = gVeiSel && Sala_Forno = nfSalaCod && Data_Registro >= DateAdd(varAgora, -7, TimeUnit.Days)) As r7, CountRows(Filter(Table({h: r7.Hora1}, {h: r7.Hora2}, {h: r7.Hora3}, {h: r7.Hora4}, {h: r7.Hora5}, {h: r7.Hora6}, {h: r7.Hora7}, {h: r7.Hora8}, {h: r7.Hora9}, {h: r7.Hora10}, {h: r7.Hora11}, {h: r7.Hora12}, {h: r7.Hora13}, {h: r7.Hora14}, {h: r7.Hora15}, {h: r7.Hora16}), h = "NOK"))) * 0.5;
+      nfVeiSlotIni = Switch(gVeiTurno, "06x14", 6, "14x22", 14, 22);
+      nfVeiHist = Sort(
+          AddColumns(
+              Filter(colVeiReg, N_Veiculo = gVeiSel && Sala_Forno = nfSalaCod) As hx,
+              DiaOp, DateAdd(Date(Year(hx.Data_Registro), Month(hx.Data_Registro), Day(hx.Data_Registro)), If(hx.Turno_Registro = "22x06" && Hour(hx.Data_Registro) >= 21, 1, 0), TimeUnit.Days),
+              DispR, With({r: hx}, With({ap: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), !IsBlank(h))), ok: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), h = "OK"))}, If(ap = 0, 1, ok / ap))),
+              ParadaR, CountRows(Filter(Table({h: hx.Hora1}, {h: hx.Hora2}, {h: hx.Hora3}, {h: hx.Hora4}, {h: hx.Hora5}, {h: hx.Hora6}, {h: hx.Hora7}, {h: hx.Hora8}, {h: hx.Hora9}, {h: hx.Hora10}, {h: hx.Hora11}, {h: hx.Hora12}, {h: hx.Hora13}, {h: hx.Hora14}, {h: hx.Hora15}, {h: hx.Hora16}), h = "NOK")) * 0.5
+          ),
+          ID,
+          SortOrder.Descending
+      );
+      nfVeiMotivos = With(
+          {tp: ";" & nfVeiLinha.Tipo & ";"},
+          With(
+              {tem: !IsEmpty(Filter(nfCad, T = "MOTIVO_VEICULO" && !IsBlank(V) && tp in ";" & V & ";"))},
+              ForAll(Filter(nfCad, T = "MOTIVO_VEICULO" && (IsBlank(V) || !tem || tp in ";" & V & ";")) As mx, {M: mx.N})
+          )
+      );
+      nfVeiKpis = Filter(
+          Table(
+              {Rot: If(nfVeiEdita, "Vai ficar disponível", "Disponível no turno"), Curto: If(nfVeiEdita, "Vai ficar", "Disponível"), Val: Text((nfVeiDispAtual) * 100, "[$-pt-BR]0,0", "pt-BR") & "%", Cor: If(nfVeiDispAtual < 1, nfVermelhoTexto, nfVerde), Mostra: true},
+              {Rot: "Disponível na quebra", Curto: "Na quebra", Val: Text((nfVeiDispQuebra) * 100, "[$-pt-BR]0,0", "pt-BR") & "%", Cor: If(nfVeiDispQuebra < 1, nfVermelhoTexto, nfVerde), Mostra: nfVeiTemQuebra},
+              {Rot: "Parada no turno", Curto: "Parada", Val: Text(nfVeiParadaAtual, "[$-pt-BR]0,0", "pt-BR") & " h", Cor: If(nfVeiParadaAtual > 0, nfVermelhoTexto, nfTexto), Mostra: true},
+              {Rot: "No " & If(IsBlank(nfVeiTurnoAnt), "turno anterior", Substitute(nfVeiTurnoAnt, "x", "×")), Curto: "No " & If(IsBlank(nfVeiTurnoAnt), "turno anterior", Substitute(nfVeiTurnoAnt, "x", "×")), Val: If(IsBlank(nfVeiAntReg), "—", Text((With({r: nfVeiAntReg}, With({ap: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), !IsBlank(h))), ok: CountRows(Filter(Table({h: r.Hora1}, {h: r.Hora2}, {h: r.Hora3}, {h: r.Hora4}, {h: r.Hora5}, {h: r.Hora6}, {h: r.Hora7}, {h: r.Hora8}, {h: r.Hora9}, {h: r.Hora10}, {h: r.Hora11}, {h: r.Hora12}, {h: r.Hora13}, {h: r.Hora14}, {h: r.Hora15}, {h: r.Hora16}), h = "OK"))}, If(ap = 0, 1, ok / ap)))) * 100, "[$-pt-BR]0,0", "pt-BR") & "%"), Cor: nfTexto, Mostra: true},
+              {Rot: "Parada em 7 dias", Curto: "Em 7 dias", Val: Text(nfVeiParada7d, "[$-pt-BR]0,0", "pt-BR") & " h", Cor: nfTexto, Mostra: true}
+          ),
+          Mostra
+      );
+      // quebra programada (lstCadastros PARAMETRO QUEBRA_VEICULOS, ex.: 3-6;11-14 = 23h-01h e 03h-05h no 22x06); não vale na S03
+      nfVeiQuebraTxt = LookUp(nfCad, T = "PARAMETRO" && N = "QUEBRA_VEICULOS").V;
+      nfVeiQuebra = IfError(
+          ForAll(Split(If(IsBlank(nfVeiQuebraTxt), "3-6;11-14", nfVeiQuebraTxt), ";") As fq, {A: Value(First(Split(fq.Value, "-")).Value), B: Value(Last(Split(fq.Value, "-")).Value)}),
+          Table({A: 3, B: 6}, {A: 11, B: 14})
+      );
+      nfVeiTemQuebra = nfSalaCod <> "S03" && !IsBlank(nfVeiQuebraTxt);
+      nfVeiDispQuebra = With(
+          {t: Filter(nfVeiSlots As sl, !IsEmpty(Filter(nfVeiQuebra As qb, sl.N >= qb.A && sl.N <= qb.B)))},
+          With({ap: CountRows(t), ok: CountRows(Filter(t, S = "OK"))}, If(ap = 0, 1, ok / ap))
+      );
+      nfVeiLocais = ForAll(Filter(nfCad, T = "LOCAL_VEICULO" && V <> "CADASTRO") As lx, {L: lx.N});
+      // --- Equipamentos ---
+      nfEqTurnoIni = If(gEqTurno = "22x06", DateAdd(DateTime(Year(gEqDataOp), Month(gEqDataOp), Day(gEqDataOp), 22, 0, 0), -1, TimeUnit.Days), gEqTurno = "06x14", DateTime(Year(gEqDataOp), Month(gEqDataOp), Day(gEqDataOp), 6, 0, 0), gEqTurno = "14x22", DateTime(Year(gEqDataOp), Month(gEqDataOp), Day(gEqDataOp), 14, 0, 0), DateTime(Year(gEqDataOp), Month(gEqDataOp), Day(gEqDataOp), 0, 0, 0));
+      nfEqFuturo = nfEqTurnoIni > varAgora;
+      nfEqJanIni = If(gEqTurno = "22x06", DateAdd(DateTime(Year(gEqDataOp), Month(gEqDataOp), Day(gEqDataOp), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(gEqDataOp), Month(gEqDataOp), Day(gEqDataOp), 0, 0, 0));
+      nfEqJanFim = If(gEqTurno = "22x06", DateTime(Year(gEqDataOp), Month(gEqDataOp), Day(gEqDataOp), 21, 0, 0), DateAdd(DateTime(Year(gEqDataOp), Month(gEqDataOp), Day(gEqDataOp), 0, 0, 0), 1, TimeUnit.Days));
+      nfEqTurnoTexto = Substitute(gEqTurno, "x", "×") & " · " & Text(gEqDataOp, "dd/mm");
+      // chave do app antigo: portas e carrinho por local, o resto por número
+      // Ord = ordem dos turnos: o último status é o do turno mais novo até o escolhido, não o último digitado
+      nfEqSt = AddColumns(colEqSt, K, If(Tipo_Equipamento in ["PORTAS DE ACESSO", "CARRINHO DE DESLIGAMENTO"], Tipo_Equipamento & "|" & Local_Equipamento, Tipo_Equipamento & "|" & N_Equipamento), Ord, (Value(Text(DateAdd(Data_Registro, If(Turno_Registro = "22x06" && Hour(Data_Registro) >= 21, 1, 0), TimeUnit.Days), "yyyymmdd")) * 10 + Switch(Turno_Registro, "22x06", 1, "14x22", 3, 2)));
+      nfEqOrd = (Value(Text(gEqDataOp, "yyyymmdd")) * 10 + Switch(gEqTurno, "22x06", 1, "14x22", 3, 2));
+      nfEqCad = AddColumns(GroupBy(AddColumns(colEqCad, K, If(Tipo_Equipamento in ["PORTAS DE ACESSO", "CARRINHO DE DESLIGAMENTO"], Tipo_Equipamento & "|" & Local_Equipamento, Tipo_Equipamento & "|" & N_Equipamento)), K, Regs), Cad, First(Sort(Regs, ID, SortOrder.Descending)), Pri, Min(Regs, ID));
+      nfEqLista = AddColumns(
+          AddColumns(
+              AddColumns(
+                  nfEqCad As c,
+                  Tipo, c.Cad.Tipo_Equipamento,
+                  // ordem do app antigo: por tipo (balança, rádios, silo, porta, carrinho) e, no tipo, a do cadastro
+                  TipoO, Coalesce(LookUp(nfCadG, T = "TIPO_EQUIPAMENTO" && K = Lower(c.Cad.Tipo_Equipamento)).W.O, 99),
+                  Nome, Switch(c.Cad.Tipo_Equipamento, "BALANÇAS", "Balança", "RÁDIOS MODELO B", "Rádio MODELO B", "RÁDIOS MODELO A", "Rádio MODELO A", "SILOS", "Silo", "PORTAS DE ACESSO", "Porta de acesso", "CARRINHO DE DESLIGAMENTO", "Carrinho de desligamento", c.Cad.Tipo_Equipamento) & If(IsBlank(c.Cad.N_Equipamento), "", " · " & c.Cad.N_Equipamento),
+                  NomeCurto, Switch(c.Cad.Tipo_Equipamento, "BALANÇAS", "Balança", "RÁDIOS MODELO B", "Rádio B", "RÁDIOS MODELO A", "Rádio A", "SILOS", "Silo", "PORTAS DE ACESSO", "Porta", "CARRINHO DE DESLIGAMENTO", "Carrinho", c.Cad.Tipo_Equipamento) & If(IsBlank(c.Cad.N_Equipamento), "", " " & c.Cad.N_Equipamento),
+                  // balança: o local é a própria letra, não repete
+                  Sub, If(IsBlank(c.Cad.Local_Equipamento) || c.Cad.Local_Equipamento = c.Cad.N_Equipamento, "", c.Cad.Local_Equipamento) & If(IsBlank(c.Cad.Local_Veiculo), "", " · veículo " & c.Cad.Local_Veiculo),
+                  Ult, First(SortByColumns(Filter(nfEqSt, K = c.K && Ord <= nfEqOrd), "Ord", SortOrder.Descending, "ID", SortOrder.Descending)),
+                  Cur, First(Sort(Filter(nfEqSt, K = c.K && Turno_Registro = gEqTurno && Data_Registro >= nfEqJanIni && Data_Registro < nfEqJanFim), ID, SortOrder.Descending)),
+                  Dr, LookUp(colEqDraft, K = c.K)
+              ),
+              // tava NOK no último lançamento e ninguém lançou nada nesse turno: pergunta se continua
+              Conf, IsBlank(Cur) && Ult.Status_Equipamento = "NOK"
+          ),
+          // S = como fica no turno: o q a pessoa marcou, o q já foi lançado, ou OK (sem lançamento conta como OK)
+          S, Coalesce(Dr.S, Cur.Status_Equipamento, If(Conf, "CONF", "OK")),
+          M, If(Dr.S = "OK", "", Coalesce(Dr.M, Cur.Observacao, If(Conf, Ult.Observacao, ""))),
+          Mexeu, !IsBlank(Dr.K),
+          // o q já tá NOK e o q falta confirmar ficam em cima. Vale o q tá salvo: marcar não tira o item do lugar
+          Ordem, If(Cur.Status_Equipamento = "NOK", 1, Conf, 2, 3),
+          Muda, !IsBlank(Dr.S) && (IsBlank(Cur) || Dr.S <> Cur.Status_Equipamento || Coalesce(Dr.M, "") <> Coalesce(Cur.Observacao, "")),
+          StTxt, If(
+              !IsBlank(Cur), Cur.Status_Equipamento & " · lançado " & Text(Cur.Data_Registro, "hh:mm") & " · " & With({pn: Split(Trim(Cur.Usuario), " ")}, If(CountRows(pn) > 1, First(pn).Value & " " & Last(pn).Value, Trim(Cur.Usuario))),
+              Conf, "NOK no " & Substitute(Ult.Turno_Registro, "x", "×") & " de " & Text(DateAdd(Ult.Data_Registro, If(Ult.Turno_Registro = "22x06" && Hour(Ult.Data_Registro) >= 21, 1, 0), TimeUnit.Days), "dd/mm") & " · continua?",
+              "OK · sem NOK lançado"
+          ),
+          StCor, If(!IsBlank(Cur) && Cur.Status_Equipamento = "NOK", nfVermelhoTexto, Conf, nfAmbarTexto, nfVerde)
+      );
+      nfEqQtd = CountRows(nfEqLista);
+      // só o q já tá gravado (o número do menu não conta rascunho)
+      nfEqSalvoNOK = CountRows(Filter(nfEqLista, Cur.Status_Equipamento = "NOK"));
+      nfEqSalvoConf = CountRows(Filter(nfEqLista, Conf));
+      nfEqQtdNOK = CountRows(Filter(nfEqLista, S = "NOK"));
+      nfEqQtdConf = CountRows(Filter(nfEqLista, S = "CONF"));
+      nfEqQtdOK = CountRows(Filter(nfEqLista, S = "OK"));
+      // filtro por tipo (tinha no app antigo): os números dos filtros acompanham
+      nfEqDoTipo = Filter(nfEqLista, IsBlank(gEqTipo) || Tipo = gEqTipo);
+      nfEqTipos = SortByColumns(ForAll(Distinct(nfEqLista, Tipo) As tq, {T: tq.Value, O: LookUp(nfEqLista, Tipo = tq.Value).TipoO, Q: CountRows(Filter(nfEqLista, Tipo = tq.Value))}), "O", SortOrder.Ascending);
+      nfEqVisiveis = SortByColumns(
+          Filter(
+              nfEqDoTipo,
+              (gEqFiltro = "TODOS" || gEqFiltro = S) &&
+              (IsBlank(gEqBusca) || gEqBusca in Nome || gEqBusca in Sub)
+          ),
+          "Ordem", SortOrder.Ascending, "TipoO", SortOrder.Ascending, "Pri", SortOrder.Ascending
+      );
+      nfEqMudou = Filter(nfEqLista, Muda);
+      nfEqDet = LookUp(nfEqLista, K = gEqDetK);
+      nfEqDetHist = Sort(Filter(nfEqSt, K = gEqDetK), ID, SortOrder.Descending);
+      nfEqMotivos = With(
+          {tp: ";" & LookUp(nfEqLista, K = gEqMotivoK).Tipo & ";"},
+          With(
+              {tem: !IsEmpty(Filter(nfCad, T = "MOTIVO_EQUIPAMENTO" && !IsBlank(V) && tp in ";" & V & ";"))},
+              ForAll(Filter(nfCad, T = "MOTIVO_EQUIPAMENTO" && (IsBlank(V) || !tem || tp in ";" & V & ";")) As mx, {M: mx.N})
+          )
+      );
+      // --- Atividades ---
+      nfAtTurnoIni = If(gAtTurno = "22x06", DateAdd(DateTime(Year(gAtDataOp), Month(gAtDataOp), Day(gAtDataOp), 22, 0, 0), -1, TimeUnit.Days), gAtTurno = "06x14", DateTime(Year(gAtDataOp), Month(gAtDataOp), Day(gAtDataOp), 6, 0, 0), gAtTurno = "14x22", DateTime(Year(gAtDataOp), Month(gAtDataOp), Day(gAtDataOp), 14, 0, 0), DateTime(Year(gAtDataOp), Month(gAtDataOp), Day(gAtDataOp), 0, 0, 0));
+      nfAtFuturo = nfAtTurnoIni > varAgora;
+      nfAtJanIni = If(gAtTurno = "22x06", DateAdd(DateTime(Year(gAtDataOp), Month(gAtDataOp), Day(gAtDataOp), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(gAtDataOp), Month(gAtDataOp), Day(gAtDataOp), 0, 0, 0));
+      nfAtJanFim = If(gAtTurno = "22x06", DateTime(Year(gAtDataOp), Month(gAtDataOp), Day(gAtDataOp), 21, 0, 0), DateAdd(DateTime(Year(gAtDataOp), Month(gAtDataOp), Day(gAtDataOp), 0, 0, 0), 1, TimeUnit.Days));
+      nfAtTurnoTexto = Substitute(gAtTurno, "x", "×") & " · " & Text(gAtDataOp, "dd/mm");
+      // tudo o q foi lançado na sala no turno escolhido (sem as partes internas dos grupos e sem silos)
+      nfAtTurnoReg = Filter(colAtReg, Turno_Registro = gAtTurno && Data_Registro >= nfAtJanIni && Data_Registro < nfAtJanFim && !StartsWith(Tipo_Registro, "TT3_") && Tipo_Registro <> "Alimentacao_Silos");
+      nfAtRegs = AddColumns(
+          SortByColumns(nfAtTurnoReg, "ID", SortOrder.Descending) As r,
+          TipoNome, Switch(r.Tipo_Registro, "Seguranca", "Segurança", "Atividades", "Atividade", "Anomalias de Anodo", "Anomalia de anodo", "Seg_Pontas", "Segregação de pontas", "Topos_Assoprados", "Topos assoprados", "Consumo_Especifico", "Consumo específico", "Deslig_Linha", "Desligamento de linha", "Pontes_Rolantes", "Pontes rolantes", "EA_Consumo", "EA ≥ 10 min", "Medicao_Excecao", "Medição · exceção", "Fornos_QP", "Fornos em QP", "Pendencia", "Pendência", r.Tipo_Registro),
+          Texto, Switch(r.Tipo_Registro, "Seguranca", Coalesce(r.Status, "Segurança") & If(IsBlank(r.Observacao), "", " · " & r.Observacao), "Atividades", r.Ocorrencia & If(IsBlank(r.Status), "", " · " & r.Status) & If(IsBlank(r.Observacao), "", " · " & r.Observacao), "Anomalias de Anodo", r.Ocorrencia & ": " & Substitute(Coalesce(r.Quantidade, ""), ".", ","), "Seg_Pontas", r.Status & ": " & Substitute(Coalesce(r.Quantidade, ""), ".", ","), "Topos_Assoprados", Substitute(Coalesce(r.Quantidade, ""), ".", ",") & If(Substitute(Coalesce(r.Quantidade, ""), ".", ",") = "1", " topo", " topos") & If(IsBlank(r.Observacao), "", " · " & r.Observacao), "Consumo_Especifico", r.Ocorrencia & ": " & Substitute(Coalesce(r.Quantidade, ""), ".", ",") & If(IsBlank(r.Observacao), "", " · " & r.Observacao), "Deslig_Linha", Substitute(Coalesce(r.Quantidade, ""), ".", ",") & " min" & If(IsBlank(r.Observacao), "", " · " & r.Observacao), "Pontes_Rolantes", r.Ocorrencia & ": " & Substitute(Coalesce(r.Quantidade, ""), ".", ",") & If(IsBlank(r.Observacao), "", " · " & r.Observacao), "EA_Consumo", "Forno " & r.Forno & " · " & r.Hora_EA & " · " & Substitute(Text(Round(r.Potencia_kW, 3)), ".", ",") & " kW · " & Substitute(Text(Round(r.Tempo_EA_Min, 3)), ".", ",") & " min" & If(IsBlank(r.Observacao), "", " · " & r.Observacao), "Medicao_Excecao", "Forno " & r.Forno & " · banho " & Substitute(Text(Round(r.Banho, 3)), ".", ",") & " · " & Substitute(Text(Round(r.Temperatura_C, 3)), ".", ",") & " °C" & If(IsBlank(r.Observacao), "", " · " & r.Observacao), "Fornos_QP", "Forno " & r.Forno & " · nota " & r.Nota_QP & " · QP " & Text(r.Data_QP, "dd/mm") & If(IsBlank(r.Observacao), "", " · " & r.Observacao), "Pendencia", r.Ocorrencia & " (" & If(r.Status = "OK", "resolvida", "aberta") & ")", Coalesce(r.Ocorrencia, r.Status, "")),
+          Cor, If(r.Status = "NOK", nfVermelho, r.Tipo_Registro in ["EA_Consumo", "Medicao_Excecao", "Fornos_QP"] && Left(r.Status, 1) <> "G", nfAmbar, r.Tipo_Registro = "Pendencia" && r.Status <> "OK", nfAmbar, r.Tipo_Registro in ["Anomalias de Anodo", "Seg_Pontas"], nfAmbar, nfVerde),
+          Prod, r.Tipo_Registro in ["EA_Consumo", "Medicao_Excecao", "Fornos_QP"],
+          Pode, If(r.Tipo_Registro in ["EA_Consumo", "Medicao_Excecao", "Fornos_QP"] || r.Tipo_Registro = "Pendencia", r.Usuario = User().FullName, r.Usuario = User().FullName || nfAdmin)
+      );
+      nfAtTiposTodos = Table(
+          {Id: "ATIVIDADE", Nome: "Atividade", Desc: "O que foi feito", Icone: nfDes.ATIVIDADE, Tipo: "Atividades", Mostra: true},
+          {Id: "ANOMALIA", Nome: "Anomalias de anodo", Desc: "Por tipo de anomalia", Icone: nfDes.ANOMALIA, Tipo: "Anomalias de Anodo", Mostra: true},
+          {Id: "CONSUMO", Nome: "Consumo específico", Desc: "Banho e barrilha", Icone: nfDes.CONSUMO, Tipo: "Consumo_Especifico", Mostra: true},
+          {Id: "DESLIG", Nome: "Desligamento de linha", Desc: "Minutos desligada", Icone: nfDes.DESLIG, Tipo: "Deslig_Linha", Mostra: true},
+          {Id: "PR", Nome: "Pontes rolantes", Desc: "Levant. e manobras", Icone: nfDes.PONTES, Tipo: "Pontes_Rolantes", Mostra: true},
+          {Id: "SEGURANCA", Nome: "Segurança", Desc: "Como ficou no turno", Icone: nfDes.SEGURANCA, Tipo: "Seguranca", Mostra: true},
+          {Id: "TOPOS", Nome: "Topos assoprados", Desc: "Quantidade no turno", Icone: nfDes.TOPOS, Tipo: "Topos_Assoprados", Mostra: true},
+          {Id: "QP", Nome: "Fornos em QP", Desc: "Quebra programada", Icone: nfDes.QP, Tipo: "Fornos_QP", Mostra: nfSalaCod = "S03"},
+          {Id: "QPACOMP", Nome: "Acompanhar QPs", Desc: "Marcar QP como feita", Icone: nfDes.QPACOMP, Tipo: "", Mostra: nfSalaCod = "S03"},
+          {Id: "EA", Nome: "EA ≥ 10 min e 500 kW", Desc: "EA por forno", Icone: nfDes.EA, Tipo: "EA_Consumo", Mostra: true},
+          {Id: "MED", Nome: "Medições · exceções", Desc: "Banho e temperatura", Icone: nfDes.MED, Tipo: "Medicao_Excecao", Mostra: true},
+          {Id: "PONTAS", Nome: "Segregação de pontas", Desc: "Pontas por defeito", Icone: nfDes.PONTAS, Tipo: "Seg_Pontas", Mostra: true},
+          {Id: "PEND", Nome: "Pendências", Desc: "Abrir e resolver", Icone: nfDes.PEND, Tipo: "Pendencia", Mostra: true}
+      );
+      // segurança e pendência aparecem sempre; o resto a sala liga e desliga em Cadastros
+      nfAtTipos = AddColumns(
+          Filter(nfAtTiposTodos, Mostra && (Id in ["SEGURANCA", "PEND"] || Id in Filter(nfCad, T = "LANCAMENTO").N)) As tp,
+          Qtd, Switch(
+              tp.Id,
+              "PEND", CountRows(colAtPend),
+              "QPACOMP", CountRows(Filter(nfAtQP, St <> "FEITO")),
+              CountRows(Filter(nfAtTurnoReg, Tipo_Registro = tp.Tipo && (!(tp.Id in ["EA", "MED", "QP"]) || Left(Status, 1) = "G")))
+          )
+      );
+      nfAtTipo = LookUp(nfAtTipos, Id = gAtTipo);
+      nfAtRegsTipo = Filter(nfAtRegs, Tipo_Registro = nfAtTipo.Tipo);
+      nfAtProd = gAtTipo in ["EA", "MED", "QP"];
+      nfAtOpcs = ForAll(Filter(nfCad, T = Switch(gAtTipo, "CONSUMO", "ITEM_CONSUMO", "PR", "ITEM_PR", "")) As ox, {L: ox.N});
+      // pendências: abertas (qualquer data) e resolvidas nos últimos 30 dias
+      nfAtPendLista = If(
+          gAtPendAba = "ABERTAS",
+          Sort(colAtPend, Data_Registro, SortOrder.Ascending),
+          Sort(colAtPendOk, Data_Alteracao, SortOrder.Descending)
+      );
+      // QPs da S03 (cabeçalho + eventos de acompanhamento)
+      nfAtQP = AddColumns(
+          AddColumns(
+              Filter(colAtQPCab, StartsWith(Status, "G")) As cab,
+              Rev, Right(cab.Status, 6),
+              Feita, First(Sort(Filter(colAtQPEv, Ocorrencia = cab.Ocorrencia && Forno = cab.Forno && Tipo_Registro = "TT3_QS_" & Right(cab.Status, 6) && Status = "OK"), ID, SortOrder.Descending)),
+              Pend, First(Sort(Filter(colAtQPEv, Ocorrencia = cab.Ocorrencia && Forno = cab.Forno && Status = "PENDENTE" && (Tipo_Registro = "TT3_QS_" & Right(cab.Status, 6) || Tipo_Registro = "TT3_QI_" & Right(cab.Status, 6))), ID, SortOrder.Descending)),
+              NotaTxt, Coalesce(cab.Nota_QP, LookUp(colAtQPEv, Ocorrencia = cab.Ocorrencia && Tipo_Registro = "TT3_QN_" & Right(cab.Status, 6)).Observacao),
+              DataTxt, If(IsBlank(cab.Data_QP), LookUp(colAtQPEv, Ocorrencia = cab.Ocorrencia && Tipo_Registro = "TT3_QD_" & Right(cab.Status, 6)).Observacao, Text(cab.Data_QP, "dd/mm/yyyy")),
+              RespTxt, Coalesce(cab.Responsavel_QP, LookUp(colAtQPEv, Ocorrencia = cab.Ocorrencia && Tipo_Registro = "TT3_QR_" & Right(cab.Status, 6)).Observacao)
+          ),
+          St, If(
+              !IsBlank(Feita.ID), "FEITO",
+              IsBlank(Pend.ID), If(!IsBlank(NotaTxt) && !IsBlank(DataTxt) && !IsBlank(RespTxt), "PENDENTE", "CONFIRMAR"),
+              StartsWith(Pend.Tipo_Registro, "TT3_QI_"), "PENDENTE",
+              "NAO_FEITO"
+          )
+      );
+      nfAtQPLista = SortByColumns(
+          Filter(
+              nfAtQP,
+              If(gAtQPAba = "ABERTAS", St <> "FEITO", St = "FEITO") && (IsBlank(gAtQPBusca) || StartsWith(Forno, gAtQPBusca))
+          ),
+          "Data_Registro", If(gAtQPAba = "ABERTAS", SortOrder.Ascending, SortOrder.Descending),
+          "ID", If(gAtQPAba = "ABERTAS", SortOrder.Ascending, SortOrder.Descending)
+      );
+      nfAtQPAlvo = LookUp(nfAtQP, ID = gAtQPID);
+      // turno em q a QP vai ser marcada como feita (agora ou o anterior), com o dia operacional de cada um
+      nfAtQPTurnoConf = If(gAtQPConf = "ANT", nfTurnoAnt, nfTurnoAgora);
+      nfAtQPDiaConf = If(gAtQPConf = "ANT", nfDataAnt, nfDataOp);
+      // --- Silos (GS) ---
+      nfSiTurnoIni = If(gSiTurno = "22x06", DateAdd(DateTime(Year(gSiDataOp), Month(gSiDataOp), Day(gSiDataOp), 22, 0, 0), -1, TimeUnit.Days), gSiTurno = "06x14", DateTime(Year(gSiDataOp), Month(gSiDataOp), Day(gSiDataOp), 6, 0, 0), gSiTurno = "14x22", DateTime(Year(gSiDataOp), Month(gSiDataOp), Day(gSiDataOp), 14, 0, 0), DateTime(Year(gSiDataOp), Month(gSiDataOp), Day(gSiDataOp), 0, 0, 0));
+      nfSiFuturo = nfSiTurnoIni > varAgora;
+      nfSiJanIni = If(gSiTurno = "22x06", DateAdd(DateTime(Year(gSiDataOp), Month(gSiDataOp), Day(gSiDataOp), 21, 0, 0), -1, TimeUnit.Days), DateTime(Year(gSiDataOp), Month(gSiDataOp), Day(gSiDataOp), 0, 0, 0));
+      nfSiJanFim = If(gSiTurno = "22x06", DateTime(Year(gSiDataOp), Month(gSiDataOp), Day(gSiDataOp), 21, 0, 0), DateAdd(DateTime(Year(gSiDataOp), Month(gSiDataOp), Day(gSiDataOp), 0, 0, 0), 1, TimeUnit.Days));
+      nfSiTurnoTexto = Substitute(gSiTurno, "x", "×") & " · " & Text(gSiDataOp, "dd/mm");
+      // faixas de cada turno: as mesmas da tela GS antiga (22x06 = 12, 06x14 = 18 EXT, 14x22 = 18 INT)
+      nfSiFaixasTurno = Switch(
+          gSiTurno,
+          "22x06", Table({Item: "322 AO 324 EXT"}, {Item: "322 AO 324 INT"}, {Item: "325 AO 327 EXT"}, {Item: "325 AO 327 INT"}, {Item: "327 AO 330 EXT"}, {Item: "327 AO 330 INT"}, {Item: "422 AO 424 EXT"}, {Item: "422 AO 424 INT"}, {Item: "425 AO 427 EXT"}, {Item: "425 AO 427 INT"}, {Item: "427 AO 430 EXT"}, {Item: "427 AO 430 INT"}),
+          "06x14", Table({Item: "301 AO 302 EXT"}, {Item: "303 AO 305 EXT"}, {Item: "305 AO 307 EXT"}, {Item: "308 AO 310 EXT"}, {Item: "310 AO 312 EXT"}, {Item: "313 AO 315 EXT"}, {Item: "401 AO 402 EXT"}, {Item: "403 AO 405 EXT"}, {Item: "405 AO 407 EXT"}, {Item: "408 AO 410 EXT"}, {Item: "410 AO 412 EXT"}, {Item: "413 AO 415 EXT"}, {Item: "315 AO 317 EXT"}, {Item: "317 AO 319 EXT"}, {Item: "320 AO 322 EXT"}, {Item: "415 AO 417 EXT"}, {Item: "417 AO 419 EXT"}, {Item: "420 AO 422 EXT"}),
+          "14x22", Table({Item: "301 AO 302 INT"}, {Item: "303 AO 305 INT"}, {Item: "305 AO 307 INT"}, {Item: "308 AO 310 INT"}, {Item: "310 AO 312 INT"}, {Item: "313 AO 315 INT"}, {Item: "401 AO 402 INT"}, {Item: "403 AO 405 INT"}, {Item: "405 AO 407 INT"}, {Item: "408 AO 410 INT"}, {Item: "410 AO 412 INT"}, {Item: "413 AO 415 INT"}, {Item: "315 AO 317 INT"}, {Item: "317 AO 319 INT"}, {Item: "320 AO 322 INT"}, {Item: "415 AO 417 INT"}, {Item: "417 AO 419 INT"}, {Item: "420 AO 422 INT"}),
+          FirstN(Table({Item: "-"}), 0)
+      );
+      nfSiQtdEsperada = If(gSiTurno = "22x06", 12, gSiTurno in ["06x14", "14x22"], 18, 0);
+      nfSiReg = First(Sort(Filter(colSiReg, Turno_Registro = gSiTurno && Data_Registro >= nfSiJanIni && Data_Registro < nfSiJanFim), ID, SortOrder.Descending));
+      nfSiLancado = !IsBlank(nfSiReg.ID);
+      // faixas do lançamento já salvo (lidas do JSON)
+      nfSiSalvas = If(
+          !nfSiLancado,
+          FirstN(Table({F: "-", S: "-"}), 0),
+          IfError(
+              ForAll(Table(ParseJSON(nfSiReg.Alimentacao_Silos_JSON)) As it, {F: Text(it.Value.faixa), S: Text(it.Value.status)}),
+              FirstN(Table({F: "-", S: "-"}), 0)
+          )
+      );
+      nfSiQtdNok = CountIf(colSiFaixas, Situacao = "NÃO OK");
+      nfSiPode = nfSiLancado && (nfSiReg.Usuario = User().FullName || nfAdmin);
+      // --- Pessoal (efetivo) ---
+      nfPeTurnoIni = If(gPeTurno = "22x06", DateAdd(DateTime(Year(gPeDataOp), Month(gPeDataOp), Day(gPeDataOp), 22, 0, 0), -1, TimeUnit.Days), gPeTurno = "06x14", DateTime(Year(gPeDataOp), Month(gPeDataOp), Day(gPeDataOp), 6, 0, 0), gPeTurno = "14x22", DateTime(Year(gPeDataOp), Month(gPeDataOp), Day(gPeDataOp), 14, 0, 0), DateTime(Year(gPeDataOp), Month(gPeDataOp), Day(gPeDataOp), 0, 0, 0));
+      nfPeFuturo = nfPeTurnoIni > varAgora;
+      nfPeTurnoTexto = Substitute(gPeTurno, "x", "×") & " · " & Text(gPeDataOp, "dd/mm");
+      nfPeCamposSala = Filter(Ungroup(
+          Table(
+              {L: Table({Campo: "Folgas", Rot: "Folgas", Grupo: "AUS", Ver: true}, {Campo: "Ferias", Rot: "Férias", Grupo: "AUS", Ver: true}, {Campo: "Afastados", Rot: "Afastados", Grupo: "AUS", Ver: true})},
+              {L: ForAll(SortByColumns(AddColumns(Filter(nfCadG, T = "FUNCAO" && Padrao) As fx, Of, fx.W.O), "Of", SortOrder.Ascending) As fy, {Campo: fy.W.N, Rot: fy.Rot, Grupo: "FUN", Ver: fy.W.At})}
+          ),
+          L
+      ), !IsBlank(Campo));
+      nfPeReg = First(Sort(Filter(colPeReg, Turno_Registro = gPeTurno && (Data_Registro = Text(gPeDataOp, "dd/mm/yyyy", "pt-BR") || (gPeTurno = "22x06" && Data_Registro = Text(DateAdd(gPeDataOp, -1, TimeUnit.Days), "dd/mm/yyyy", "pt-BR") && Criado >= DateAdd(DateTime(Year(gPeDataOp), Month(gPeDataOp), Day(gPeDataOp), 21, 0, 0), -1, TimeUnit.Days)))), ID, SortOrder.Descending));
+      nfPeLancado = !IsBlank(nfPeReg.ID);
+      nfPePode = nfAdmin;
+      // campo em branco não soma: sem o Coalesce o total ficava vazio em vez de 0
+      nfPeTotalFun = Coalesce(Sum(Filter(colPeCampos, Grupo = "FUN"), IfError(Value(Trim(Q)), 0)), 0);
+      nfPePessoas = SortByColumns(
+          Filter(colPePessoas, IsBlank(gPeBusca) || gPeBusca in Nome_Usuario || StartsWith(Matricula_Usuario, gPeBusca)),
+          "Nome_Usuario", SortOrder.Ascending
+      );
+      // --- Usuários ---
+      nfUsLista = SortByColumns(
+          Filter(
+              colUsLista,
+              // turno e equipe também filtravam no app antigo
+              (IsBlank(gUsSalaF) || Sala_Forno = gUsSalaF) && (IsBlank(gUsTurnoF) || Turno_Usuario = gUsTurnoF) && (IsBlank(gUsEquipeF) || Equipe = gUsEquipeF) && (IsBlank(gUsBusca) || gUsBusca in Nome_Usuario || StartsWith(Matricula_Usuario, gUsBusca))
+          ),
+          "Nome_Usuario", SortOrder.Ascending
+      );
+      nfUsSalas = Table({V: "S02/S04", T: "S02/S04"}, {V: "S03", T: "S03"}, {V: "S05", T: "S05"}, {V: "S06", T: "S06"}, {V: "S07", T: "S07"});
+      nfUsTurnos = Table({V: "06x14", T: "06×14"}, {V: "14x22", T: "14×22"}, {V: "22x06", T: "22×06"}, {V: "ADM", T: "ADM"});
+      nfUsEquipes = Table({V: "ADM", T: "ADM"}, {V: "A", T: "A"}, {V: "B", T: "B"}, {V: "C", T: "C"}, {V: "D", T: "D"});
+      // o meu cadastro já veio no login: serve enquanto a lista de pessoas não chega
+      nfUsSel = With({r: LookUp(colUsLista, ID = gUsSelID)}, If(IsBlank(r.ID) && gUsSelID = VarLinhaUsuario.ID, VarLinhaUsuario, r));
+      nfUsEhEu = !IsBlank(VarLinhaUsuario.ID) && gUsSelID = VarLinhaUsuario.ID;
+      // cadastro de outra pessoa: nome e cargo vêm da base de funcionários
+      nfUsBaseNovo = LookUp(colUsBaseNovo, Mat = gUsMatBusca);
+      // --- Tela Cadastros ---
+      nfCdCats = Table(
+          {Id: "PONTE", Mod: "PONTES", Nome: "Pontes", Curto: "Pontes", Modo: "PONTE", Ajuda: "Desligue a ponte que a sala não usa mais. Ela sai dos lançamentos e o histórico fica.", Novo: "+ Nova ponte", Tit: "Nova ponte", Ex: "Ex.: PR 34"},
+          {Id: "MOTIVO_PONTE", Mod: "PONTES", Nome: "Motivos", Curto: "Motivos", Modo: "LISTA", Ajuda: "Botões de motivo que aparecem quando uma ponte para.", Novo: "+ Novo motivo", Tit: "Novo motivo de ponte", Ex: "Ex.: Cabo de aço"},
+          {Id: "VEICULO", Mod: "VEICULOS", Nome: "Veículos", Curto: "Veículos", Modo: "VEICULO", Ajuda: "Toque no veículo pra corrigir ou tirar da sala.", Novo: "+ Novo veículo", Tit: "Novo veículo", Ex: ""},
+          {Id: "LOCAL_VEICULO", Mod: "VEICULOS", Nome: "Locais", Curto: "Locais", Modo: "LISTA", Ajuda: "Lugares onde o veículo pode estar.", Novo: "+ Novo local", Tit: "Novo local de veículo", Ex: "Ex.: RAMPA 4"},
+          {Id: "TIPO_VEICULO", Mod: "VEICULOS", Nome: "Tipos", Curto: "Tipos", Modo: "LISTA", Ajuda: "Tipos que aparecem na hora de cadastrar um veículo.", Novo: "+ Novo tipo", Tit: "Novo tipo de veículo", Ex: "Ex.: Caminhão"},
+          {Id: "MOTIVO_VEICULO", Mod: "VEICULOS", Nome: "Motivos", Curto: "Motivos", Modo: "LISTA", Ajuda: "Botões de motivo que aparecem quando um veículo para. Cada tipo mostra os dele.", Novo: "+ Novo motivo", Tit: "Novo motivo de veículo", Ex: "Ex.: Freio"},
+          {Id: "PARAMETRO", Mod: "VEICULOS", Nome: "Quebra", Curto: "Quebra", Modo: "QUEBRA", Ajuda: "Meias horas em que tem quebra. O app mostra a disponibilidade dos veículos nesse período.", Novo: "", Tit: "", Ex: ""},
+          {Id: "EQUIPAMENTO", Mod: "EQUIPAMENTOS", Nome: "Equipamentos", Curto: "Equip.", Modo: "EQUIP", Ajuda: "Toque no equipamento pra corrigir ou tirar da sala.", Novo: "+ Novo equipamento", Tit: "Novo equipamento", Ex: ""},
+          {Id: "TIPO_EQUIPAMENTO", Mod: "EQUIPAMENTOS", Nome: "Tipos", Curto: "Tipos", Modo: "LISTA", Ajuda: "Tipos que aparecem na hora de cadastrar um equipamento.", Novo: "+ Novo tipo", Tit: "Novo tipo de equipamento", Ex: "Ex.: RÁDIO VEICULAR"},
+          {Id: "LOCAL_EQUIPAMENTO", Mod: "EQUIPAMENTOS", Nome: "Locais", Curto: "Locais", Modo: "LISTA", Ajuda: "Lugares de cada tipo de equipamento.", Novo: "+ Novo local", Tit: "Novo local de equipamento", Ex: "Ex.: RAMPA 4"},
+          {Id: "MOTIVO_EQUIPAMENTO", Mod: "EQUIPAMENTOS", Nome: "Motivos", Curto: "Motivos", Modo: "LISTA", Ajuda: "Botões de motivo que aparecem quando um equipamento fica NOK. Cada tipo mostra os dele.", Novo: "+ Novo motivo", Tit: "Novo motivo de equipamento", Ex: "Ex.: Antena solta"},
+          {Id: "LANCAMENTO", Mod: "ATIVIDADES", Nome: "Lançamentos", Curto: "Lanç.", Modo: "FIXA", Ajuda: "Desligue o que a sala não lança. Segurança e Pendências aparecem sempre.", Novo: "", Tit: "", Ex: ""},
+          {Id: "ITEM_ANOMALIA", Mod: "ATIVIDADES", Nome: "Anomalias", Curto: "Anom.", Modo: "LISTA", Ajuda: "Tipos de anomalia de anodo que a sala conta.", Novo: "+ Nova anomalia", Tit: "Nova anomalia de anodo", Ex: "Ex.: Anodo quebrado"},
+          {Id: "ITEM_CONSUMO", Mod: "ATIVIDADES", Nome: "Consumo", Curto: "Cons.", Modo: "LISTA", Ajuda: "Itens do consumo específico.", Novo: "+ Novo item", Tit: "Novo item de consumo", Ex: "Ex.: Fluoreto (Sacos)"},
+          {Id: "ITEM_PR", Mod: "ATIVIDADES", Nome: "Pontes rolantes", Curto: "P. rol.", Modo: "LISTA", Ajuda: "O que a sala conta em pontes rolantes.", Novo: "+ Novo item", Tit: "Novo item de ponte rolante", Ex: "Ex.: Troca de garra"},
+          {Id: "ITEM_PONTA", Mod: "ATIVIDADES", Nome: "Pontas", Curto: "Pontas", Modo: "LISTA", Ajuda: "Defeitos da segregação de pontas.", Novo: "+ Novo defeito", Tit: "Novo defeito de ponta", Ex: "Ex.: Queimada"},
+          {Id: "FUNCAO", Mod: "EFETIVO", Nome: "Funções", Curto: "Funções", Modo: "FIXA", Ajuda: "Funções que aparecem no efetivo da sala. Função nova precisa de coluna na lista e no SQL, fale com o administrador do app.", Novo: "", Tit: "", Ex: ""}
+      );
+      nfCdCat = LookUp(nfCdCats, Id = gCdTipo);
+      // quebra não é separada na S03
+      nfCdAbas = Filter(nfCdCats, Mod = gCdMod && !(Id = "PARAMETRO" && gCdSala = "S03"));
+      nfCdUmaSala = gCdSala in ["S02", "S03", "S04", "S05", "S06", "S07"];
+      nfCdSalaTxt = If(gCdSala = "", "Todas as salas", gCdSala = "S02/S04", "S02 e S04", gCdSala);
+      // salas q a pessoa pode ajustar: administrador todas, S02/S04 as duas, os outros só a deles
+      nfCdSalas = Filter(
+          Table({V: "", T: "Todas as salas", M: nfAdmin && !(nfCdCat.Modo in ["PONTE", "VEICULO", "EQUIP"])}, {V: "S02", T: "S02", M: nfAdmin || nfSalaCod = "S02" || nfSalaDupla}, {V: "S03", T: "S03", M: nfAdmin || nfSalaCod = "S03"}, {V: "S04", T: "S04", M: nfAdmin || nfSalaCod = "S04" || nfSalaDupla}, {V: "S05", T: "S05", M: nfAdmin || nfSalaCod = "S05"}, {V: "S06", T: "S06", M: nfAdmin || nfSalaCod = "S06"}, {V: "S07", T: "S07", M: nfAdmin || nfSalaCod = "S07"}, {V: "S02/S04", T: "S02 e S04", M: (nfAdmin || nfSalaDupla) && !(nfCdCat.Modo in ["PONTE", "VEICULO", "EQUIP"])}),
+          M
+      );
+      nfCdG = With(
+          {
+              linhas: Filter(Ungroup(
+                  Table(
+                      {L: ForAll(Filter(nfCadPadrao, S = "" || S = gCdSala || (S = "-S03" && gCdSala <> "S03") || (gCdSala = "S02/S04" && S in ["S02", "S04"])) As p, {T: p.T, K: Lower(p.N) & If(p.T = "LOCAL_EQUIPAMENTO", "|" & Lower(p.V), ""), N: p.N, V: p.V, O: p.O, P: 1, At: true, ID: 0, R: p.R})},
+                      {L: ForAll(Filter(colCad, IsBlank(Sala_Forno) || Sala_Forno = gCdSala || (Sala_Forno = "S02/S04" && gCdSala in ["S02", "S04"])) As c, {T: c.Tipo_Cad & "", K: Lower(Trim(c.'Título')) & If(c.Tipo_Cad = "LOCAL_EQUIPAMENTO", "|" & Lower(c.Valor), ""), N: Trim(c.'Título') & "", V: c.Valor & "", O: Coalesce(c.Ordem, 0), P: If(IsBlank(c.Sala_Forno), 2, c.Sala_Forno = gCdSala, 4, 3), At: Coalesce(c.Ativo, true), ID: c.ID, R: ""})}
+                  ),
+                  L
+              ), !IsBlank(T))
+          },
+          AddColumns(
+              AddColumns(
+                  GroupBy(linhas, T, K, Regs) As g,
+                  W, First(SortByColumns(g.Regs, "P", SortOrder.Descending, "ID", SortOrder.Descending))
+              ) As h,
+              Rot, With({r0: LookUp(h.Regs, P = 1).R}, If(IsBlank(r0), h.W.N, r0)),
+              Padrao, !IsBlank(LookUp(h.Regs, P = 1).N)
+          )
+      );
+      nfCdVale = SortByColumns(ForAll(Filter(nfCdG, W.At) As g, {T: g.T, N: g.W.N, V: g.W.V, O: g.W.O}), "O", SortOrder.Ascending);
+      // linha gravada pra essa mesma sala (a q eu altero); se não tem, crio uma
+      nfCdCamada = If(gCdSala = "", 2, 4);
+      nfCdItens = ForAll(
+          Filter(nfCdG, T = gCdTipo && (Padrao || nfCdCat.Modo <> "FIXA")) As g,
+          {
+              K: g.K, N: g.W.N, Rot: g.Rot, V: g.W.V, O: g.W.O, At: g.W.At, LID: If(g.W.P = nfCdCamada, g.W.ID, 0),
+              Grp: If(gCdTipo = "LOCAL_EQUIPAMENTO", Text(Coalesce(LookUp(nfCdVale, T = "TIPO_EQUIPAMENTO" && N = g.W.V).O, 99), "000"), ""),
+              Sub: Switch(
+                  gCdTipo,
+                  "LOCAL_EQUIPAMENTO", Switch(g.W.V, "BALANÇAS", "Balança", "RÁDIOS MODELO B", "Rádio MODELO B", "RÁDIOS MODELO A", "Rádio MODELO A", "SILOS", "Silo", "PORTAS DE ACESSO", "Porta de acesso", "CARRINHO DE DESLIGAMENTO", "Carrinho de desligamento", g.W.V) & " · ",
+                  "MOTIVO_VEICULO", If(IsBlank(g.W.V), "Todos os tipos", Substitute(g.W.V, ";", ", ")) & " · ",
+                  "MOTIVO_EQUIPAMENTO", If(IsBlank(g.W.V), "Todos os tipos", Concat(Split(g.W.V, ";") As mt, Switch(mt.Value, "BALANÇAS", "Balanças", "RÁDIOS MODELO B", "Rádios B", "RÁDIOS MODELO A", "Rádios A", "SILOS", "Silos", "PORTAS DE ACESSO", "Portas", "CARRINHO DE DESLIGAMENTO", "Carrinho", Proper(mt.Value)), ", ")) & " · ",
+                  "LOCAL_VEICULO", Switch(g.W.V, "LANCAR", "Só no lançamento", "CADASTRO", "Só no cadastro do veículo", "Lançamento e cadastro") & " · ",
+                  "LANCAMENTO", LookUp(nfAtTiposTodos, Id = g.W.N).Desc & " · ",
+                  ""
+              ) & If(g.W.P = 1, "Padrão do app", If(g.Padrao, "Ajustado", "Criado") & Switch(g.W.P, 2, " pra todas as salas", 3, " pra S02 e S04", " pra " & If(gCdSala = "S02/S04", "S02 e S04", gCdSala)))
+          }
+      );
+      nfCdPontes = ForAll(
+          Distinct(colCdPon, Ponte) As p,
+          With(
+              {w: LookUp(nfCdG, T = "PONTE" && K = Lower(p.Value)).W},
+              {K: Lower(p.Value), N: p.Value, Rot: p.Value, V: "", O: 0, At: If(IsBlank(w.ID), true, w.At), LID: If(w.P = nfCdCamada, w.ID, 0), Grp: Text(Min(Filter(colCdPon, Ponte = p.Value), ID), "0000000"), Sub: If(IsBlank(w.ID) || w.At, "Aparece nos lançamentos", "Fora dos lançamentos")}
+          )
+      );
+      nfCdVeics = ForAll(
+          Distinct(colCdVei, N_Veiculo) As v,
+          With(
+              {r: First(Sort(Filter(colCdVei, N_Veiculo = v.Value), ID, SortOrder.Descending))},
+              {K: v.Value, N: v.Value, Rot: If(StartsWith(v.Value, r.Tipo_Veiculo), v.Value, Trim(r.Tipo_Veiculo & " " & v.Value)), V: "", O: 0, At: true, LID: r.ID, Grp: Text(Min(Filter(colCdVei, N_Veiculo = v.Value), ID), "0000000"), Sub: If(IsBlank(r.Local_Veiculo), "Sem local", r.Local_Veiculo) & If(IsBlank(r.Observacao), "", " · " & r.Observacao)}
+          )
+      );
+      nfCdEquips = ForAll(
+          GroupBy(AddColumns(colCdEq, K, If(Tipo_Equipamento in ["PORTAS DE ACESSO", "CARRINHO DE DESLIGAMENTO"], Tipo_Equipamento & "|" & Local_Equipamento, Tipo_Equipamento & "|" & N_Equipamento)), K, Regs) As e,
+          With(
+              {r: First(Sort(e.Regs, ID, SortOrder.Descending))},
+              {K: e.K, N: r.N_Equipamento & "", Rot: Switch(r.Tipo_Equipamento, "BALANÇAS", "Balança", "RÁDIOS MODELO B", "Rádio MODELO B", "RÁDIOS MODELO A", "Rádio MODELO A", "SILOS", "Silo", "PORTAS DE ACESSO", "Porta de acesso", "CARRINHO DE DESLIGAMENTO", "Carrinho de desligamento", r.Tipo_Equipamento) & If(IsBlank(r.N_Equipamento), " · " & r.Local_Equipamento, " · " & r.N_Equipamento), V: r.Tipo_Equipamento & "", O: 0, At: true, LID: r.ID, Grp: Text(Coalesce(LookUp(nfCdVale, T = "TIPO_EQUIPAMENTO" && N = r.Tipo_Equipamento).O, 99), "000") & Text(Min(e.Regs, ID), "0000000"), Sub: If(IsBlank(r.Local_Equipamento), "Sem local", r.Local_Equipamento) & If(IsBlank(r.Local_Veiculo), "", " · veículo " & r.Local_Veiculo)}
+          )
+      );
+      nfCdRows = Switch(nfCdCat.Modo, "PONTE", nfCdPontes, "VEICULO", nfCdVeics, "EQUIP", nfCdEquips, nfCdItens);
+      // mesma ordem dos lançamentos: a do cadastro (equipamento e local vêm por tipo)
+      nfCdLista = SortByColumns(
+          Filter(nfCdRows, IsBlank(gCdBusca) || gCdBusca in Rot || gCdBusca in Sub),
+          "Grp", SortOrder.Ascending, "O", SortOrder.Ascending, "Rot", SortOrder.Ascending
+      );
+      nfCdLigaDesliga = nfCdCat.Modo in ["LISTA", "FIXA", "PONTE"];
+      nfCdQtdMuda = CountRows(colCdMuda);
+      // quebra: as meias horas escolhidas viram faixas (3-6;11-14)
+      nfCdQuebraTxt = LookUp(nfCdVale, T = "PARAMETRO" && N = "QUEBRA_VEICULOS").V;
+      nfCdQuebraNova = With(
+          {on: Filter(colCdQuebra, Lig)},
+          Concat(
+              Filter(on As a, IsEmpty(Filter(on, N = a.N - 1))) As ini,
+              ini.N & "-" & Min(Filter(on As b, b.N >= ini.N && IsEmpty(Filter(on As c, c.N = b.N + 1))), N),
+              ";"
+          )
+      );
+      nfCdVeiTipos = ForAll(Filter(nfCdVale, T = "TIPO_VEICULO") As x, {L: x.N});
+      nfCdVeiLocais = ForAll(Filter(nfCdVale, T = "LOCAL_VEICULO" && V <> "LANCAR") As x, {L: x.N});
+      nfCdEqTipos = ForAll(Filter(nfCdVale, T = "TIPO_EQUIPAMENTO") As x, {L: x.N});
+      nfCdEqLocais = ForAll(Filter(nfCdVale, T = "LOCAL_EQUIPAMENTO" && V = gCdEqTipo) As x, {L: x.N});
+      nfCdEqPorLocal = gCdEqTipo in ["PORTAS DE ACESSO", "CARRINHO DE DESLIGAMENTO"];
+      nfCdEqTemVeic = !IsEmpty(Filter(colCdEqLoc, L in ["ALIMENTADOR", "RODÃO"]));
+      // --- Passo a passo (o ? de cada lançamento) ---
+      nfAjTop = LookUp(Table(
+          {Id: "INTRO", Tit: "O que é o Troca de Turno", Dica: "Leia uma vez e você já consegue lançar.", Qtd: 5},
+          {Id: "PONTES", Tit: "Como lançar uma ponte", Dica: "Só lança a ponte que parou. Sem lançamento, ela conta como OK.", Qtd: 3},
+          {Id: "VEICULOS", Tit: "Como lançar um veículo", Dica: "Só lança o veículo que parou. Sem lançamento, ele conta como OK.", Qtd: 3},
+          {Id: "EQUIP", Tit: "Como lançar um equipamento", Dica: "Só marca o que não tá funcionando. O resto conta como OK.", Qtd: 3},
+          {Id: "SEGURANCA", Tit: "Como lançar a segurança", Dica: "", Qtd: 1},
+          {Id: "ATIVIDADE", Tit: "Como lançar uma atividade", Dica: "", Qtd: 1},
+          {Id: "ANOMALIA", Tit: "Como lançar anomalias de anodo", Dica: "", Qtd: 1},
+          {Id: "PONTAS", Tit: "Como lançar segregação de pontas", Dica: "", Qtd: 1},
+          {Id: "TOPOS", Tit: "Como lançar topos assoprados", Dica: "", Qtd: 1},
+          {Id: "CONSUMO", Tit: "Como lançar consumo específico", Dica: "", Qtd: 1},
+          {Id: "DESLIG", Tit: "Como lançar desligamento de linha", Dica: "", Qtd: 1},
+          {Id: "PR", Tit: "Como lançar pontes rolantes", Dica: "", Qtd: 1},
+          {Id: "EA", Tit: "Como lançar um EA", Dica: "Só entra EA com 10 min ou mais e 500 kW ou mais.", Qtd: 2},
+          {Id: "MED", Tit: "Como lançar uma medição", Dica: "Só entra o forno que saiu do normal.", Qtd: 1},
+          {Id: "QP", Tit: "Como lançar um forno em QP", Dica: "A QP fica aberta até alguém marcar como feita.", Qtd: 2},
+          {Id: "QPACOMP", Tit: "Como marcar uma QP como feita", Dica: "", Qtd: 2},
+          {Id: "PEND", Tit: "Como usar as pendências", Dica: "A pendência fica aberta pra todos os turnos até alguém resolver.", Qtd: 2},
+          {Id: "SILOS", Tit: "Como lançar os silos", Dica: "Só lança se alguma faixa não foi abastecida.", Qtd: 2},
+          {Id: "PESSOAL", Tit: "Como lançar o efetivo", Dica: "É um lançamento por turno, feito pelo administrador da sala.", Qtd: 3},
+          {Id: "FOTO", Tit: "Como juntar foto ou arquivo", Dica: "", Qtd: 3},
+          {Id: "CORRIGIR", Tit: "Como corrigir ou cancelar", Dica: "Só quem lançou ou o administrador pode corrigir e cancelar.", Qtd: 1},
+          {Id: "CANCELAT", Tit: "Como corrigir ou cancelar", Dica: "Só quem lançou ou o administrador pode mexer. EA, medição e QP têm também o botão Corrigir.", Qtd: 1},
+          {Id: "TURNO", Tit: "Como lançar em outro turno", Dica: "", Qtd: 1},
+          {Id: "HISTORICO", Tit: "Como conferir o turno", Dica: "Bom pra ver antes de passar o turno.", Qtd: 2},
+          {Id: "CADASTROS", Tit: "Como mudar os cadastros da sala", Dica: "Cada sala cuida da sua: administrador, supervisor ou coordenador.", Qtd: 3},
+          {Id: "USUARIOS", Tit: "Como fazer seu cadastro", Dica: "Sem cadastro você só consulta. É rápido e só uma vez.", Qtd: 2}
+      ), Id = gAj);
+      nfAjPasso = LookUp(Table(
+          {T: "INTRO", N: 1, Tit: "Pra que serve", M1: "Registra o que aconteceu no turno: equipe, equipamentos, pontes, veículos e atividades.", M2: "Quem entra já vê o que ficou parado ou pendente.", M3: "A liderança acompanha tudo no relatório do Power BI."},
+          {T: "INTRO", N: 2, Tit: "A regra: só lança o que não tá OK", M1: "Funcionou o turno todo? Não precisa lançar, já conta como OK.", M2: "Parou ou deu defeito? Lance com o motivo. Uma foto ajuda.", M3: "Equipe, segurança e atividades: registre como foi no turno."},
+          {T: "INTRO", N: 3, Tit: "Seu turno, do começo ao fim", M1: "Comece vendo o que o turno anterior deixou.", M2: "Toque numa área pra lançar o que parou.", M3: "Antes de sair, confira tudo no Histórico."},
+          {T: "INTRO", N: 4, Tit: "Pra onde vai o que você lança", M1: "Salvou, já fica na lista do SharePoint e os outros turnos veem no app.", M2: "Às 6h, 14h e 22h os fluxos levam pro banco de dados.", M3: "O relatório lê o banco. Por isso ele não muda na hora."},
+          {T: "INTRO", N: 5, Tit: "Primeira vez aqui?", M1: "Faça seu cadastro em Usuários: sala, turno e equipe.", M2: "Ficou em dúvida? Toque no ? da tela. Ele mostra como lançar.", M3: "Supervisor, coordenador e administrador cuidam dos itens da sala em Cadastros."},
+          {T: "PONTES", N: 1, Tit: "Toque na ponte que parou", M1: "Confira o turno. Toque aqui se for outro.", M2: "Toque na ponte que teve parada.", M3: ""},
+          {T: "PONTES", N: 2, Tit: "Marque os horários parados", M1: "Toque em cada horário que ela ficou parada. Ele fica vermelho.", M2: "Parou o turno todo ou já vinha parada? Esse botão marca tudo.", M3: ""},
+          {T: "PONTES", N: 3, Tit: "Diga o motivo e salve", M1: "Toque num motivo pronto ou escreva.", M2: "Se ajudar, junte uma foto.", M3: "Toque em Salvar."},
+          {T: "VEICULOS", N: 1, Tit: "Toque no veículo que parou", M1: "Confira o turno. Toque aqui se for outro.", M2: "Toque no veículo que teve parada.", M3: ""},
+          {T: "VEICULOS", N: 2, Tit: "Marque os horários parados", M1: "Toque em cada horário que ele ficou parado. Ele fica vermelho.", M2: "Parou o turno todo ou já vinha parado? Esse botão marca tudo.", M3: ""},
+          {T: "VEICULOS", N: 3, Tit: "Diga o motivo, confira o local e salve", M1: "Toque num motivo pronto ou escreva.", M2: "Veja se o local tá certo. Toque pra trocar.", M3: "Toque em Salvar."},
+          {T: "EQUIP", N: 1, Tit: "Toque em NOK no que tá com defeito", M1: "Procure pelo nome ou local, ou filtre por tipo.", M2: "Toque em NOK no item com defeito.", M3: ""},
+          {T: "EQUIP", N: 2, Tit: "Diga o motivo", M1: "Toque num motivo pronto ou escreva.", M2: "Toque em Marcar NOK.", M3: ""},
+          {T: "EQUIP", N: 3, Tit: "Confirme os que já estavam NOK e salve", M1: If(nfCelular, "Já voltou? Toque em OK. Ainda não? Toque em NOK.", "Já voltou? Toque em OK. Ainda não? Toque em Continua."), M2: "Salve tudo de uma vez.", M3: ""},
+          {T: "SEGURANCA", N: 1, Tit: "Marque OK ou NOK e salve", M1: "Diga como ficou a segurança no turno.", M2: "Se foi NOK, conte o que aconteceu.", M3: "Toque em Salvar."},
+          {T: "ATIVIDADE", N: 1, Tit: "Conte o que foi feito e salve", M1: "Marque OK ou NOK.", M2: "Escreva o que foi feito no turno.", M3: "Toque em Salvar."},
+          {T: "ANOMALIA", N: 1, Tit: "Ponha a quantidade de cada anomalia", M1: "Use − e + só nas que aconteceram. As outras ficam em branco.", M2: "Toque em Salvar.", M3: ""},
+          {T: "PONTAS", N: 1, Tit: "Ponha a quantidade de cada defeito", M1: "Use − e + só nos que apareceram. Os outros ficam em branco.", M2: "Toque em Salvar.", M3: ""},
+          {T: "TOPOS", N: 1, Tit: "Ponha a quantidade e salve", M1: "Use − e + ou digite o número.", M2: "Toque em Salvar.", M3: ""},
+          {T: "CONSUMO", N: 1, Tit: "Escolha o item, ponha a quantidade e salve", M1: "Toque no item.", M2: "Ponha a quantidade. Pode usar vírgula.", M3: "Toque em Salvar."},
+          {T: "DESLIG", N: 1, Tit: "Ponha os minutos e salve", M1: "Quantos minutos a linha ficou desligada.", M2: "Toque em Salvar.", M3: ""},
+          {T: "PR", N: 1, Tit: "Diga o que foi feito, quantos e salve", M1: "Toque no que a ponte fez.", M2: "Use − e + ou digite o número.", M3: "Toque em Salvar."},
+          {T: "EA", N: 1, Tit: "Diga o forno e a hora", M1: "Digite o forno ou toque em Lista pra escolher.", M2: "Ponha a hora do EA. O botão Agora usa a hora do relógio.", M3: ""},
+          {T: "EA", N: 2, Tit: "Ponha o consumo e o tempo e salve", M1: "Consumo em kW e tempo em minutos.", M2: "Toque em Salvar.", M3: ""},
+          {T: "MED", N: 1, Tit: "Diga o forno, ponha a medição e salve", M1: "Digite o forno ou toque em Lista pra escolher.", M2: "Ponha o banho e a temperatura.", M3: "Toque em Salvar."},
+          {T: "QP", N: 1, Tit: "Diga o forno, a nota e quem vai fazer", M1: "Digite o forno ou toque em Lista pra escolher.", M2: "Ponha o número da nota e o responsável.", M3: ""},
+          {T: "QP", N: 2, Tit: "Escolha a data, conte o motivo e salve", M1: "Use as setas pra mudar o dia da QP.", M2: "Escreva por que o forno vai pra QP.", M3: "Toque em Salvar."},
+          {T: "QPACOMP", N: 1, Tit: "Ache a QP que foi feita", M1: "Tem muita? Filtre pelo número do forno.", M2: "Toque em Marcar feita.", M3: ""},
+          {T: "QPACOMP", N: 2, Tit: "Diga em qual turno e confirme", M1: "Escolha o turno em que ela foi feita.", M2: "Toque em Marcar feita.", M3: ""},
+          {T: "PEND", N: 1, Tit: "Deixe o recado pro próximo turno", M1: "Escreva o que ficou pendente.", M2: "Se ajudar, junte uma foto.", M3: "Toque em Abrir pendência."},
+          {T: "PEND", N: 2, Tit: "Resolveu? Dê baixa", M1: "Toque em Resolver na que já foi feita.", M2: "As resolvidas ficam guardadas aqui.", M3: ""},
+          {T: "SILOS", N: 1, Tit: "Toque na faixa que não foi abastecida", M1: "Confira o turno. Toque aqui se for outro.", M2: "Toque na faixa. Ela fica vermelha.", M3: ""},
+          {T: "SILOS", N: 2, Tit: "Confira e salve", M1: "Errou? Toque de novo na faixa ou em Tudo OK.", M2: "Toque em Salvar abastecimento.", M3: ""},
+          {T: "PESSOAL", N: 1, Tit: "Ponha quantas pessoas em cada função", M1: "Confira o turno. Toque aqui se for outro.", M2: "Use − e + ou digite o número.", M3: ""},
+          {T: "PESSOAL", N: 2, Tit: "Ponha as ausências", M1: "Folga, férias e afastado: só a quantidade.", M2: "Falta tem nome: toque em Marcar nomes.", M3: ""},
+          {T: "PESSOAL", N: 3, Tit: "Marque quem faltou e salve", M1: "Toque na pessoa que faltou.", M2: "Toque em Pronto e depois em Salvar efetivo.", M3: ""},
+          {T: "FOTO", N: 1, Tit: "Tire a foto ou escolha o arquivo", M1: If(nfCelular, "Abre a câmera ou a galeria.", "Abre os arquivos do computador."), M2: "Toque em Pronto.", M3: ""},
+          {T: "FOTO", N: 2, Tit: "Salve o lançamento", M1: "Aqui mostra quantos arquivos vão junto.", M2: "Toque em Salvar. A foto sobe com o lançamento.", M3: ""},
+          {T: "FOTO", N: 3, Tit: "Veja depois", M1: "Abra o que foi lançado e toque em Ver fotos.", M2: "", M3: ""},
+          {T: "CORRIGIR", N: 1, Tit: "Corrija ou cancele", M1: "Mude o que tá errado e salve de novo.", M2: "Ou cancele. Fica guardado no histórico.", M3: ""},
+          {T: "CANCELAT", N: 1, Tit: "Cancele e lance de novo", M1: "O cancelado sai do turno e fica guardado no histórico.", M2: "", M3: ""},
+          {T: "TURNO", N: 1, Tit: "Escolha o turno", M1: "É do turno que passou? Um toque resolve.", M2: "Outro dia: escolha o dia e o turno, até 7 dias.", M3: "Toque em Usar esse turno."},
+          {T: "HISTORICO", N: 1, Tit: "Escolha o dia e o turno", M1: "Mude o dia nas setas.", M2: "Toque no turno.", M3: ""},
+          {T: "HISTORICO", N: 2, Tit: "Veja o que foi lançado", M1: "Troque entre atividades, equipamentos, pontes e veículos.", M2: "As pendências abertas ficam aqui.", M3: ""},
+          {T: "CADASTROS", N: 1, Tit: "Escolha o que quer mudar", M1: "Toque no assunto.", M2: "Escolha o tipo de cadastro.", M3: "Pra criar um novo, toque aqui."},
+          {T: "CADASTROS", N: 2, Tit: "Ligue e desligue", M1: "Desligado, o item some dos lançamentos e o histórico fica.", M2: "Toque em Salvar.", M3: ""},
+          {T: "CADASTROS", N: 3, Tit: "Crie um novo", M1: "Escreva o nome.", M2: "Toque em Cadastrar.", M3: ""},
+          {T: "USUARIOS", N: 1, Tit: "Comece por aqui", M1: "Toque em Concluir meu cadastro.", M2: "", M3: ""},
+          {T: "USUARIOS", N: 2, Tit: "Diga sua sala, turno e equipe", M1: "Toque na sua sala, no turno e na equipe.", M2: "Toque em Salvar cadastro.", M3: ""}
+      ), T = gAj && N = gAjPasso);
     OnStart: |-
-      =Set(ttSessaoPronta, false);
+      =// zera a carga do Início antes do login: a leitura começa assim q ele termina
+      // a hora vem primeiro pra saudação e o turno já aparecerem certos enquanto entra
+      Set(varAgora, Now());
+      Set(varAbriu, Now());
+      Set(varIniTempos, "");
+      Set(varIniLento, false);
+      Set(varIniPular, false);
+      Set(varIniSync, false);
+      Set(varIniSyncInicio, Now());
+      Set(varIniCarregado, false);
+      Set(varIniDe0, "");
+      Set(varIniDe1, "");
+      Set(varIniDe2, "");
+      Set(varIniDe3, "");
+      Set(varIniDe4, "");
+      Set(varIniDe5, "");
+      Set(varIniDe6, "");
+      Set(varIniDe7, "");
+      Set(varIniDe8, "");
+      Set(varIniDe9, "");
+      Set(varIniErro, false);
+      Set(ttSessaoPronta, false);
       Set(ttSessaoSincronizando, false);
       Set(ttSessaoRevisao, 0);
       Set(VarLinhaUsuario, Blank());
@@ -114,18 +1173,15 @@ App:
       Set(
           VarLinhaFuncionario,
           LookUp(
-              BaseFuncionarios,
+              vwFuncionarios,
               email_do_funcionario = User().Email
           )
       );
 
       If(
-          IsBlank(VarLinhaFuncionario),
+          IsBlankOrError(VarLinhaFuncionario),
 
-          Notify(
-              "Funcionário não encontrado na base ativa (e-mail: " & User().Email & "). Contate o administrador.",
-              NotificationType.Error
-          ),
+          false,
 
           Set(
               VarMatricula,
@@ -142,12 +1198,9 @@ App:
           );
 
           If(
-              IsBlank(VarLinhaUsuario),
+              IsBlankOrError(VarLinhaUsuario),
 
-              Notify(
-                  "Primeiro acesso: abra Usuários e clique em Criar usuário para concluir seu cadastro.",
-                  NotificationType.Information
-              ),
+              false,
 
               Set(VarUsuario, VarLinhaUsuario.Tipo_Usuario);
               Set(VarCargo, With({cargoOficial: Upper(Trim(VarLinhaFuncionario.denominacao_do_cargo))}, Left(cargoOficial, Find(" ", cargoOficial & " ") - 1)));
@@ -162,10 +1215,7 @@ App:
       Set(VarSalaFornoSelecionada, "");
       Set(VarCodigoSalaSelecionada, "");
 
-      Notify(
-          "Bem-vindo " & User().FullName & "!",
-          NotificationType.Information
-      );
+      false;
       Set(ttSalvando, false);
       Set(ttAlterado, false);
       Set(ttValidar, false);
@@ -186,5 +1236,36 @@ App:
       Set(ttConfirmarExcluirEquipamentos, false);
       Set(ttConfirmarExcluirGestaoPessoal, false);
       Set(ttConfirmarExcluirRegistrar, false);
+      // leitura do usuário q voltou com erro: guarda o motivo pra mostrar no Início e não deixa o erro preso na variável
+      Set(varSesErro, "");
+      If(
+          IsError(VarLinhaFuncionario),
+          Set(varSesErro, IfError(VarLinhaFuncionario.email_do_funcionario, FirstError.Message));
+          Set(VarLinhaFuncionario, Blank())
+      );
+      If(
+          IsError(VarLinhaUsuario),
+          Set(varSesErro, IfError(VarLinhaUsuario.Nome_Usuario, FirstError.Message));
+          Set(VarLinhaUsuario, Blank())
+      );
+      // ===== app novo (4.0): hora de referência do Início, travas da sincronização =====
+      Set(varIniMsg, "");
+      Set(varAgora, Now());
+      Set(varUltSessao, Now());
+      Set(varMenuMais, false);
+      Set(varSalaFolha, false);
+      Set(gAtAbrir, "");
+      Set(gAtSub, "");
+      Set(gAtFolha, "");
+      Set(gUsFolha, "");
+      Set(gUsAbrir, "");
+      Set(gUsVolta, "");
+      Set(gSiFolha, "");
+      Set(gPeFolha, "");
+      Set(gCdFolha, "");
+      ClearCollect(colEqDraft, Table({K: "", S: "", M: "", Mexeu: false}));
+      Clear(colEqDraft)
     StartScreen: =TelaInicial
     Theme: =PowerAppsTheme
+    ConfirmExit: =ttAlterado || ttSalvando
+    ConfirmExitMessage: ="Você tem alterações sem salvar. Quer sair do Relatório Troca de Turno?"
