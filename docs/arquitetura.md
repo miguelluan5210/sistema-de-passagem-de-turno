@@ -15,18 +15,20 @@ flowchart TB
         L4[Pontes]
         L5[Veículos]
         LU[Usuários]
+        LC[Cadastros por sala]
     end
     subgraph Historico["Histórico · SQL Server"]
-        T1[TT_Atividades]
-        T2[TT_Gestao_Pessoal]
-        T3[TT_Equipamentos]
-        T4[TT_Pontes]
-        T5[TT_Veiculos]
+        T1[tbAtividades]
+        T2[tbGestaoPessoal]
+        T3[tbEquipamentos]
+        T4[tbPontes]
+        T5[tbVeiculos]
     end
     APP[Power Apps] --> Entrada
     L1 & L2 & L3 & L4 & L5 -->|fluxos| Historico
     Historico --> BI[Power BI]
     LU --> BI
+    Entrada -.->|link da foto| BI
 ```
 
 ## Os 8 fluxos
@@ -81,10 +83,12 @@ sequenceDiagram
 
 Um item só sai da lista do SharePoint quando:
 
-- `Data_Registro` tem mais de 7 dias
+- `Data_Registro` tem mais de 7 dias, ou mais de 90 se o lançamento tem foto ou arquivo
 - `Send_SQL` está preenchido (o item já foi copiado)
 - não está cancelado, ou o cancelamento já foi confirmado no SQL (`Send_Cancelamento_SQL` preenchido)
 - a exclusão é feita via API REST do SharePoint com `IF-MATCH` no ETag do item lido
+
+A regra da foto é uma etapa (`Guardar_lancamento_com_anexo`) entre a busca e a exclusão, nos fluxos de atividades, equipamentos, pontes e veículos. O arquivo fica como anexo do item e não vai pro SQL, então sai junto quando o item é apagado.
 
 Algumas regras são específicas de cada lista. Na de atividades, **pendências** ficam fora da limpeza normal: elas só saem um mês depois de concluídas, e só depois de conferir que a cópia no SQL está igual. Na de equipamentos, só entram na limpeza os registros de status.
 
@@ -111,5 +115,6 @@ Os e-mails trazem o link direto pra execução do fluxo, o que agiliza a investi
 ## Power BI
 
 - **Fontes:** as 5 tabelas de histórico no SQL (`tbAtividades`, `tbEquipamentos`, `tbGestaoPessoal`, `tbPontes` e `tbVeiculos`), a base de usuários no SharePoint e as fontes de indicadores de processo. Servidor e banco ficam em parâmetros do Power Query.
-- **Páginas:** Página Inicial (navegação), Acompanhamento Geral, Atividades, Gestão de Pessoal, Equipamentos, Pontes Rolantes, Veículos e cinco páginas de indicadores de processo.
-- As páginas de detalhe ficam ocultas na navegação padrão. O acesso é pelos botões da Página Inicial.
+- **Fotos:** a consulta `VG Fotos` lê só o ID e o nome dos anexos nas listas e monta o link. Se uma lista não responder, o resto do relatório atualiza igual.
+- **Páginas:** 23. As gerais (Visão geral, Turno, Salas, Equipe e recursos, Processo, Produção e pendências, Prioridades, Preenchimento e Como ler) e as de detalhe por módulo e por indicador. O menu lateral leva pra todas, e todas têm versão pra celular.
+- **Tabelas `VG ...`:** resumos calculados que juntam as fontes por turno e sala. As páginas gerais leem delas pra não refazer a conta em cima do histórico inteiro.

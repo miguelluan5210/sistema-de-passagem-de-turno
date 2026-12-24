@@ -2,66 +2,74 @@
 
 [← Voltar ao README](../README.md)
 
-O app tem 9 telas. Os nomes de salas e áreas aqui são genéricos (S02 a S07).
+O app tem 10 telas e muda de layout pra celular, tablet e PC. Os nomes de salas e áreas aqui são genéricos (S02 a S07).
 
-## Acesso e cadastro (Tela de Usuários)
+A regra que vale pra tudo: **só se lança o que não tá OK**. O que não é lançado conta como OK.
 
-- O usuário é identificado pelo e-mail da conta corporativa, que é cruzado com a base de funcionários ativos pra obter a matrícula e o cargo.
-- No primeiro acesso, o app pede o cadastro: área de atuação, sala, turno (06x14, 14x22, 22x06 ou ADM) e equipe (A, B, C, D ou ADM).
-- O perfil administrador pode consultar e desativar cadastros. A desativação pede confirmação.
+## Acesso e cadastro
 
-## Tela inicial
+- O usuário é identificado pelo e-mail da conta, cruzado com a base de funcionários ativos. Quem não é achado vê uma tela dizendo o e-mail usado.
+- No primeiro acesso, faz o cadastro: sala, turno (06x14, 14x22, 22x06 ou ADM) e equipe.
+- Três perfis: Administrador, Lançador e Consulta. O Lançador muda só o próprio turno e equipe.
+- Enquanto o login não termina, o app avisa pra esperar e mostra o andamento.
+- Clicar na foto do topo abre o próprio cadastro e depois volta pra tela de origem.
 
-- Saudação, sala e turno do usuário.
-- **Resumo do turno:** o que já foi lançado na sala, data e turno selecionados.
-- **Pendências em aberto** da sala, incluindo as de outros turnos.
-- Botões pros módulos.
-- Um timer que ressincroniza o cadastro do usuário. Se a sala ou o turno mudarem no cadastro, o app atualiza sem precisar fechar, mas nunca durante uma digitação.
+## Início
 
-## Gestão de pessoal
+- Quanto falta pro turno acabar e quantas coisas estão fora do normal.
+- Um cartão por módulo, com contador. Cada um aparece quando a leitura dele chega, sem esperar os outros.
+- **O que o turno anterior deixou:** paradas, NOK e pendências, com um botão que abre direto o item.
 
-- Efetivo do turno por função (supervisor, técnico, operadores por grupo, operadores de ponte, empilhadeira, medição e outras).
-- Faltas, folgas, férias, afastados e treinamento.
-- Validação dos campos: só números inteiros, com destaque em vermelho no campo inválido.
-- **Registrar pessoal:** tela auxiliar pra apontar *quem* faltou ou estava indisponível, ligada ao lançamento do turno. O BI usa essa informação pra listar os nomes sem precisar de uma coluna nova.
+## Pessoal
+
+- Efetivo por função, folgas, férias e afastados.
+- Falta é marcada pelo nome, numa lista das pessoas da sala.
+- Um lançamento por sala, data e turno. Se outra pessoa já lançou, o app abre o dela com os números preenchidos.
 
 ## Equipamentos
 
-- Cadastro de equipamento por tipo, número e local.
-- Lançamento de status (OK ou NOK) com observação.
-- Galeria com o último status de cada equipamento da sala.
+- OK ou NOK com motivo, vários de uma vez.
+- O que estava NOK no último lançamento aparece como "pra confirmar", e a pessoa diz se continua.
+- Filtro por tipo e por situação, e histórico de cada equipamento.
 
-## Pontes rolantes e veículos
+## Pontes e veículos
 
-- Lista dos ativos da sala com o status atual.
-- Registro de status **por intervalo do turno** (17 intervalos): o usuário clica no horário pra alternar entre OK e NOK.
-- Observação por registro.
-- A disponibilidade do turno é calculada direto na galeria a partir dos intervalos.
+- Toca nas meias horas em que ficou parado, ou em "parado o turno todo".
+- O motivo é obrigatório e tem atalhos com os mais usados daquele tipo.
+- Antes de salvar, o app mostra como fica a disponibilidade do turno.
 
 ## Atividades
-
-É o módulo mais completo. Os tipos de registro são:
 
 | Tipo | O que registra |
 |---|---|
 | Segurança | Status de segurança do turno |
-| Atividades e pendências | Ocorrências com status. Pendência aberta aparece na tela inicial até ser concluída |
-| Limpeza, topos, desligamento de linha, PR, consumo | Registros operacionais específicos da área |
-| Quebra programada (QP) | Forno, nota, data, responsável e motivo. Só pode ser lançada na sala onde se aplica. Fica como pendência entre turnos até ser marcada como feita |
-| Eventos de processo | Hora (`HH:mm`), potência e duração, com limites mínimos validados no app |
-| Medições — exceções | Medições de processo fora do padrão |
-| Alimentação de silos | Situação OK/NOK de cada faixa (12 ou 18 faixas, conforme o turno), salva como um único registro |
+| Atividade | O que foi feito e o que o próximo turno precisa saber |
+| Pendência | Fica aberta no Início até alguém resolver |
+| Quebra programada (QP) | Forno, nota, data, responsável e motivo. Fica entre turnos até ser marcada como feita |
+| Eventos de processo | Hora, potência e duração, com mínimos validados |
+| Medições · exceções | Medições fora do padrão |
+| Anomalias, pontas, topos, consumo, desligamento de linha, pontes rolantes | Quantidades por item |
 
-Regras gerais do módulo:
+Cada sala liga e desliga os tipos que usa. Segurança e pendências aparecem sempre.
 
-- Só o autor edita ou cancela o próprio lançamento. O perfil administrador pode em todos.
-- O cancelamento é lógico (`Cancelado = true`) e pede confirmação.
-- A consulta de QPs tem filtro por forno e carregamento em lotes.
-- Os lançamentos agrupados são cancelados por inteiro, depois de conferir se o grupo está consistente.
+## Silos
 
-## Comportamentos comuns a todas as telas
+- Uma faixa por botão (12 ou 18, conforme o turno). A pessoa toca só na que não foi abastecida.
+- Tudo é salvo num único registro, com o detalhe em JSON.
 
-- Botões travam durante o salvamento (`ttSalvando`).
-- Erros de gravação aparecem com a mensagem do SharePoint, e o que foi digitado continua na tela.
-- Aviso ao sair com alterações não salvas, com as opções "Continuar lançando" ou "Descartar e sair".
-- Campos obrigatórios com validação visual depois da primeira tentativa de salvar (`ttValidar`).
+## Histórico
+
+- O que foi lançado em qualquer dia e turno recente, por módulo, com foto, correção e cancelamento.
+
+## Cadastros
+
+- Administrador, supervisor e coordenador cuidam da própria sala: pontes, veículos, equipamentos, locais, tipos, motivos, itens, funções do efetivo e horário de quebra.
+- Nada é apagado. O item é desligado e o histórico fica.
+
+## Comum a todas as telas
+
+- **Foto e arquivo:** até 6 por lançamento. Primeiro grava o lançamento, depois sobe o arquivo. Se o arquivo falhar, o lançamento continua salvo e dá pra tentar de novo.
+- **Passo a passo:** o `?` de cada lançamento abre a explicação daquele processo, com imagem.
+- **Cancelamento lógico:** marca `Cancelado = true`, pede confirmação e fica no histórico. Só quem lançou ou o administrador pode.
+- **Virada de turno com o app aberto:** a tela passa pro turno novo e avisa. Com lançamento pela metade, só avisa.
+- **Sem conexão com uma lista:** mantém o que já estava na tela e diz de que horas são os dados.

@@ -4,31 +4,32 @@ Aqui está o código do projeto, tirado direto dos arquivos que uso no trabalho.
 
 ## Por onde começar
 
-- `powerautomate/AtividadesTTRec.json`: o fluxo diário que copia os registros pro SQL, confere se a cópia bateu e só depois limpa a lista do SharePoint. Se algo não confere, ele segura os registros e me avisa por e-mail
-- `powerapps/TelaInicial.pa.yaml`: o timer que mantém os dados do app atualizados sem recarregar tudo
-- `powerapps/App.pa.yaml`: fórmulas nomeadas, perfis de acesso e o carregamento inicial
-- `powerbi/medidas.dax`: as medidas da visão gerencial
+- `powerautomate/AtividadesTTRec.json`: o fluxo que copia os registros pro SQL, confere se a cópia bateu e só depois limpa a lista do SharePoint. Se algo não confere, ele segura os registros e me avisa por e-mail
+- `powerapps/App.pa.yaml`: paleta, tamanhos de tela, regras de turno, perfis e cadastros, tudo em fórmulas nomeadas
+- `powerapps/scrPontes.pa.yaml`: o lançamento completo, com releitura antes de gravar, foto e sincronização
+- `powerbi/medidas.dax`: as medidas `VG_` são as das páginas gerais, inclusive as que desenham os visuais
 
 ## powerapps/
 
 Telas do app em Power Fx (.pa.yaml).
 
-- `App.pa.yaml`: configuração geral, fórmulas nomeadas e carregamento inicial
-- `Atividades.pa.yaml`: lançamento das atividades do turno
-- `Equipamentos.pa.yaml`: equipamentos parados e liberados
-- `GS.pa.yaml`: checklist das faixas de alimentação dos silos
-- `GestaoPessoal.pa.yaml`: gestão de pessoal do turno
-- `PontesRolantes.pa.yaml`: status das pontes rolantes
-- `Registrar_Pessoal.pa.yaml`: registro de faltas e presença
-- `TelaInicial.pa.yaml`: tela inicial, menu e timer de atualização
-- `TelaUsuarios.pa.yaml`: cadastro de usuários e perfis
-- `Veiculos_1.pa.yaml`: status dos veículos
+- `App.pa.yaml`: fórmulas nomeadas e carregamento inicial
+- `TelaInicial.pa.yaml`: Início, com os cartões e o que o turno anterior deixou
+- `scrPessoal.pa.yaml`: efetivo e faltas do turno
+- `scrEquip.pa.yaml`: status dos equipamentos
+- `scrPontes.pa.yaml`: paradas das pontes rolantes
+- `scrVeiculos.pa.yaml`: paradas dos veículos
+- `scrAtiv.pa.yaml`: segurança, atividades, pendências, QPs, eventos e medições
+- `scrSilos.pa.yaml`: faixas de alimentação dos silos
+- `scrHistorico.pa.yaml`: o que foi lançado em cada turno
+- `scrUsuarios.pa.yaml`: cadastro de usuários e perfis
+- `scrCadastros.pa.yaml`: cadastros de cada sala
 
 ## powerautomate/
 
 Definição dos fluxos (.json).
 
-Os fluxos `*Auto` disparam quando um item é criado ou alterado na lista e copiam o registro pro SQL. Os `*Rec` rodam uma vez por dia: conferem o que já está no SQL e limpam a lista, pra ela não passar do limite de consulta do SharePoint. `Gest.json` faz o mesmo pra gestão de pessoal.
+Os fluxos `*Auto` disparam quando um item é criado ou alterado na lista e copiam o registro pro SQL. Os `*Rec` rodam nas três trocas de turno: enviam o que falta, conferem o que já está no SQL e limpam a lista, pra ela não passar do limite de consulta do SharePoint. `Gest.json` faz o mesmo pra gestão de pessoal.
 
 - `AtividadesTTAuto.json`
 - `AtividadesTTRec.json`
@@ -46,6 +47,6 @@ Medidas e colunas DAX e consultas Power Query.
 - `colunas-calculadas.dax`: colunas calculadas do modelo
 - `medidas.dax`: todas as medidas, separadas por tabela
 - `tabelas-calculadas.dax`: tabelas calculadas (calendário, auxiliares)
-- `power-query/`: uma consulta por tabela do modelo, com as fontes e os tratamentos
+- `power-query/`: uma consulta por tabela do modelo, com as fontes e os tratamentos. As `fx...` são funções usadas pelas outras
 
 O código não roda sozinho: depende das listas, do banco e das conexões da empresa, que não estão aqui.

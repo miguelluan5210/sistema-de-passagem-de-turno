@@ -2,34 +2,37 @@
 
 [← Voltar ao README](../README.md)
 
-Aqui eu explico com código algumas decisões que o README só resume. São trechos curtos e adaptados: o código completo do app não é publicado.
+Aqui eu explico com código algumas decisões que o README só resume. São trechos curtos e adaptados. O código completo, anonimizado, está em [`src/`](../src/README.md).
 
 ## 1. Um padrão único de salvamento
 
-Todo botão de salvar segue a mesma estrutura. Repetir o padrão em todas as telas facilitou manter o app e corrigir problemas sem surpresa.
+Todo botão de salvar segue a mesma ordem: valida, trava, relê a lista, grava e só então diz que salvou.
 
 ```powerfx
-If(!ttSalvando,
-    Set(ttSalvando, true); Set(ttValidar, true);
-    IfError(
-        If(IsBlank(DatePicker4_1.SelectedDate), Notify("Preencha a data.", NotificationType.Warning),
-           // ...demais validações...
-           IfError(
-               Patch(lstAtividades, Defaults(lstAtividades), { /* campos */ }),
-               Notify("Erro ao enviar os dados: " & FirstError.Message, NotificationType.Error),
-               Set(ttAlterado, false); Set(ttValidar, false); ResetForm(Form4_1)
-           )
-        ); true,
-        Notify("Não foi possível concluir. Seus dados continuam na tela. " & FirstError.Message, NotificationType.Error); false
+If(
+    ttSalvando, false,
+    IsBlank(Trim(motivo)), Notify("Diga o motivo da parada.", NotificationType.Warning),
+    Set(ttSalvando, true);
+    With(
+        // relê o próprio registro direto da lista
+        {vivo: LookUp(lstPontes, ID = regAberto.ID)},
+        If(
+            conteudo(vivo) <> conteudoAberto,
+            Notify("Outra pessoa corrigiu esse lançamento. Mostrei como ficou.", NotificationType.Warning),
+            IfError(
+                Patch(lstPontes, vivo, { /* campos */ }),
+                Notify("Não foi possível salvar. " & FirstError.Message, NotificationType.Error),
+                Set(ttAlterado, false); Notify("Lançamento salvo.", NotificationType.Success)
+            )
+        )
     );
     Set(ttSalvando, false)
 )
 ```
 
-- `ttSalvando` impede clique duplo e trava os botões durante o envio.
-- `ttValidar` só liga o destaque vermelho dos campos depois da primeira tentativa de salvar. Antes disso, o formulário não aparece cheio de erro.
-- O `IfError` de fora garante que `ttSalvando` volta pra `false` mesmo quando algo inesperado falha.
-- O formulário só é limpo quando o `Patch` dá certo.
+- O `;` do Power Fx não para no erro: se o `Patch` falha, o que vem depois roda igual. Por isso o sucesso fica dentro do `IfError`, no terceiro argumento.
+- `ttSalvando` impede clique duplo e sempre volta pra `false` no fim.
+- `conteudo()` aqui é só pra explicar: no app são os campos do registro juntados num texto.
 
 ## 2. Números digitados por operador
 
@@ -60,7 +63,7 @@ Se o cancelamento fica parcial, o fluxo recorrente tem uma etapa que propaga o c
 O registro de silos tem 12 ou 18 faixas por turno. Uma linha por faixa encheria a lista rápido, então salvo tudo num único registro com o detalhe em JSON:
 
 ```powerfx
-Set(ttSilosJSON, JSON(ForAll(ColSilosSala3 As silo, {faixa: silo.Item, status: silo.Situacao}), JSONFormat.Compact));
+Set(ttSilosJSON, JSON(ForAll(colSiFaixas As silo, {faixa: silo.Item, status: silo.Situacao}), JSONFormat.Compact));
 If(Len(ttSilosJSON) > 1000, Set(ttSilosErro, "O preenchimento ultrapassou os 1.000 caracteres permitidos. Seus dados foram mantidos."));
 ```
 
@@ -68,7 +71,7 @@ Antes de gravar, o app confere três coisas: se todas as faixas foram preenchida
 
 ## 5. Sessão sincronizada sem atrapalhar quem digita
 
-Se a supervisão muda a sala ou o turno de alguém no cadastro, o app precisa refletir isso sem pedir pra fechar e abrir. Um timer na tela inicial refaz a leitura do cadastro, mas só roda quando:
+Se a supervisão muda a sala ou o turno de alguém no cadastro, o app precisa refletir isso sem pedir pra fechar e abrir. Um timer refaz a leitura do cadastro, mas só roda quando:
 
 - a sessão já foi carregada,
 - não tem outra sincronização em andamento,
@@ -94,6 +97,46 @@ Alguns exemplos:
 - **`Quem_Faltou`:** cruza os lançamentos com faltas com o apontamento individual por data, sala, turno e autor (`TREATAS`) e devolve os nomes em lista. Salas que lançam o efetivo juntas são normalizadas antes do cruzamento.
 - **`Disponibilidade_Pontes`:** horas OK sobre horas apontadas. Sem apontamento, retorna 100%, pra não marcar como indisponível uma ponte que só não foi lançada. A cobertura de lançamento aparece numa medida separada (`Cobertura_Pontes`).
 - **`TT3_QP_Abertas`:** conta as QPs cujo status normalizado (`UPPER(TRIM())`) não é "FEITO". Isso cobre status vazio e variações de digitação.
+
+## 8. Fórmula nomeada depois de um `Set`
+
+Uma janela abria com os campos vazios na primeira vez e certos na segunda. O padrão era este:
+
+```powerfx
+Set(gSelID, registro.ID);
+Set(gTurno, nfSelecionado.Turno)   // nfSelecionado depende de gSelID e ainda tinha o valor antigo
+```
+
+Dentro da mesma ação, a fórmula nomeada pode não ter sido recalculada ainda. O cabeçalho da janela mostrava o registro certo, porque a tela lê depois, mas as variáveis já tinham sido preenchidas com vazio.
+
+A correção foi trocar o nome pela conta, em toda ação que lê uma fórmula nomeada depois de mudar algo de que ela depende:
+
+```powerfx
+Set(gSelID, registro.ID);
+Set(gTurno, LookUp(colLista, ID = gSelID).Turno)
+```
+
+O mesmo padrão aparecia em 48 ações. Algumas fórmulas ficaram mais compridas, mas a primeira abertura passou a funcionar igual às outras.
+
+## 9. Sincronização por tela
+
+```powerfx
+If(
+    !ttSalvando && !janelaAberta && (!sincronizando || DateDiff(inicio, Now(), TimeUnit.Seconds) > 120),
+    Set(sincronizando, true); Set(inicio, Now()); Set(leuCerto, true);
+    IfError(ClearCollect(colTemp, Filter(lstPontes, /* sala, data e turno */)), Set(leuCerto, false));
+    If(leuCerto && assinatura(colTemp) <> assinatura(colTela), ClearCollect(colTela, colTemp));
+    Set(sincronizando, false)
+)
+```
+
+- A trava expira sozinha em 120 s, pra uma leitura que morreu no meio não parar a tela pra sempre.
+- A troca só acontece se algo mudou, então a lista não pisca.
+- Se a pessoa troca de turno ou de sala durante a leitura, o resultado é descartado.
+
+## 10. Visuais em SVG por medida
+
+O calendário de segurança, o placar das salas e as miniaturas de tendência são medidas DAX que devolvem um SVG. Isso deixa controlar cor, texto e seta juntos, e a página usa menos visuais. Dois cuidados que me custaram tempo: o `#` das cores e o `%` precisam ir codificados no endereço da imagem, e alguns nomes de variável são reservados pelo motor.
 
 ## O que eu faria diferente
 

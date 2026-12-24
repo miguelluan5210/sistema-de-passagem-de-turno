@@ -38,6 +38,14 @@ As colunas de QP, eventos e medições entraram numa evolução do app, quando p
 
 `N_Veiculo`, `Tipo_Veiculo`, `Usuario`, `Data_Registro`, `Tipo_Registro`, `Turno_Registro`, `Local_Veiculo`, `Sala_Forno`, `Observacao`, `Hora1` a `Hora17`
 
+## lstCadastros (só SharePoint)
+
+Lista única dos cadastros que cada sala cuida pelo app: locais, tipos, motivos prontos, itens e parâmetros como o horário de quebra.
+
+`Tipo`, `Nome`, `Sala_Forno` (vazio = todas), `Valor`, `Ordem`, `Ativo`
+
+O app já traz um padrão de fábrica. A lista guarda só o que a sala mudou, e nada é apagado: item que saiu de uso fica desligado.
+
 ## Dados de exemplo
 
 Em [`examples/dados_ficticios`](../examples/dados_ficticios) tem CSVs com uma semana inventada, no formato dessas tabelas (com parte das colunas).
